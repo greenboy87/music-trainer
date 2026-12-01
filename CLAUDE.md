@@ -182,3 +182,6 @@ Weihnachten, Spiel `klavier-leise-rieselt`). Dafür kann ein Lied: `takt` (Schl�
 weniger im Fenster), Handlagen `LAGEN` + `lagen: 'Schlag:Lage …'` in den Noten (Feld mit Farbe über dem Takt, Zahlen
 auf den Tasten wechseln schon, sobald die letzte Note der alten Lage angeschlagen ist: `lageAnzeige`). Vierter Teil eines Eintrags = Finger (in Lagenfarbe), `~` = Haltebogen von der vorigen
 Note (gezeichnet, nicht gespielt). Punktierte Noten, Fähnchen und Sechzehntel-Balken werden gezeichnet.
+`last-christmas` (geschützt, Schlüssel `last-christmas` in `STUECKE`): Refrain aus Toms Partitur (Weihnachten/Last
+Christmas – Wham, D-Dur) nach C-Dur gesetzt, 2×, 16 Takte, drei Lagen (A, C, G), Akkorde C Am Dm G, Saison
+Weihnachten, Spiel `klavier-last-christmas`. Balkengruppen ab h¹ (Schnitt) mit Hälsen nach unten, Bögen dann oben.

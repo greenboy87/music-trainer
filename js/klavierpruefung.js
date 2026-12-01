@@ -70,6 +70,26 @@ const Klavierpruefung = {
           <strong style="color:#e07b2e">D-Lage</strong> = Daumen auf d¹ – wie auf dem Arbeitsblatt.</p>
         <p>Im Refrain wechselst du nach Takt 2 in die C-Lage. Die Zahlen auf den Tasten wechseln mit.</p>`,
     },
+    /* Last Christmas (George Michael, geschützt): Noten nur vom Worker (STUECKE, Schlüssel „last-christmas“).
+       Refrain nach Toms Partitur (D-Dur) nach C-Dur gesetzt: Melodie g¹–f² ganz im System, nur weiße Tasten,
+       zweimal; Akkorde C, Am, Dm, G spielt der Computer. Drei Handlagen (Daumen auf a¹, c², g¹). */
+    'last-christmas': {
+      titel: 'Last Christmas', server: true, untertitel: 'Refrain', wiederholung: false, laufend: true,
+      bpm: 70, bpmMax: 120, TAKT: 290, fenster: 3,
+      VON: 62, BIS: 83, GROSS: [64, 79], groesseText: 'e¹ bis g²', andereText: 'Begleitung spielt mit',
+      NUMMER: { lh: {}, rh: {} },
+      SPIEL: 'klavier-last-christmas', HAENDE: ['rh'],
+      LAGEN: {
+        A: { name: 'A-Lage', farbe: '#9333ea', tasten: { 69: '1', 71: '2', 72: '3', 74: '4', 76: '5' } },
+        C: { name: 'C-Lage', farbe: '#2f6fd6', tasten: { 72: '1', 74: '2', 76: '3', 77: '4', 79: '5' } },
+        G: { name: 'G-Lage', farbe: '#0d9488', tasten: { 67: '1', 69: '2', 71: '3', 72: '4', 74: '5' } },
+      },
+      hilfe: `<p>Die Melodie spielst du mit der <strong>rechten Hand</strong>, die Zahlen sind deine <strong>Finger</strong>.
+          Drei Handlagen: <strong style="color:#9333ea">A-Lage</strong> = Daumen auf a¹,
+          <strong style="color:#2f6fd6">C-Lage</strong> = Daumen auf c², <strong style="color:#0d9488">G-Lage</strong> = Daumen auf g¹.
+          Nur weiße Tasten.</p>
+        <p>Der Refrain kommt zweimal. Die <strong>Begleitung</strong> (C, Am, Dm, G) spielt auf Wunsch mit.</p>`,
+    },
     /* Leise rieselt der Schnee (Text Eduard Ebel 1895, Melodie überliefert – gemeinfrei): F-Dur, 6/8,
        Fassung nach singkinderlieder.de; ein Schlag = eine Achtel (einheit 0.5), Balken je punktierte Viertel.
        Zwei Handlagen (F-Lage, C-Lage), Begleitakkorde links spielt der Computer. */
@@ -415,7 +435,8 @@ const Klavierpruefung = {
       }
     }
     // Balkengruppen der rechten Hand: kurze Noten (unter einer Viertel) im selben Schlag
-    // (6/8: in derselben punktierten Viertel), die direkt aufeinander folgen. Hälse nach oben, Balken waagrecht.
+    // (6/8: in derselben punktierten Viertel), die direkt aufeinander folgen. Balken waagrecht; Hälse nach oben,
+    // liegt die Gruppe im Schnitt ab h¹ (3. Linie), nach unten – sonst stießen die Balken an die Fingerzahlen.
     const G = this.L?.balken || 1;
     const kurz = noten.filter(n => n.hand === 'rh' && this.wert(n) < 1).sort((p, q) => p.start - q.start);
     const gruppen = [];
@@ -426,8 +447,10 @@ const Klavierpruefung = {
     }
     const balkenY = new Map();
     for (const g of gruppen) if (g.length > 1) {
-      const yb = Math.min(...g.map(n => this.y(n.stufen[0], 'rh'))) - 30;
-      g.forEach(n => balkenY.set(n, yb));
+      const unten = g.reduce((a, n) => a + n.stufen[0], 0) / g.length >= 6;
+      const ys = g.map(n => this.y(n.stufen[0], 'rh'));
+      const yb = unten ? Math.max(...ys) + 30 : Math.min(...ys) - 30;
+      g.forEach(n => balkenY.set(n, { yb, unten }));
     }
     const punktiert = w => [0.75, 1.5, 3].some(v => Math.abs(w - v) < 1e-6);
     for (const n of noten) {
@@ -444,9 +467,11 @@ const Klavierpruefung = {
           g += `<circle cx="${x + 11}" cy="${aufLinie ? y - 4 : y}" r="2" class="nb"/>`;
         }
         if (w < 4 && k === 0) {
-          const yb = balkenY.get(n);
-          const hoch = yb !== undefined || (n.hand === 'rh' ? st < 6 : st < -6);
-          if (yb !== undefined) g += `<line x1="${x + 5.8}" x2="${x + 5.8}" y1="${y - 1}" y2="${yb}" class="nh"/>`;
+          const bk = balkenY.get(n), yb = bk?.yb;
+          const hoch = bk ? !bk.unten : (n.hand === 'rh' ? st < 6 : st < -6);
+          n.halsOben = hoch;
+          if (bk) g += bk.unten ? `<line x1="${x - 5.8}" x2="${x - 5.8}" y1="${y + 1}" y2="${yb}" class="nh"/>`
+            : `<line x1="${x + 5.8}" x2="${x + 5.8}" y1="${y - 1}" y2="${yb}" class="nh"/>`;
           else if (hoch) g += `<line x1="${x + 5.8}" x2="${x + 5.8}" y1="${y - 1}" y2="${y - 31}" class="nh"/>`;
           else g += `<line x1="${x - 5.8}" x2="${x - 5.8}" y1="${y + 1}" y2="${y + 31}" class="nh"/>`;
           // Fähnchen: kurze Note ohne Balken (Achtel eins, Sechzehntel zwei)
@@ -458,12 +483,13 @@ const Klavierpruefung = {
           }
         }
       });
-      // Haltebogen von der vorigen gleichen Note (unter den Köpfen, die Hälse zeigen nach oben)
+      // Haltebogen von der vorigen gleichen Note: gegenüber den Hälsen (Hals oben → Bogen unter den Köpfen)
       if (n.gebunden) {
         const vor = noten.filter(v => v.hand === n.hand && v.start < n.start && v.stufen[0] === n.stufen[0]).pop();
         if (vor) {
-          const x1 = this.xn(vor) + 6, x2 = x - 6, yb = this.y(n.stufen[0], n.hand) + 8, m = (x1 + x2) / 2;
-          g += `<path d="M${x1} ${yb} Q${m} ${yb + 10} ${x2} ${yb} Q${m} ${yb + 6.5} ${x1} ${yb} Z" class="nb"/>`;
+          const r = n.halsOben === false ? -1 : 1;
+          const x1 = this.xn(vor) + 6, x2 = x - 6, yb = this.y(n.stufen[0], n.hand) + 8 * r, m = (x1 + x2) / 2;
+          g += `<path d="M${x1} ${yb} Q${m} ${yb + 10 * r} ${x2} ${yb} Q${m} ${yb + 6.5 * r} ${x1} ${yb} Z" class="nb"/>`;
         }
       }
       // Zahlen: rechte Hand über dem oberen System, linke unter dem unteren (hoher Ton zuerst).
@@ -480,14 +506,15 @@ const Klavierpruefung = {
     }
     // Balken (Sechzehntel bekommen einen zweiten, kurzen Balken)
     for (const g of gruppen) if (g.length > 1) {
-      const yb = balkenY.get(g[0]);
-      const xa = this.xn(g[0]) + 5.8, xb = this.xn(g[g.length - 1]) + 5.8;
-      s += `<rect x="${xa - .8}" y="${yb}" width="${xb - xa + 1.6}" height="5" class="nb kp-balken" data-i="${g[0].i}"/>`;
+      const { yb, unten } = balkenY.get(g[0]);
+      const dx = unten ? -5.8 : 5.8, y0 = unten ? yb - 5 : yb;
+      const xa = this.xn(g[0]) + dx, xb = this.xn(g[g.length - 1]) + dx;
+      s += `<rect x="${xa - .8}" y="${y0}" width="${xb - xa + 1.6}" height="5" class="nb kp-balken" data-i="${g[0].i}"/>`;
       g.forEach((n, k) => {
         if (this.wert(n) >= 0.5 - 1e-6) return;
-        const xn = this.xn(n) + 5.8;
+        const xn = this.xn(n) + dx;
         const [x1, x2] = k > 0 ? [xn - 10, xn] : [xn, xn + 10];
-        s += `<rect x="${x1 - .8}" y="${yb + 8}" width="${x2 - x1 + 1.6}" height="5" class="nb kp-balken" data-i="${g[0].i}"/>`;
+        s += `<rect x="${x1 - .8}" y="${unten ? y0 - 8 : y0 + 8}" width="${x2 - x1 + 1.6}" height="5" class="nb kp-balken" data-i="${g[0].i}"/>`;
       });
     }
     return s;
