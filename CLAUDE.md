@@ -185,3 +185,15 @@ Note (gezeichnet, nicht gespielt). Punktierte Noten, Fähnchen und Sechzehntel-B
 `last-christmas` (geschützt, Schlüssel `last-christmas` in `STUECKE`): Refrain aus Toms Partitur (Weihnachten/Last
 Christmas – Wham, D-Dur) nach C-Dur gesetzt, 2×, 16 Takte, drei Lagen (A, C, G), Akkorde C Am Dm G, Saison
 Weihnachten, Spiel `klavier-last-christmas`. Balkengruppen ab h¹ (Schnitt) mit Hälsen nach unten, Bögen dann oben.
+
+## Lernpfad (geführter Modus, `js/lernpfad.js`, seit 3.12.2026)
+Schalter „Lernpfad“ über den Spielen auf der Startseite (`localStorage` `musiktrainer-ansicht`: `pfad` | `katalog`,
+Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level); `#/pfad/<Kategorie>`
+zeigt die Levels als senkrechte Timeline. Ein Level = eine Spielstufe aus `SPIELE` oder eine eigene Seite
+(Drums: Drumgrooves, Groove + Fill, Part II; Rhythmus: Prüfungen am Ende; Piano: die Lieder aus `App.klavierLieder`).
+Geschafft ab `Lernpfad.GESCHAFFT` = 4 Sterne (bei Seiten: Sternsumme der Seite); frei ist alles bis zum ersten nicht
+geschafften Level plus alles schon Geschaffte. Kein eigener Speicher – der Stand kommt aus `Fortschritt`, Gespieltes
+aus dem Katalog zählt mit. Reihenfolge: Spielstufen nach Anteil im Spiel verzahnt (`verzahnt()`: alle ersten Stufen,
+dann gleichmäßig schwerer), Drums fest in `schritte()`. Runde aus dem Pfad: `App.pfad = { bereich, nr }` (setzt
+`Lernpfad.starten`, löscht `route()`), das Ergebnis zeigt dann „Level n: Spiel“ und „Lernpfad“ statt Stufen/Alle Spiele.
+Neue Spiele erscheinen automatisch im Pfad ihrer Kategorie; neue eigene Seiten in `Lernpfad.schritte()` eintragen.

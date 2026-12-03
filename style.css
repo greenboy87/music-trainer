@@ -1466,3 +1466,84 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .kp-akkord { font-size: 14px; font-weight: 800; text-anchor: middle; fill: var(--hand, currentColor); }
 .kp-laufend .kp-taktnr { font-size: 12px; }
 .kp-lage-text { font-size: 10.5px; font-weight: 800; text-anchor: middle; fill: #fff; }
+
+/* ---------- Lernpfad (geführter Modus, js/lernpfad.js) ---------- */
+.spiele-kopf { align-items: center; gap: 1rem; }
+.spiele-kopf.mit-pfad { margin-bottom: -1.2rem; }
+.pfad-schalter { font-size: .9rem; color: var(--muted); }
+.pfad-schalter:has(input:checked) { color: var(--text); }
+
+/* Timeline: ein Punkt je Level */
+.pfad-leiste { display: flex; gap: 3px; align-items: center; }
+.pfad-leiste span { flex: 1 1 0; min-width: 3px; height: 8px; border-radius: 99px; background: var(--track); }
+.pfad-leiste span.g { background: var(--farbe); }
+.pfad-leiste span.a { height: 14px; background: color-mix(in srgb, var(--farbe) 35%, transparent); box-shadow: inset 0 0 0 2px var(--farbe); }
+
+/* Startseite: Kategorien als Kacheln */
+.pfad-bereiche { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
+.pfad-kachel { display: flex; flex-direction: column; gap: .8rem; padding: 1rem 1.1rem; color: inherit; text-decoration: none;
+  transition: transform .15s ease, border-color .15s ease; }
+.pfad-kachel:hover { transform: translateY(-3px); border-color: var(--farbe); }
+.pfad-kachel-kopf { display: flex; align-items: center; gap: .8rem; }
+.pfad-kachel-kopf .spiel-icon { flex: none; }
+.pfad-kachel-titel { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.pfad-kachel-titel strong { font-size: 1.1rem; }
+.pfad-kachel-titel .hint { font-size: .8rem; }
+.pfad-kachel-stand { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-weight: 700; font-size: .85rem; }
+.pfad-kachel-stand .hint { font-weight: 500; text-align: right; display: inline-flex; align-items: center; }
+.pfad-kachel-stand .icon { color: var(--yellow); }
+.pfad-kachel.fertig { border-color: color-mix(in srgb, var(--farbe) 60%, transparent); }
+
+/* Seite einer Kategorie */
+.pfad-kopf { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: center; }
+.pfad-kopf h2 { margin: 0 0 .2rem; }
+.pfad-kopf .hint { margin: 0; }
+.pfad-kopf .pfad-leiste { grid-column: 1 / -1; }
+.pfad-zahl { margin: .5rem 0 0; font-size: .95rem; }
+.pfad-zahl strong { font-size: 1.3rem; }
+.pfad-los { display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.3rem; font-size: 1.05rem; text-align: left; }
+.pfad-los span { display: flex; flex-direction: column; line-height: 1.2; }
+.pfad-los small { font-size: .78rem; font-weight: 600; color: var(--on-accent-muted); }
+.pfad-fertig { display: flex; align-items: center; margin: 0; font-weight: 700; }
+.pfad-fertig .icon { color: var(--yellow); }
+.pfad-regel { max-width: 760px; margin: .7rem auto 0; font-size: .82rem; text-align: center; }
+@media (max-width: 560px) { .pfad-kopf { grid-template-columns: 1fr; } .pfad-los { justify-content: center; } }
+
+/* Die Levels als senkrechte Timeline: Knoten auf einer Linie */
+.pfad { list-style: none; max-width: 760px; margin: 1rem auto 0; padding: 0; position: relative; }
+.pfad::before { content: ''; position: absolute; left: 1.55rem; top: 1rem; bottom: 1rem; width: 3px; border-radius: 3px;
+  background: var(--track); transform: translateX(-50%); }
+.pfad-etappe { position: relative; margin: 1.2rem 0 .5rem 3.4rem; color: var(--muted); font-size: .78rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .08em; }
+.pfad-etappe:first-child { margin-top: .2rem; }
+.pfad-schritt { position: relative; margin: .35rem 0; }
+.pfad-level { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .45rem .8rem .45rem 0; text-align: left;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius); font-weight: 400; }
+.pfad-level:hover { background: var(--hover); }
+.pfad-knoten { flex: none; position: relative; z-index: 1; width: 3.1rem; height: 3.1rem; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: 1.05rem; background: var(--card-solid); border: 3px solid var(--farbe); color: var(--text); }
+.pfad-knoten .icon { margin: 0; width: 1.4rem; height: 1.4rem; }
+.pfad-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.pfad-titel { font-weight: 700; font-size: 1rem; }
+.pfad-titel em { font-style: normal; display: inline-block; margin-right: .45rem; padding: .05rem .45rem; border-radius: 99px;
+  background: var(--accent-grad); color: var(--on-accent); font-size: .72rem; font-weight: 800; vertical-align: .1em; }
+.pfad-text .hint { font-size: .82rem; }
+.pfad-sterne { flex: none; display: flex; gap: .05rem; font-size: .8rem; }
+.pfad-sterne.zahl { align-items: center; font-weight: 700; color: var(--muted); }
+.pfad-sterne.zahl .icon { color: var(--yellow); fill: currentColor; }
+.pfad-schritt.geschafft .pfad-knoten { background: var(--farbe); color: var(--on-accent); }
+.pfad-schritt.aktuell .pfad-level { background: color-mix(in srgb, var(--farbe) 12%, transparent); border-color: color-mix(in srgb, var(--farbe) 55%, transparent); }
+.pfad-schritt.aktuell .pfad-knoten { box-shadow: 0 0 0 6px color-mix(in srgb, var(--farbe) 25%, transparent); animation: pfad-puls 2s ease-in-out infinite; }
+.pfad-schritt.gesperrt .pfad-knoten { border-color: var(--border); color: var(--muted); }
+.pfad-schritt.gesperrt .pfad-text { opacity: .55; }
+.pfad-schritt.gesperrt .pfad-level { cursor: default; }
+.pfad-schritt.gesperrt .pfad-level:hover { background: transparent; }
+@keyframes pfad-puls { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--farbe) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .pfad-schritt.aktuell .pfad-knoten { animation: none; } }
+@media (max-width: 520px) { .pfad-sterne:not(.zahl) { display: none; } }
+.pfad-hinweis { position: sticky; bottom: 1rem; max-width: 520px; margin: 1rem auto 0; text-align: center; font-weight: 600; }
+.pfad-hinweis:empty { display: none; }
+.pfad-hinweis:not(:empty) { padding: .6rem 1rem; border-radius: var(--radius-sm); background: var(--card-solid); border: 1px solid var(--card-border); box-shadow: var(--shadow); }
+.pfad-hinweis.wackeln { animation: pfad-wackeln .35s ease; }
+@keyframes pfad-wackeln { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.pfad-satz { font-weight: 700; margin: .3rem 0 .2rem; }

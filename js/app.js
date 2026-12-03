@@ -293,6 +293,7 @@ const App = {
     this.vorherigeArt = this.art;   // woher man kommt (für den Knopf am Klavier)
     this.art = art;
     this.aufraeumen(art);
+    this.pfad = null;      // Runde aus dem Lernpfad (setzt Lernpfad.starten)
     const spiel = SPIELE.find(s => s.id === id);
     /* Anmelde-Link aus dem QR-Code: #/anmelden?u=LenaMüller&p=… – meldet ein
        anderes Kind auf diesem iPad ab und gleich das neue an */
@@ -302,6 +303,7 @@ const App = {
       this.zeigeAnmeldung(link.get('u'), link.get('p'));
     }
     else if (art === 'spiel' && spiel) this.zeigeSpiel(spiel);
+    else if (art === 'pfad') Lernpfad.zeigen(this.el, id);
     else if (art === 'klavier') Klavierseite.zeigen(this.el);
     else if (art === 'schlagzeug') Schlagzeugseite.zeigen(this.el, id);
     else if (art === 'songbaukasten') Songbaukasten.zeigen(this.el, id);
@@ -530,6 +532,7 @@ const App = {
     const name = konto ? konto.name : Fortschritt.name();
     const willkommen = this.willkommen;
     this.willkommen = null;
+    const pfad = Lernpfad.an();
     this.el.innerHTML = `
       <section class="card held">
         <div>
@@ -552,9 +555,12 @@ const App = {
         </div>
       </section>
       ${konto ? this.meineNote() : ''}
-      <div class="spiele-kopf">
-        <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>
+      <div class="spiele-kopf${pfad ? ' mit-pfad' : ''}">
+        <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
+          <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
+        ${pfad ? '' : '<button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>'}
       </div>
+      ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
       <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}">
       ${bereiche.map(b => `
         <h2 class="bereich-titel">${b}${this.bereichSterne(b)}${typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[b] ? `<span class="bereich-info">${BEREICH_INFO[b]}</span>` : ''}</h2>
@@ -574,8 +580,9 @@ const App = {
               <span class="spiel-sterne">${Icons.raw('star')} ${Pruefungsseite.sterneSumme()} / 60</span>
             </a>` : ''}
         </div>`}`).join('')}
-      </div>`;
+      </div>`}`;
     this.beschreibungenBinden();
+    document.getElementById('schalter-pfad').addEventListener('change', e => { Lernpfad.setzen(e.target.checked); this.zeigeStart(); });
     const feld = document.getElementById('name');
     feld?.addEventListener('change', () => { Fortschritt.setzeName(feld.value.trim()); this.zeigeStart(); });
     document.getElementById('btn-beamer-qr')?.addEventListener('click', () => this.beamerQr());
@@ -872,6 +879,8 @@ const App = {
     const von = spiel.zeit ? st.ziel?.[2] : Bewertung.anzahl(spiel);
     // Übungszeit fürs School-Tool; höchstens 15 Minuten, falls das iPad offen liegen bleibt
     const dauer = Math.min(900, Math.round((Date.now() - r.start) / 1000));
+    const pfad = this.pfad;
+    const pf = pfad && Lernpfad.ergebnis(pfad, sterne, vorher.sterne >= Lernpfad.GESCHAFFT);
     const rekord = Fortschritt.eintragen(spiel.id, stufeIdx, sterne, r.punkte, r.richtig, von, dauer);
     this.aufraeumen();
     const lob = ['', 'Nicht aufgeben – nochmal!', 'Weiter üben!', 'Da geht noch mehr!', 'Gut gemacht!', 'Super!', 'Perfekt!'][sterne];
@@ -891,16 +900,23 @@ const App = {
           ${daneben.length ? `<p class="daneben">Daneben: ${daneben.map(([n, k]) => `<strong>${n}</strong>${k > 1 ? ` ${k}×` : ''}`).join(', ')}
             <span class="hint">– ${daneben.length === 1 ? 'diese Note kommt' : 'diese Noten kommen'} beim Üben jetzt öfter dran.</span></p>` : ''}
           ${schwellen && sterne < Bewertung.MAX ? `<p class="hint">Für ${sterne + 1} Sterne brauchst du ${schwellen[sterne - 1]} richtige Noten.</p>` : ''}
+          ${pf ? `${pf.satz ? `<p class="pfad-satz">${pf.satz}</p>` : ''}
+          <div class="btn-row mitte">
+            <button type="button" id="e-nochmal" class="${pf.weiter ? '' : 'primary'}">${Icons.raw('reset')}Nochmal</button>
+            ${pf.weiter ? `<button type="button" id="e-pfad-weiter" class="primary">Level ${pf.weiter.nr + 1}: ${esc(pf.weiter.titel)}${Icons.raw('next')}</button>` : ''}
+            <a class="knopf" href="${pf.zurueck}">Lernpfad</a>
+          </div>` : `
           <div class="btn-row mitte">
             <button type="button" id="e-nochmal" class="${naechste ? '' : 'primary'}">${Icons.raw('reset')}Nochmal</button>
             ${naechste ? `<button type="button" id="e-weiter" class="primary">${spiel.stufen[weiter].info ? spiel.stufen[weiter].name : `Stufe ${reihe.indexOf(weiter) + 1}`}${Icons.raw('next')}</button>` : ''}
             <a class="knopf" href="#/spiel/${spiel.id}">Stufen</a>
             <a class="knopf" href="#/">Alle Spiele</a>
-          </div>
+          </div>`}
         </div>
       </section>`;
     document.getElementById('e-nochmal').addEventListener('click', () => this.starteRunde(spiel, stufeIdx));
     document.getElementById('e-weiter')?.addEventListener('click', () => this.starteRunde(spiel, weiter));
+    document.getElementById('e-pfad-weiter')?.addEventListener('click', () => Lernpfad.starten(pfad.bereich, pf.weiter.nr));
 
     Ton.audio();
     const leiter = [72, 74, 76, 79, 81, 84];

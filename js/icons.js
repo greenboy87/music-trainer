@@ -9,6 +9,7 @@ const Icons = {
     music:     '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     play:      '<path d="M6 3.5 20 12 6 20.5z"/>',
     check:     '<path d="M20 6 9 17l-5-5"/>',
+    schloss:   '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     x:         '<path d="M18 6 6 18M6 6l12 12"/>',
     timer:     '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
     target:    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
