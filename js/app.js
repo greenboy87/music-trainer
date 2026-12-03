@@ -609,7 +609,7 @@ const App = {
         <div>
           <h2 class="held-titel"><span class="sr-only">Willkommen</span>${this.handschrift('willkommen', 'gruss', malen)}<span>${name ? `${willkommen === 'zurueck' ? 'zurück, ' : ''}${esc(name)}!` : 'beim music-trainer!'}</span></h2>
           <p class="hint held-text">Trainiere Gehör, Noten und Rhythmus – pro Runde bis zu sechs Sterne, sechs Sterne sind eine 1.</p>
-          ${konto ? `<p class="konto-info">${Icons.raw('check')}Angemeldet in <strong>${esc(konto.klasse)}</strong> – deine Sterne werden gespeichert.</p>`
+          ${konto ? ''   // angemeldet: Name steht schon im Gruß (Tom, v221)
           : `<div class="gast-zeile">
               ${Konto.verfuegbar() ? `<a class="knopf primary" href="#/anmelden">Anmelden</a>` : ''}
               <button type="button" class="beamer-qr-knopf" id="btn-beamer-qr" aria-label="QR-Code am Beamer zeigen" title="QR-Code am Beamer – die Klasse scannt und spielt ohne Anmeldung">${Icons.raw('qr')}</button>

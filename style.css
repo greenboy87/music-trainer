@@ -1535,6 +1535,21 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-kachel-titel strong { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pfad-kachel-titel .hint { font-size: .8rem; }
 .pfad-kachel.fertig { border-color: color-mix(in srgb, var(--farbe) 60%, transparent); }
+/* Große Bildschirme (13"-iPad quer, Laptop): Startseite breiter, Kacheln größer (Tom, v221) */
+@media (min-width: 1200px) and (min-height: 860px) {
+  .seite { max-width: 1300px; }
+  .pfad-bereiche { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  .pfad-kachel { gap: 1rem; padding: 1.15rem 1.35rem 1.25rem; }
+  .pfad-kachel-kopf { gap: 1rem; }
+  .pfad-kachel-kopf .spiel-icon { width: 3.2rem; height: 3.2rem; border-radius: 15px; }
+  .pfad-kachel-kopf .spiel-icon .icon { width: 1.7rem; height: 1.7rem; }
+  .pfad-kachel-titel strong { font-size: 1.2rem; }
+  .pfad-kachel-titel .hint { font-size: .95rem; }
+  .pfad-kachel-zahl { font-size: 1rem; }
+  .pfad-kachel .pfad-leiste { gap: 4px; }
+  .pfad-kachel .pfad-leiste span { height: 10px; }
+  .pfad-kachel .pfad-leiste span.a { height: 18px; }
+}
 
 /* Seite einer Kategorie */
 .pfad-kopf { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: center; }
