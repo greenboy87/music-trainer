@@ -1537,15 +1537,15 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-kachel.fertig { border-color: color-mix(in srgb, var(--farbe) 60%, transparent); }
 /* Große Bildschirme (13"-iPad quer, Laptop): Startseite breiter, Kacheln größer (Tom, v221) */
 @media (min-width: 1200px) and (min-height: 860px) {
-  .seite { max-width: 1300px; }
-  .pfad-bereiche { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-  .pfad-kachel { gap: 1rem; padding: 1.15rem 1.35rem 1.25rem; }
-  .pfad-kachel-kopf { gap: 1rem; }
-  .pfad-kachel-kopf .spiel-icon { width: 3.2rem; height: 3.2rem; border-radius: 15px; }
-  .pfad-kachel-kopf .spiel-icon .icon { width: 1.7rem; height: 1.7rem; }
-  .pfad-kachel-titel strong { font-size: 1.2rem; }
-  .pfad-kachel-titel .hint { font-size: .95rem; }
-  .pfad-kachel-zahl { font-size: 1rem; }
+  .seite { max-width: 1180px; }   /* links und rechts bleibt Luft (Tom, v222) */
+  .pfad-bereiche { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .pfad-kachel { gap: .9rem; padding: 1.05rem 1.15rem 1.15rem; }
+  .pfad-kachel-kopf { gap: .8rem; }
+  .pfad-kachel-kopf .spiel-icon { width: 2.9rem; height: 2.9rem; border-radius: 14px; }
+  .pfad-kachel-kopf .spiel-icon .icon { width: 1.6rem; height: 1.6rem; }
+  .pfad-kachel-titel strong { font-size: 1.1rem; }
+  .pfad-kachel-titel .hint { font-size: .9rem; }
+  .pfad-kachel-zahl { font-size: .95rem; }
   .pfad-kachel .pfad-leiste { gap: 4px; }
   .pfad-kachel .pfad-leiste span { height: 10px; }
   .pfad-kachel .pfad-leiste span.a { height: 18px; }
