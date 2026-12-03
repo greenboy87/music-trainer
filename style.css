@@ -335,8 +335,6 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
 @media (max-width: 600px) { .klavier { height: 150px; } .taste-c { font-size: .6rem; } }
 
 /* ---------- Klavier zum freien Spielen (js/klavierseite.js) ---------- */
-#btn-klavier.aktiv, #btn-schlagzeug.aktiv { background: var(--active-soft); border-color: var(--accent); }
-@media (max-width: 520px) { #btn-klavier .nur-breit, #btn-schlagzeug .nur-breit, #btn-songbaukasten .nur-breit { display: none; } #btn-klavier .icon, #btn-schlagzeug .icon, #btn-songbaukasten .icon { margin-right: 0; } }
 .klavier-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1.2rem; margin-bottom: .9rem; }
 .klavier-kopf h2 { margin: 0; display: flex; align-items: center; }
 .klavier-kopf h2 .icon { color: var(--accent); }
@@ -1232,15 +1230,26 @@ body.sb-offen .topbar, body.sb-offen .fusszeile { display: none; }
 }
 /* Direkt wechseln zwischen Klavier, Schlagzeug und Songbaukasten */
 .wechsel { display: inline-flex; gap: .3rem; vertical-align: middle; }
-.wechsel-knopf { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--panel); color: var(--accent); text-decoration: none; }
+/* Überall gleich: Symbol + Name in einer Pille, das aktuelle Instrument markiert; schmal nur Symbole */
+.wechsel-knopf { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 40px; padding: 0 .9rem 0 .65rem;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--accent); text-decoration: none;
+  font-size: .9rem; font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1; }
+.wechsel-knopf span { color: var(--text); white-space: nowrap; }
 .wechsel-knopf:hover { background: var(--hover); }
 .wechsel-knopf .icon { width: 22px; height: 22px; margin: 0 !important; }
-.sb-kopf .wechsel { margin-left: .3rem; }
-.wechsel-knopf.aktiv { width: auto; padding: 0 .9rem 0 .65rem; gap: .4rem; border-radius: 999px; border-color: var(--accent);
-  background: var(--active-soft); color: var(--accent); font-size: 1rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
-.wechsel-knopf.aktiv span { color: var(--text); white-space: nowrap; }
-@media (max-width: 520px) { .wechsel-knopf.aktiv span { display: none; } .wechsel-knopf.aktiv { width: 40px; padding: 0; } }
+.wechsel-knopf.aktiv { border-color: var(--accent); background: var(--active-soft); font-weight: 800; }
+.sb-kopf .wechsel { margin: 0 .3rem; }
+/* Leiste oben: gleich nach „music-trainer by greenboy“ */
+#wechsel-oben { display: inline-flex; }
+/* Schmaler: nur das aktuelle Instrument mit Namen, auf dem Handy auch das nur als Symbol */
+@media (max-width: 1000px) {
+  .wechsel-knopf:not(.aktiv) { width: 40px; padding: 0; }
+  .wechsel-knopf:not(.aktiv) span { display: none; }
+}
+@media (max-width: 520px) {
+  .wechsel-knopf.aktiv { width: 40px; padding: 0; }
+  .wechsel-knopf.aktiv span { display: none; }
+}
 
 /* ---------- Oktavlagen (js/notenspiele.js) ---------- */
 .notenbild.klaviersystem { max-width: 230px; }

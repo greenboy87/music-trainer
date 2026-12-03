@@ -33,8 +33,11 @@ Klavier weiter, ein laufender Song (Songbaukasten) zwischen Songbaukasten und Kl
 (`App.aufraeumen(ziel)` entscheidet; die Seiten behalten dann ihre Taktuhr). Am Klavier
 startet und stoppt ein Knopf den Beat (auch den gespeicherten, ohne das Schlagzeug zu öffnen:
 `Schlagzeugseite.vonAussenStarten()`) oder – kam man vom Songbaukasten (`App.vorherigeArt`) – den Song. Die drei Seiten haben oben Knöpfe zum direkten Wechseln
-(`Vollbild.wechsel()`, immer Klavier, Schlagzeug, Songbaukasten; das aktuelle markiert mit Namen),
-weil sie die obere Leiste verdecken.
+(`Vollbild.wechsel()`, immer Klavier, Schlagzeug, Songbaukasten; das aktuelle markiert),
+weil sie die obere Leiste verdecken. Seit 3.12.2026 steht dieselbe Gruppe auch in der oberen Leiste (`#wechsel-oben`,
+gleich nach dem Namen, `App.werkzeugKnoepfe`) – überall links oben, überall gleich (breit mit Namen, unter 1000 px
+nur das aktuelle mit Namen, unter 520 px nur Symbole). Der Zurück-Pfeil der drei Seiten führt dorthin, wo man vor dem
+ersten Instrument war (`Vollbild.zurueck()` = `App.vorWerkzeug`).
 Prüfungszeilen Klasse 5 und 6 (`js/pruefung.js`): `#/pruefung` Klasse wählen →
 `#/pruefung/k5` Modus wählen (Üben mit Cursor, Sterne sammeln, Prüfung – Üben/Sterne
 auch in Liste und Zeile umschaltbar) → `#/pruefung/k5-liste`:

@@ -42,10 +42,11 @@ const Vollbild = {
     document.addEventListener('webkitfullscreenchange', zeigen);
   },
 
-  /* Direkt zwischen Klavier, Schlagzeug und Songbaukasten wechseln (die Seiten verdecken
-     die obere Leiste). Immer in derselben Reihenfolge wie auf der Startseite; das Instrument,
-     auf dem man ist, ist markiert und trägt seinen Namen. Ein laufender Beat oder Song spielt
-     beim Wechsel zum Klavier weiter. */
+  /* Direkt zwischen Klavier, Schlagzeug und Songbaukasten wechseln. Überall dieselbe Gruppe an
+     derselben Stelle links oben: in der oberen Leiste gleich nach dem Namen, auf den drei Seiten
+     (sie verdecken die Leiste) gleich nach dem Zurück-Pfeil. Immer dieselbe Reihenfolge und dieselben
+     Knöpfe mit Namen (auf schmalen Geräten nur Symbole); das Instrument, auf dem man ist, ist markiert.
+     Ein laufender Beat oder Song spielt beim Wechsel zum Klavier weiter. */
   WECHSEL: [
     { art: 'klavier', icon: 'piano', name: 'Klavier' },
     { art: 'schlagzeug', icon: 'drum', name: 'Schlagzeug' },
@@ -54,8 +55,10 @@ const Vollbild = {
   wechsel(aktuell) {
     return `<span class="wechsel" role="group" aria-label="Instrument wechseln">${this.WECHSEL.map(w => (w.art === aktuell
       ? `<span class="wechsel-knopf aktiv" aria-current="page">${Icons.raw(w.icon)}<span>${w.name}</span></span>`
-      : `<a class="wechsel-knopf" href="#/${w.art}" title="Zum ${w.name}" aria-label="Zum ${w.name}">${Icons.raw(w.icon)}</a>`)).join('')}</span>`;
+      : `<a class="wechsel-knopf" href="#/${w.art}" title="Zum ${w.name}" aria-label="Zum ${w.name}">${Icons.raw(w.icon)}<span>${w.name}</span></a>`)).join('')}</span>`;
   },
+  /* Zurück-Pfeil der drei Seiten: dorthin, wo man vor dem ersten Instrument war */
+  zurueck() { return App.vorWerkzeug || '#/'; },
 
   /* Spielflächen fürs iPad (Klaviatur, Pads, Drumset): Safari soll eine Berührung nie als Textauswahl,
      Lupe oder Menü („Kopieren, Auswahl suchen …“) deuten – das unterbrach auch das Loslassen, und eine

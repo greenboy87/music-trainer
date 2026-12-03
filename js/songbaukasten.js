@@ -167,10 +167,10 @@ const Songbaukasten = {
       <div class="sb-app">
         <header class="sb-kopf">
           <div class="sb-kopf-seite">
-            <a class="sb-rund" href="#/" title="Zurück zur Übersicht" aria-label="Zurück zur Übersicht">${Icons.raw('back')}</a>
+            <a class="sb-rund" href="${Vollbild.zurueck()}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>
+            ${Vollbild.wechsel('songbaukasten')}
             <button type="button" class="sb-rund" id="sb-vollbild" title="Vollbild" aria-label="Vollbild">${Icons.raw('expand')}</button>
             <button type="button" class="sb-rund theme-knopf" id="sb-theme"></button>
-            ${Vollbild.wechsel('songbaukasten')}
           </div>
           <h2 class="sb-titel"><span id="sb-titel-nr"></span></h2>
           <div class="sb-kopf-seite rechts">

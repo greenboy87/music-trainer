@@ -257,7 +257,7 @@ const App = {
     document.getElementById('btn-theme').addEventListener('click', () => Theme.toggle());
     Vollbild.leisteEinrichten();
     // Im Klick den Ton freigeben – auf dem iPad klingt sonst die erste Taste nicht sofort
-    ['btn-klavier', 'btn-schlagzeug', 'btn-songbaukasten'].forEach(id => document.getElementById(id).addEventListener('click', () => Ton.audio()));
+    document.getElementById('wechsel-oben').addEventListener('click', e => { if (e.target.closest('a')) Ton.audio(); });
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
@@ -318,20 +318,12 @@ const App = {
     window.scrollTo(0, 0);
   },
 
-  /* Die Knöpfe „Klavier“ und „Schlagzeug“ oben öffnen die Seite zum freien Spielen; dort
-     führt derselbe Knopf zurück, wo man vorher war (die Adresse ohne Anmeldedaten), sonst
-     zur Startseite. Von Klavier zu Schlagzeug gewechselt, bleibt das Ziel dasselbe. */
+  /* Klavier, Schlagzeug, Songbaukasten: dieselben Knöpfe links oben in der Leiste wie auf den drei
+     Seiten (Vollbild.wechsel). Gemerkt wird, wo man vorher war (ohne Anmeldedaten) – dorthin führt
+     der Zurück-Pfeil der drei Seiten; zwischen ihnen gewechselt, bleibt das Ziel dasselbe. */
   werkzeugKnoepfe(art, pfad) {
-    const werkzeuge = { klavier: 'Klavier zum freien Spielen', schlagzeug: 'Schlagzeug zum freien Spielen',
-      songbaukasten: 'Songbaukasten – eigene Songs in Kästchen bauen' };
-    if (!(art in werkzeuge)) this.vorWerkzeug = pfad || '#/';
-    Object.entries(werkzeuge).forEach(([w, titel]) => {
-      const k = document.getElementById(`btn-${w}`);
-      const an = art === w;
-      k.classList.toggle('aktiv', an);
-      k.href = an ? this.vorWerkzeug || '#/' : `#/${w}`;
-      k.title = an ? 'Zurück zum music-trainer' : titel;
-    });
+    if (!Vollbild.WECHSEL.some(w => w.art === art)) this.vorWerkzeug = art === 'anmelden' ? '#/' : pfad || '#/';
+    document.getElementById('wechsel-oben').innerHTML = Vollbild.wechsel(art);
   },
 
   /* ---------- Anmeldung ---------- */
