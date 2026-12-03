@@ -572,7 +572,7 @@ const App = {
     // Piano hat (noch) keine Spiele in SPIELE, nur eigene Seiten – steht hinter Drums
     const bereiche = [...new Set([...this.spiele().map(s => s.bereich), 'Piano'])];
     const konto = Konto.angemeldet() ? Konto.daten : null;
-    const name = konto ? konto.name : Fortschritt.name();
+    const name = konto ? konto.name : '';   // Gäste ohne Namensfeld (Tom, v200)
     const willkommen = this.willkommen;
     this.willkommen = null;
     const pfad = Lernpfad.an();
@@ -580,13 +580,9 @@ const App = {
       <section class="card held">
         <div>
           <h2>${name ? `${willkommen === 'zurueck' ? 'Willkommen zurück' : 'Hallo'} ${esc(name)}!` : 'Willkommen beim music-trainer!'}</h2>
-          <p class="hint">Trainiere dein Gehör, lies Noten und klopfe Rhythmen. Jedes Spiel hat mehrere Stufen –
-             für jede Runde gibt es bis zu sechs Sterne – sechs Sterne sind eine 1.</p>
+          <p class="hint held-text">Trainiere Gehör, Noten und Rhythmus – pro Runde bis zu sechs Sterne, sechs Sterne sind eine 1.</p>
           ${konto ? `<p class="konto-info">${Icons.raw('check')}Angemeldet in <strong>${esc(konto.klasse)}</strong> – deine Sterne werden gespeichert.</p>`
           : `<div class="gast-zeile">
-              <label class="name-feld">${Icons.raw('user')}
-                <input type="text" id="name" maxlength="24" placeholder="Dein Vorname" value="${esc(name)}">
-              </label>
               ${Konto.verfuegbar() ? `<a class="knopf primary" href="#/anmelden">Anmelden</a>` : ''}
               <button type="button" class="beamer-qr-knopf" id="btn-beamer-qr" aria-label="QR-Code am Beamer zeigen" title="QR-Code am Beamer – die Klasse scannt und spielt ohne Anmeldung">${Icons.raw('qr')}</button>
             </div>`}
@@ -630,8 +626,6 @@ const App = {
     this.sterneBinden();
     this.kategorienBinden();
     document.getElementById('schalter-pfad').addEventListener('change', e => { Lernpfad.setzen(e.target.checked); this.zeigeStart(); });
-    const feld = document.getElementById('name');
-    feld?.addEventListener('change', () => { Fortschritt.setzeName(feld.value.trim()); this.zeigeStart(); });
     document.getElementById('btn-beamer-qr')?.addEventListener('click', () => this.beamerQr());
   },
 
