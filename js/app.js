@@ -263,9 +263,20 @@ const App = {
     const breite = () => document.documentElement.style.setProperty('--instrumente-breite', `${Math.ceil(leiste.getBoundingClientRect().width)}px`);
     const kopf = document.querySelector('.topbar');
     const kopfHoehe = () => document.documentElement.style.setProperty('--topbar-hoehe', `${Math.ceil(kopf.getBoundingClientRect().height)}px`);
-    if (window.ResizeObserver) { new ResizeObserver(breite).observe(leiste); new ResizeObserver(kopfHoehe).observe(kopf); }
+    // Schriftzug mittig in der oberen Leiste: nur sichtbar, wenn er links und rechts nichts berührt
+    // (visibility statt display, damit sich nichts verschiebt)
+    const schriftzug = kopf.querySelector('.schriftzug');
+    const zusatz = schriftzug.querySelector('.hint');
+    const zuBreit = () => schriftzug.scrollWidth > schriftzug.clientWidth;
+    const markePruefen = () => {   // erst „by greenboy“ weglassen, dann ganz ausblenden
+      zusatz.hidden = false; schriftzug.style.visibility = '';
+      if (zuBreit()) zusatz.hidden = true;
+      if (zuBreit()) schriftzug.style.visibility = 'hidden';
+    };
+    const ro = () => { breite(); markePruefen(); };
+    if (window.ResizeObserver) { new ResizeObserver(ro).observe(leiste); new ResizeObserver(kopfHoehe).observe(kopf); new ResizeObserver(markePruefen).observe(schriftzug); }
     kopfHoehe();
-    window.addEventListener('resize', breite);
+    window.addEventListener('resize', ro);
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
@@ -458,6 +469,27 @@ const App = {
     });
   },
 
+  /* Sterne im Katalog (Karten und Kategorien): standardmäßig sichtbar, der Stern-Knopf links vom i blendet sie aus.
+     Im Lernpfad bleiben sie immer sichtbar (dort schalten 4 Sterne das nächste Level frei). */
+  sterneZeigen() { try { return localStorage.getItem('musiktrainer-sterne') !== 'aus'; } catch { return true; } },
+  sterneBinden() {
+    const k = document.getElementById('btn-sterne');
+    const alle = this.el.querySelector('.spiele-alle');
+    if (!k || !alle) return;
+    const zeigen = an => {
+      alle.classList.toggle('ohne-sterne', !an);
+      k.setAttribute('aria-pressed', String(an));
+      k.title = an ? 'Sterne ausblenden' : 'Sterne zeigen';
+      k.setAttribute('aria-label', k.title);
+    };
+    zeigen(this.sterneZeigen());
+    k.addEventListener('click', () => {
+      const an = !this.sterneZeigen();
+      try { localStorage.setItem('musiktrainer-sterne', an ? 'an' : 'aus'); } catch { /* privat */ }
+      zeigen(an);
+    });
+  },
+
   /* Sterne einer Kategorie: ihre Spiele, dazu die Seiten mit eigenen Sternen (Prüfungen bei Rhythmus, Trainer bei Drums) */
   /* Saison: Weihnachtliches (saison: 'weihnachten') erscheint nur von November bis Januar auf der
      Startseite und zählt nur dann bei den Sternen mit. Neue Weihnachtsspiele und -songs einfach so markieren. */
@@ -563,13 +595,14 @@ const App = {
       </section>
       ${konto ? this.meineNote() : ''}
       <div class="spiele-kopf">
-        ${pfad ? '' : '<button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>'}
+        ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="true" title="Sterne ausblenden" aria-label="Sterne ausblenden">${Icons.raw('star')}</button>
+        <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>`}
         <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
           <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
       </div>
       ${this.kategorienLeiste(bereiche)}
       ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
-      <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}">
+      <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}${this.sterneZeigen() ? '' : ' ohne-sterne'}">
       ${bereiche.map(b => `<section class="bereich-block" id="${this.katId(b)}" style="--farbe:${Lernpfad.schritte(b)[0]?.farbe || 'var(--accent)'}">
         <h2 class="bereich-titel">${b}${this.bereichSterne(b)}${typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[b] ? `<span class="bereich-info">${BEREICH_INFO[b]}</span>` : ''}</h2>
         ${b === 'Drums' ? this.drumsKarten() : b === 'Piano' ? `<div class="spiele-raster">${lieder.map(l => `
@@ -590,6 +623,7 @@ const App = {
         </div>`}</section>`).join('')}
       </div>`}`;
     this.beschreibungenBinden();
+    this.sterneBinden();
     this.kategorienBinden();
     document.getElementById('schalter-pfad').addEventListener('change', e => { Lernpfad.setzen(e.target.checked); this.zeigeStart(); });
     const feld = document.getElementById('name');

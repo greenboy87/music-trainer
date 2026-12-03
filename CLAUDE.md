@@ -42,8 +42,10 @@ Songbaukasten lassen dort nur Platz frei (`.instrumente-platz`, Breite `--instru
 setzen ihre erste Zeile auf dieselbe Höhe. Ab 1000 px mit Namen, darunter alle nur Symbole (auch das aktuelle, sonst
 springen die Knöpfe); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
 (`body.hat-vollbild` ohne `.instrument-seite`: Klavier-Lieder, Drumgrooves, QR am Beamer) ist die Leiste aus.
-Die obere Leiste trägt keinen Schriftzug mehr (nur noch ein `h1.sr-only` für Vorleseprogramme); „music-trainer“ ist
-das Notensymbol vorn in der festen Leiste.
+Schriftzug „music-trainer by greenboy“ (`h1.schriftzug`, seit v196 wieder da) steht mittig im freien Platz zwischen
+Instrument-Knöpfen und rechter Gruppe (flex 1, zentriert). Wird es zu eng, lässt `App.init` erst „by greenboy“ weg
+(Handy), dann den ganzen Schriftzug (`visibility: hidden`, damit sich nichts verschiebt). Das Notensymbol vorn in der
+festen Leiste führt zur Startseite.
 
 Startseite: Gleich unter dem Lernpfad-Schalter (in beiden Ansichten an derselben Stelle) eine Leiste mit allen
 Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; immer EINE
@@ -181,7 +183,9 @@ als D1-Ersatz aus.
 Keine punktierten Noten, höchstens zwei Hilfslinien, Notennamen klein (c, cis,
 es, b) wie im Unterricht.
 
-Startseite: Die Beschreibungen der Spielkarten sind versteckt; ein einziges i über allen Spielen (`#btn-beschreibungen`, `App.beschreibungenBinden`, `localStorage` `musiktrainer-beschreibungen`) blendet alle ein. Kein i je Karte (Toms Wunsch).
+Startseite: Die Beschreibungen der Spielkarten sind versteckt; ein einziges i über allen Spielen (`#btn-beschreibungen`, `App.beschreibungenBinden`, `localStorage` `musiktrainer-beschreibungen`) blendet alle ein. Kein i je Karte (Toms Wunsch). Links vom i ein Stern-Knopf (`#btn-sterne`, `App.sterneBinden`, `localStorage`
+`musiktrainer-sterne`, Standard an): blendet im Katalog die Sterne auf Karten und Kategorien aus (`.ohne-sterne`).
+Im Lernpfad gibt es beide Knöpfe nicht, die Sterne bleiben dort immer (4 Sterne = nächstes Level).
 
 iPad-Spielflächen (Klaviatur In the End, freies Klavier, Drum-Pads/Drumset): `Vollbild.beruehrung(el, alleLos)` fängt `touchstart` ab (keine Textauswahl, kein „Kopieren“-Menü), hebt Auswahlen auf und lässt alle Tasten los, sobald kein Finger mehr aufliegt bzw. bei blur/Hintergrund – vorher blieben Tasten auf dem iPad manchmal gedrückt (25.11.2026). Auf `.card.vollbild` gilt überall `user-select: none`.
 
