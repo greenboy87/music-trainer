@@ -557,8 +557,8 @@ const App = {
               <span class="spiel-sterne">${Icons.raw('star')} ${Drumgrooves.sterneSumme('fill')} / 48</span>
             </a>` },
     ];
+    // Nur eine Untergruppe: keine eigene Überschrift „Drumgrooves“ (Tom, v201)
     return unter.map(u => `
-        <h3 class="unter-titel">${u.name}<span class="bereich-info">${u.info}</span></h3>
         <div class="spiele-raster">${u.trainer}
           ${this.spiele().filter(s => s.bereich === 'Drums' && s.unter === u.name).map(s => this.spielKarte(s)).join('')}
         </div>`).join('');
