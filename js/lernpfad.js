@@ -108,7 +108,7 @@ const Lernpfad = {
       return `
         <a class="card pfad-kachel${stand.anzahl === schritte.length ? ' fertig' : ''}" id="${App.katId(b)}" href="#/pfad/${this.slug(b)}" style="--farbe:${erstes.farbe}">
           <span class="pfad-kachel-kopf">
-            <span class="spiel-icon">${Icons.raw(b === 'Piano' ? 'piano' : erstes.icon)}</span>
+            <span class="spiel-icon">${App.katSymbol(b)}</span>
             <span class="pfad-kachel-titel"><strong>${esc(b)}</strong>${info ? `<span class="hint">${info}</span>` : ''}</span>
           </span>
           ${this.leiste(schritte, stand)}

@@ -562,13 +562,13 @@ const App = {
         </div>
       </section>
       ${konto ? this.meineNote() : ''}
-      <div class="spiele-kopf${pfad ? ' mit-pfad' : ''}">
+      <div class="spiele-kopf">
+        ${pfad ? '' : '<button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>'}
         <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
           <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
-        ${pfad ? '' : '<button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>'}
       </div>
-      ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${this.kategorienLeiste(bereiche)}${Lernpfad.kacheln()}` : `
       ${this.kategorienLeiste(bereiche)}
+      ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
       <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}">
       ${bereiche.map(b => `<section class="bereich-block" id="${this.katId(b)}" style="--farbe:${Lernpfad.schritte(b)[0]?.farbe || 'var(--accent)'}">
         <h2 class="bereich-titel">${b}${this.bereichSterne(b)}${typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[b] ? `<span class="bereich-info">${BEREICH_INFO[b]}</span>` : ''}</h2>
@@ -600,12 +600,29 @@ const App = {
   /* Leiste mit allen Kategorien über den Spielen (Lernpfad und Katalog): Antippen scrollt zur Kategorie
      und lässt sie kurz aufleuchten. Klebt beim Scrollen unter der oberen Leiste (--topbar-hoehe). */
   katId(b) { return `kat-${Lernpfad.bereiche().indexOf(b)}`; },
+  /* Eigenes Symbol je Kategorie (Leiste und Lernpfad-Kacheln): Schlüssel und ♯ aus der Notenschrift
+     (fonts/noto-music-noten.woff2 hat genau diese Zeichen), sonst aus icons.js. Kurzname für die Leiste. */
+  KATEGORIEN: {
+    'Stammtöne': { zeichen: '<i class="z-violin">\u{1D11E}</i>' },
+    'Vorzeichen': { zeichen: '<i class="z-kreuz">\u266F</i>' },
+    'Bassschlüssel': { zeichen: '<i class="z-bass">\u{1D122}</i>' },
+    'Bassschlüssel Vorzeichen': { zeichen: '<i class="z-bass">\u{1D122}</i><i class="z-kreuz klein">\u266F</i>', kurz: 'Bass-Vorzeichen' },
+    'Oktavlagen': { icon: 'stairs' },
+    'Hören': { icon: 'ear' },
+    'Rhythmus': { icon: 'metronom' },
+    'Drums': { icon: 'drumset' },
+    'Piano': { icon: 'piano' },
+  },
+  katSymbol(b) {
+    const k = this.KATEGORIEN[b] || { icon: Lernpfad.schritte(b)[0]?.icon || 'music' };
+    return k.zeichen ? `<span class="kat-zeichen" aria-hidden="true">${k.zeichen}</span>` : Icons.raw(k.icon);
+  },
   kategorienLeiste(bereiche) {
     return `<nav class="kat-leiste" aria-label="Kategorien">${bereiche.map(b => {
       const erstes = Lernpfad.schritte(b)[0];
       if (!erstes) return '';
-      return `<button type="button" class="kat-chip" data-ziel="${this.katId(b)}" style="--farbe:${erstes.farbe}">
-        ${Icons.raw(b === 'Piano' ? 'piano' : erstes.icon)}<span>${esc(b)}</span></button>`;
+      return `<button type="button" class="kat-chip" data-ziel="${this.katId(b)}" style="--farbe:${erstes.farbe}" title="${esc(b)}">
+        ${this.katSymbol(b)}<span>${esc(this.KATEGORIEN[b]?.kurz || b)}</span></button>`;
     }).join('')}</nav>`;
   },
   kategorienBinden() {

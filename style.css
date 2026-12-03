@@ -216,7 +216,8 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
   display: flex; flex-direction: column; gap: .45rem; color: inherit; text-decoration: none;
   transition: transform .15s ease, border-color .15s ease;
 }
-.spiel-karte:hover { transform: translateY(-3px); border-color: var(--farbe); }
+/* Beim Antippen bewegt sich nichts (auf dem iPad bleibt :hover nach dem Tippen hängen) – nur der Rand färbt sich */
+.spiel-karte:hover { border-color: var(--farbe); }
 .spiel-icon {
   width: 2.8rem; height: 2.8rem; border-radius: 14px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--farbe) 22%, transparent); color: var(--farbe);
@@ -268,7 +269,7 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
   position: relative; font-size: 1.15rem; padding: 1rem .8rem; min-height: 3.6rem;
   border-radius: var(--radius); transition: transform .1s ease, background .15s ease;
 }
-.option:active:not(:disabled) { transform: scale(.97); }
+.option:active:not(:disabled) { filter: brightness(1.15); }
 .option kbd { position: absolute; top: .35rem; right: .45rem; }
 .optionen.breit .option { padding: .5rem; }
 /* Richtig und falsch deutlich: kräftiges Grün bzw. Rot mit dunkler Schrift */
@@ -876,7 +877,7 @@ code { background: var(--panel); border-radius: 4px; padding: 0 .3em; }
   padding: .6rem .8rem; border-radius: var(--radius-sm); border: 1px solid var(--border);
   background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s;
 }
-.pz-eintrag:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pz-eintrag:hover { border-color: var(--accent); }
 .pz-nr {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 3rem; height: 3rem; border-radius: 50%; background: var(--farbe); color: #fff; font-weight: 800; font-size: 1.4rem;
@@ -1169,7 +1170,7 @@ body.sb-offen .topbar, body.sb-offen .fusszeile { display: none; }
 .sb-kreis { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
   border: 1px solid var(--border); background: var(--panel); color: var(--accent); }
 .sb-kreis .icon { width: 26px; height: 26px; margin: 0; }
-.sb-werkzeug:not(:disabled):active .sb-kreis { transform: scale(.93); }
+.sb-werkzeug:not(:disabled):active .sb-kreis { filter: brightness(1.2); }
 .sb-beschr { white-space: nowrap; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; }
 .sb-tempo { flex: 1 1 160px; display: flex; align-items: center; gap: .7rem; min-width: 0; padding: 0 .4rem; color: var(--muted); font-weight: 600; }
 .sb-tempo input { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); touch-action: none; }
@@ -1484,7 +1485,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 
 /* ---------- Lernpfad (geführter Modus, js/lernpfad.js) ---------- */
 .spiele-kopf { align-items: center; gap: 1rem; }
-.spiele-kopf.mit-pfad { margin-bottom: -1.2rem; }
+.spiele-kopf, .spiele-kopf.mit-pfad { margin: 1.2rem 0 0; min-height: 1.9rem; }
 .pfad-schalter { font-size: .9rem; color: var(--muted); }
 .pfad-schalter:has(input:checked) { color: var(--text); }
 
@@ -1498,7 +1499,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-bereiche { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
 .pfad-kachel { display: flex; flex-direction: column; gap: .8rem; padding: 1rem 1.1rem; color: inherit; text-decoration: none;
   transition: transform .15s ease, border-color .15s ease; }
-.pfad-kachel:hover { transform: translateY(-3px); border-color: var(--farbe); }
+.pfad-kachel:hover { border-color: var(--farbe); }
 .pfad-kachel-kopf { display: flex; align-items: center; gap: .8rem; }
 .pfad-kachel-kopf .spiel-icon { flex: none; }
 .pfad-kachel-titel { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
@@ -1577,18 +1578,38 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   margin: .6rem -16px .4rem; padding: .5rem 16px; scrollbar-width: none;
   background: var(--bar-bg); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 .kat-leiste::-webkit-scrollbar { display: none; }
-@media (min-width: 700px) { .kat-leiste { flex-wrap: wrap; overflow-x: visible; } }
-.kat-chip { flex: none; display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem .4rem .55rem; border-radius: 999px;
-  font-size: .85rem; font-weight: 700; white-space: nowrap; border-color: color-mix(in srgb, var(--farbe) 45%, transparent); }
-.kat-chip .icon { margin: 0; width: 1.05rem; height: 1.05rem; color: var(--farbe); }
-:root[data-theme="light"] .kat-chip .icon { color: color-mix(in srgb, var(--farbe) 55%, #1e1633); }
+/* Immer EINE Zeile: breit passen alle hinein (gleich breit verteilt), schmaler seitlich wischen */
+.kat-chip { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 2.3rem;
+  padding: 0 .7rem 0 .5rem; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap;
+  border-color: color-mix(in srgb, var(--farbe) 45%, transparent); }
+.kat-chip .icon { margin: 0; width: 1.1rem; height: 1.1rem; color: var(--farbe); }
+.kat-chip .kat-zeichen, .kat-chip .icon { flex: none; }
+:root[data-theme="light"] .kat-chip .icon, :root[data-theme="light"] .kat-chip .kat-zeichen { color: color-mix(in srgb, var(--farbe) 55%, #1e1633); }
+/* Notenschlüssel und ♯ als Symbol (gleiche Kästchengröße wie die Icons, damit nichts verrutscht) */
+.kat-zeichen { display: inline-flex; align-items: center; justify-content: center; min-width: 1.1rem; height: 1.1rem;
+  font-family: "Noto Music", "Apple Symbols", serif; font-size: 1.15rem; line-height: 1; color: var(--farbe); overflow: visible; }
+.spiel-icon .kat-zeichen { min-width: 1.5rem; height: 1.5rem; font-size: 1.6rem; color: inherit; }
 .kat-chip:hover { background: color-mix(in srgb, var(--farbe) 16%, transparent); }
 .bereich-block, .pfad-kachel { --farbe: var(--accent); }
 .bereich-block { border-radius: var(--radius); }
-.bereich-block { padding: 0 .5rem .5rem; margin: 0 -.5rem; }
-.aufblitzen { animation: aufblitzen-farbe 1.6s ease-out; }
+/* Abschnitt im Katalog: eigener Innenabstand, damit die Markierung nicht an der Schrift klebt
+   (negativer Außenrand gleicht ihn aus – am Aufbau ändert sich nichts) */
+.spiele-alle .bereich-block { margin: .8rem -.9rem 0; padding: .9rem .9rem 1rem; }
+.spiele-alle .bereich-block > .bereich-titel { margin-top: 0; }
+/* Markierung: Ring mit Luft (outline-offset), nur Farbe und Schein – nichts bewegt sich */
+.aufblitzen { animation: aufblitzen-farbe 1.6s ease-out; outline: 3px solid transparent; outline-offset: 6px; }
 @keyframes aufblitzen-farbe {
-  0%, 35% { box-shadow: 0 0 0 3px var(--farbe), 0 0 28px color-mix(in srgb, var(--farbe) 55%, transparent); transform: scale(1.02); }
-  100% { box-shadow: 0 0 0 3px transparent, 0 0 0 transparent; transform: none; }
+  0%, 35% { outline-color: var(--farbe); box-shadow: 0 0 30px color-mix(in srgb, var(--farbe) 45%, transparent); }
+  100% { outline-color: transparent; box-shadow: 0 0 0 transparent; }
 }
-.spiele-alle .bereich-block > .bereich-titel { margin-top: 1.2rem; }
+
+/* Notenzeichen der Kategorien einzeln ausgerichtet (die Schrift setzt sie unterschiedlich hoch) */
+.kat-zeichen i { font-style: normal; display: inline-block; line-height: 1; }
+.kat-zeichen .z-violin { font-size: 1.05em; }
+.kat-zeichen .z-kreuz { font-size: 1.35em; }
+.kat-zeichen .z-kreuz.klein { font-size: 1em; margin-left: .05em; }
+.kat-zeichen .z-bass { font-size: .95em; transform: translateY(.2em); }
+@media (max-width: 520px) {
+  .spiele-alle .bereich-block { margin: .6rem -.6rem 0; padding: .7rem .6rem .8rem; }
+  .aufblitzen { outline-offset: 3px; }
+}

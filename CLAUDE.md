@@ -45,10 +45,16 @@ springen die Knöpfe); markiert ohne fettere Schrift aus demselben Grund. Auf an
 Die obere Leiste trägt keinen Schriftzug mehr (nur noch ein `h1.sr-only` für Vorleseprogramme); „music-trainer“ ist
 das Notensymbol vorn in der festen Leiste.
 
-Startseite: Unter „Wähle eine Kategorie“ (Lernpfad) bzw. über allen Spielen (Katalog) eine Leiste mit allen
-Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; ab 700 px
-umbrechend, schmaler seitlich wischen). Antippen scrollt zur Kategorie (`id` = `App.katId(b)`, Katalog:
-`section.bereich-block`, Lernpfad: die Kachel) und lässt sie in ihrer Farbe kurz aufleuchten (`.aufblitzen`).
+Startseite: Gleich unter dem Lernpfad-Schalter (in beiden Ansichten an derselben Stelle) eine Leiste mit allen
+Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; immer EINE
+Zeile, schmaler seitlich wischen). Jede Kategorie hat ihr eigenes Symbol (`App.KATEGORIEN`/`App.katSymbol`:
+Violinschlüssel, ♯, Bassschlüssel, Bassschlüssel + ♯ aus der Notenschrift, sonst icons.js), auch auf den
+Lernpfad-Kacheln. Antippen scrollt zur Kategorie (`id` = `App.katId(b)`, Katalog: `section.bereich-block`, Lernpfad:
+die Kachel) und lässt sie in ihrer Farbe kurz aufleuchten (`.aufblitzen`: Ring mit `outline-offset`, keine Größenänderung).
+
+**Tom will: Beim Drücken darf sich nichts verschieben.** Keine `transform` bei `:hover`/`:active` (auf dem iPad bleibt
+`:hover` nach dem Tippen hängen, Karten sprangen), keine fettere Schrift beim Markieren, keine Knöpfe, die je nach Zustand
+erscheinen und andere wegschieben (das i auf der Startseite steht deshalb LINKS vom Lernpfad-Schalter).
 Prüfungszeilen Klasse 5 und 6 (`js/pruefung.js`): `#/pruefung` Klasse wählen →
 `#/pruefung/k5` Modus wählen (Üben mit Cursor, Sterne sammeln, Prüfung – Üben/Sterne
 auch in Liste und Zeile umschaltbar) → `#/pruefung/k5-liste`:
