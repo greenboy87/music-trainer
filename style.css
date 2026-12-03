@@ -1085,6 +1085,8 @@ body.hat-vollbild .fusszeile { display: none; }
 .beamer-qr-adresse { font-size: clamp(2rem, 6vw, 4.2rem); font-weight: 800; letter-spacing: .02em; color: var(--accent); }
 .beamer-qr-zu { position: absolute; top: 1rem; right: 1rem; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; }
 .beamer-qr-zu .icon { margin: 0; }
+.beamer-qr-voll { position: absolute; top: 1rem; right: 4.6rem; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; }
+.beamer-qr-voll .icon { margin: 0; }
 
 #btn-vollbild { padding: .45rem; }
 #btn-vollbild .icon { margin: 0; }

@@ -242,3 +242,8 @@ steht er fertig da. Keine Schriftart, kein Bild. Eine greenboy-Marke in derselbe
 („zu viel“) – oben bleibt „by greenboy“ normaler Text. Höhe von `.gruss` per negativem Rand ausgeglichen, damit der
 Lernpfad weiter ohne Scrollen passt. Lernpfad-Zeilen haben links .7rem Innenabstand, damit der Leuchtring des
 aktuellen Levels den Zeilenrahmen nicht berührt (v217).
+
+**Beamer-QR mit Vollbild (Tom, v218):** Im QR-Fenster (`App.beamerQr`) steht links neben dem X ein Vollbild-Knopf
+(`Vollbild.rein/raus`). Wer ihn dort einschaltet, verlässt das Vollbild beim Schließen wieder. Auf Geräten ohne Vollbild ist er ausgeblendet.
+**Drum-Fills, Pads umdrehen (Tom, v219):** Nur Hi-Hat und Bassdrum tauschen die Seite. Die Toms oben stehen immer auf
+Platz 1 bis 3 (Tom 1, Tom 2, Floor Tom), auch bei den Tasten Q W E.

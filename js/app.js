@@ -744,13 +744,36 @@ const App = {
     ebene.setAttribute('aria-label', 'QR-Code zum music-trainer');
     ebene.innerHTML = `
       <button type="button" class="beamer-qr-zu" aria-label="Schließen (Esc)" title="Schließen (Esc)">${Icons.raw('x')}</button>
+      <button type="button" class="beamer-qr-voll"${Vollbild.moeglich() ? '' : ' hidden'}></button>
       <h2>${Icons.raw('music')}music-trainer</h2>
       <p>QR-Code scannen oder die Adresse eintippen – und los. Eine Anmeldung brauchst du nicht.</p>
       <div class="beamer-qr-bild"></div>
       <div class="beamer-qr-adresse">${this.KURZ}</div>`;
     document.body.appendChild(ebene);
     document.body.classList.add('hat-vollbild');
-    const zu = () => { ebene.remove(); document.body.classList.remove('hat-vollbild'); document.removeEventListener('keydown', esc); };
+    // Vollbild-Knopf (Tom, v218): echtes Vollbild ohne Adress- und Tableiste, z. B. am Beamer.
+    // Wer es hier eingeschaltet hat, verlässt es beim Schließen wieder; war die Seite schon im Vollbild, bleibt sie es.
+    const voll = ebene.querySelector('.beamer-qr-voll');
+    let selbstAn = false;
+    const vollZeigen = () => {
+      const an = !!Vollbild.echt();
+      voll.innerHTML = Icons.raw(an ? 'shrink' : 'expand');
+      voll.title = an ? 'Vollbild beenden' : 'Vollbild';
+      voll.setAttribute('aria-label', voll.title);
+      voll.setAttribute('aria-pressed', String(an));
+    };
+    vollZeigen();
+    voll.addEventListener('click', () => {
+      if (Vollbild.echt()) { Vollbild.raus(); selbstAn = false; } else { Vollbild.rein(); selbstAn = true; }
+    });
+    document.addEventListener('fullscreenchange', vollZeigen);
+    document.addEventListener('webkitfullscreenchange', vollZeigen);
+    const zu = () => {
+      ebene.remove(); document.body.classList.remove('hat-vollbild'); document.removeEventListener('keydown', esc);
+      document.removeEventListener('fullscreenchange', vollZeigen);
+      document.removeEventListener('webkitfullscreenchange', vollZeigen);
+      if (selbstAn) Vollbild.raus();
+    };
     const esc = e => { if (e.key === 'Escape') zu(); };
     document.addEventListener('keydown', esc);
     ebene.querySelector('.beamer-qr-zu').addEventListener('click', zu);

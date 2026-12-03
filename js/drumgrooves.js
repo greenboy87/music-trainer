@@ -423,8 +423,8 @@ const Drumgrooves = {
           <span class="sz-taste">${taste.toUpperCase()}</span></button>`;
       };
       const unten = this.REIHEN[this.reihe];
-      // Toms oben, von hoch nach tief – umgedreht auch die Toms
-      const toms = this.reihe === 'hsb' ? ['t1', 't2', 't3'] : ['t3', 't2', 't1'];
+      // Toms oben immer von hoch nach tief (Tom 1, Tom 2, Floor Tom) – Umdrehen tauscht nur Hi-Hat und Bassdrum (Tom, v218)
+      const toms = ['t1', 't2', 't3'];
       const sechs = this.modus === 'fill';
       feld.innerHTML = `<div class="sz-pads dg-pads${sechs ? ' sechs' : ''}${this.koerper && !sechs ? '' : ' ohne-koerper'}">
         ${sechs ? toms.map((k, i) => pad(k, this.TOM_TASTEN[i])).join('') : ''}${unten.map((k, i) => pad(k, this.PAD_TASTEN[i])).join('')}</div>`;
@@ -503,7 +503,7 @@ const Drumgrooves = {
     this.tasteFn = e => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.target.closest?.('input, textarea, select')) return;
       const t = e.key.toLowerCase();
-      const toms = this.reihe === 'hsb' ? ['t1', 't2', 't3'] : ['t3', 't2', 't1'];
+      const toms = ['t1', 't2', 't3'];   // Toms bleiben beim Umdrehen an ihrem Platz
       const k = this.PAD_TASTEN.includes(t) ? this.REIHEN[this.reihe][this.PAD_TASTEN.indexOf(t)]
         : this.modus === 'fill' && this.TOM_TASTEN.includes(t) ? toms[this.TOM_TASTEN.indexOf(t)] : null;
       if (!k || !this.meineInstrumente().includes(k)) return;
