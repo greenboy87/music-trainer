@@ -469,9 +469,9 @@ const App = {
     });
   },
 
-  /* Sterne im Katalog (Karten und Kategorien): standardmäßig sichtbar, der Stern-Knopf links vom i blendet sie aus.
+  /* Sterne im Katalog (Karten und Kategorien): standardmäßig AUS (Tom, v198), der Stern-Knopf links vom i blendet sie aus.
      Im Lernpfad bleiben sie immer sichtbar (dort schalten 4 Sterne das nächste Level frei). */
-  sterneZeigen() { try { return localStorage.getItem('musiktrainer-sterne') !== 'aus'; } catch { return true; } },
+  sterneZeigen() { try { return localStorage.getItem('musiktrainer-sterne') === 'an'; } catch { return false; } },
   sterneBinden() {
     const k = document.getElementById('btn-sterne');
     const alle = this.el.querySelector('.spiele-alle');
@@ -595,7 +595,7 @@ const App = {
       </section>
       ${konto ? this.meineNote() : ''}
       <div class="spiele-kopf">
-        ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="true" title="Sterne ausblenden" aria-label="Sterne ausblenden">${Icons.raw('star')}</button>
+        ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="false" title="Sterne zeigen" aria-label="Sterne zeigen">${Icons.raw('star')}</button>
         <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>`}
         <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
           <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>

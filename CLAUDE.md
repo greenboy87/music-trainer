@@ -39,11 +39,11 @@ gefüllt von `App.werkzeugKnoepfe`), auf allen Seiten pixelgenau am selben Punkt
 vorn ein runder Knopf (auf den drei Seiten Zurück dorthin, wo man vor dem ersten Instrument war = `App.vorWerkzeug`,
 sonst das Logo zur Startseite), dann die drei Instrumente. Die obere Leiste und die Köpfe von Klavier, Schlagzeug und
 Songbaukasten lassen dort nur Platz frei (`.instrumente-platz`, Breite `--instrumente-breite` per ResizeObserver) und
-setzen ihre erste Zeile auf dieselbe Höhe. Ab 1000 px mit Namen, darunter alle nur Symbole (auch das aktuelle, sonst
-springen die Knöpfe); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
+setzen ihre erste Zeile auf dieselbe Höhe. Überall nur Symbole, keine Beschriftung (Tom, v198: „nur Buttons,
+kein Schriftzug“ – dafür steht oben „music-trainer by greenboy“); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
 (`body.hat-vollbild` ohne `.instrument-seite`: Klavier-Lieder, Drumgrooves, QR am Beamer) ist die Leiste aus.
-Schriftzug „music-trainer by greenboy“ (`h1.schriftzug`, seit v196 wieder da) steht mittig im freien Platz zwischen
-Instrument-Knöpfen und rechter Gruppe (flex 1, zentriert). Wird es zu eng, lässt `App.init` erst „by greenboy“ weg
+Schriftzug „music-trainer by greenboy“ (`h1.schriftzug`, seit v196 wieder da) steht direkt rechts neben den
+Instrument-Knöpfen (flex 1, linksbündig, Tom v198). Wird es zu eng, lässt `App.init` erst „by greenboy“ weg
 (Handy), dann den ganzen Schriftzug (`visibility: hidden`, damit sich nichts verschiebt). Das Notensymbol vorn in der
 festen Leiste führt zur Startseite.
 
@@ -184,7 +184,7 @@ Keine punktierten Noten, höchstens zwei Hilfslinien, Notennamen klein (c, cis,
 es, b) wie im Unterricht.
 
 Startseite: Die Beschreibungen der Spielkarten sind versteckt; ein einziges i über allen Spielen (`#btn-beschreibungen`, `App.beschreibungenBinden`, `localStorage` `musiktrainer-beschreibungen`) blendet alle ein. Kein i je Karte (Toms Wunsch). Links vom i ein Stern-Knopf (`#btn-sterne`, `App.sterneBinden`, `localStorage`
-`musiktrainer-sterne`, Standard an): blendet im Katalog die Sterne auf Karten und Kategorien aus (`.ohne-sterne`).
+`musiktrainer-sterne`, Standard AUS seit v198): blendet im Katalog die Sterne auf Karten und Kategorien aus (`.ohne-sterne`).
 Im Lernpfad gibt es beide Knöpfe nicht, die Sterne bleiben dort immer (4 Sterne = nächstes Level).
 
 iPad-Spielflächen (Klaviatur In the End, freies Klavier, Drum-Pads/Drumset): `Vollbild.beruehrung(el, alleLos)` fängt `touchstart` ab (keine Textauswahl, kein „Kopieren“-Menü), hebt Auswahlen auf und lässt alle Tasten los, sobald kein Finger mehr aufliegt bzw. bei blur/Hintergrund – vorher blieben Tasten auf dem iPad manchmal gedrückt (25.11.2026). Auf `.card.vollbild` gilt überall `user-select: none`.
@@ -215,7 +215,7 @@ Weihnachten, Spiel `klavier-last-christmas`. Balkengruppen ab h¹ (Schnitt) mit 
 
 ## Lernpfad (geführter Modus, `js/lernpfad.js`, seit 3.12.2026)
 Schalter „Lernpfad“ über den Spielen auf der Startseite (`localStorage` `musiktrainer-ansicht`: `pfad` | `katalog`,
-Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level); `#/pfad/<Kategorie>`
+Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level; ohne Beschreibungstext, Tom v198); `#/pfad/<Kategorie>`
 zeigt die Levels als senkrechte Timeline. Ein Level = eine Spielstufe aus `SPIELE` oder eine eigene Seite
 (Drums: Drumgrooves, Groove + Fill, Part II; Rhythmus: Prüfungen am Ende; Piano: die Lieder aus `App.klavierLieder`).
 Geschafft ab `Lernpfad.GESCHAFFT` = 4 Sterne (bei Seiten: Sternsumme der Seite); frei ist alles bis zum ersten nicht

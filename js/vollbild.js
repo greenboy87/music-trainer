@@ -44,7 +44,7 @@ const Vollbild = {
 
   /* Direkt zwischen Klavier, Schlagzeug und Songbaukasten wechseln. Die Gruppe steht in der festen
      Leiste #instrumente (App.werkzeugKnoepfe), auf allen Seiten am selben Punkt. Immer dieselbe Reihenfolge und dieselben
-     Knöpfe mit Namen (auf schmalen Geräten nur Symbole); das Instrument, auf dem man ist, ist markiert.
+     runde Symbol-Knöpfe ohne Beschriftung (Name im title); das Instrument, auf dem man ist, ist markiert.
      Ein laufender Beat oder Song spielt beim Wechsel zum Klavier weiter. */
   WECHSEL: [
     { art: 'klavier', icon: 'piano', name: 'Klavier' },
@@ -53,7 +53,7 @@ const Vollbild = {
   ],
   wechsel(aktuell) {
     return `<span class="wechsel" role="group" aria-label="Instrument wechseln">${this.WECHSEL.map(w => (w.art === aktuell
-      ? `<span class="wechsel-knopf aktiv" aria-current="page">${Icons.raw(w.icon)}<span>${w.name}</span></span>`
+      ? `<span class="wechsel-knopf aktiv" aria-current="page" title="${w.name}">${Icons.raw(w.icon)}<span>${w.name}</span></span>`
       : `<a class="wechsel-knopf" href="#/${w.art}" title="Zum ${w.name}" aria-label="Zum ${w.name}">${Icons.raw(w.icon)}<span>${w.name}</span></a>`)).join('')}</span>`;
   },
 

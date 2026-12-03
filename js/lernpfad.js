@@ -104,12 +104,11 @@ const Lernpfad = {
       const stand = this.stand(schritte);
       const erstes = schritte[0];
       const jetzt = schritte[stand.aktuell];
-      const info = typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[b];
       return `
         <a class="card pfad-kachel${stand.anzahl === schritte.length ? ' fertig' : ''}" id="${App.katId(b)}" href="#/pfad/${this.slug(b)}" style="--farbe:${erstes.farbe}">
           <span class="pfad-kachel-kopf">
             <span class="spiel-icon">${App.katSymbol(b)}</span>
-            <span class="pfad-kachel-titel"><strong>${esc(b)}</strong>${info ? `<span class="hint">${info}</span>` : ''}</span>
+            <span class="pfad-kachel-titel"><strong>${esc(b)}</strong></span>
           </span>
           ${this.leiste(schritte, stand)}
           <span class="pfad-kachel-stand">

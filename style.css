@@ -125,10 +125,10 @@ kbd { background: var(--panel); border: 1px solid var(--border); border-radius: 
 }
 /* Die obere Leiste scrollt mit (sticky): die feste Knopfleiste bleibt ohnehin oben */
 .topbar h1 { margin: 0; }
-/* Schriftzug mittig im freien Platz zwischen Instrument-Knöpfen und rechter Gruppe; passt er nicht,
-   blendet App.init ihn aus (visibility – nichts verschiebt sich) */
+/* Schriftzug direkt rechts neben den Instrument-Knöpfen (Tom, v198); passt er nicht, lässt App.init erst
+   „by greenboy“ weg, dann blendet es ihn aus (visibility – nichts verschiebt sich) */
 .topbar .schriftzug { flex: 1 1 0; min-width: 0; height: 40px; overflow: hidden; display: flex; align-items: center;
-  justify-content: center; gap: .4rem; white-space: nowrap; }
+  justify-content: flex-start; gap: .4rem; white-space: nowrap; }
 .topbar .schriftzug a { font-weight: 800; font-size: 1.25rem; color: inherit; text-decoration: none;
   background: none; border: 0; padding: 0; min-height: 0; box-shadow: none; }
 .topbar .schriftzug .hint { font-size: .85rem; font-weight: 600; }
@@ -1238,7 +1238,7 @@ body.sb-offen .topbar, body.sb-offen .fusszeile { display: none; }
 }
 /* Direkt wechseln zwischen Klavier, Schlagzeug und Songbaukasten */
 .wechsel { display: inline-flex; gap: .3rem; vertical-align: middle; }
-/* Überall gleich: Symbol + Name in einer Pille, das aktuelle Instrument markiert; schmal nur Symbole */
+/* Überall gleich: runder Symbol-Knopf, das aktuelle Instrument markiert */
 .wechsel-knopf { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 40px; padding: 0 .9rem 0 .65rem;
   border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--accent); text-decoration: none;
   font-size: .9rem; font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1; }
@@ -1258,11 +1258,9 @@ body.hat-vollbild:not(.instrument-seite) #instrumente { display: none; }
 .instrumente-eins .icon { width: 24px; height: 24px; margin: 0 !important; }
 .instrumente-eins.logo { color: var(--accent); }
 .instrumente-platz { display: inline-block; flex: none; width: var(--instrumente-breite, 200px); height: 40px; vertical-align: middle; }
-/* Schmaler (iPad hochkant, Handy): alle nur als Symbol – auch das aktuelle, damit kein Knopf springt */
-@media (max-width: 1000px) {
-  .wechsel-knopf { width: 40px; padding: 0; }
-  .wechsel-knopf span { display: none; }
-}
+/* Überall nur Symbole, keine Beschriftung (Toms Wunsch, v198) – Name steht im title/aria-label */
+.wechsel-knopf { width: 40px; padding: 0; }
+.wechsel-knopf span { display: none; }
 
 /* ---------- Oktavlagen (js/notenspiele.js) ---------- */
 .notenbild.klaviersystem { max-width: 230px; }
