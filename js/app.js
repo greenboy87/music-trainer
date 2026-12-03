@@ -600,7 +600,7 @@ const App = {
         <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
           <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
       </div>
-      ${this.kategorienLeiste(bereiche)}
+      ${pfad ? '' : this.kategorienLeiste(bereiche)}
       ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
       <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}${this.sterneZeigen() ? '' : ' ohne-sterne'}">
       ${bereiche.map(b => `<section class="bereich-block" id="${this.katId(b)}" style="--farbe:${Lernpfad.schritte(b)[0]?.farbe || 'var(--accent)'}">

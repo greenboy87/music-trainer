@@ -56,8 +56,8 @@ Zeile, schmaler seitlich wischen). Jede Kategorie hat ihr eigenes Symbol (`App.K
 Violinschlüssel, ♯, Bassschlüssel, Bassschlüssel + ♯ aus der Notenschrift, sonst icons.js), auch auf den
 Lernpfad-Kacheln. Die Leiste ist ein **Filter** (Test seit v195, `App.kategorienBinden`): vorne „Alle“ (Listen-Symbol `liste`, nicht das Raster vom Songbaukasten), Antippen einer
 Kategorie blendet alle anderen aus (`hidden` auf `section.bereich-block` bzw. `.pfad-kachel`, `id` = `App.katId(b)`),
-nochmal antippen oder „Alle“ zeigt wieder alles. Gewählt = farbig hinterlegt (`aria-pressed`), gleiche Schrift. Die Wahl
-gilt in Lernpfad und Katalog und bleibt gespeichert (localStorage `musiktrainer-kat-filter`). Ist man weiter unten,
+nochmal antippen oder „Alle“ zeigt wieder alles. Gewählt = farbig hinterlegt (`aria-pressed`), gleiche Schrift. Die Leiste gibt es
+nur im Katalog (im Lernpfad sind die Kacheln selbst die Kategorien, v202); die Wahl bleibt gespeichert (localStorage `musiktrainer-kat-filter`). Ist man weiter unten,
 scrollt die Seite nur so weit hoch, dass der Inhalt direkt unter der Leiste beginnt.
 
 **Tom will: Beim Drücken darf sich nichts verschieben.** Keine `transform` bei `:hover`/`:active` (auf dem iPad bleibt
@@ -218,7 +218,8 @@ Weihnachten, Spiel `klavier-last-christmas`. Balkengruppen ab h¹ (Schnitt) mit 
 
 ## Lernpfad (geführter Modus, `js/lernpfad.js`, seit 3.12.2026)
 Schalter „Lernpfad“ über den Spielen auf der Startseite (`localStorage` `musiktrainer-ansicht`: `pfad` | `katalog`,
-Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level; ohne Beschreibungstext, Tom v198); `#/pfad/<Kategorie>`
+Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level; ohne Beschreibungstext, Tom v198; kompakt: Kopf mit Symbol, Name, „Start/Weiter mit“ und
+Levelzahl rechts, darunter die Timeline – damit die Lernpfad-Startseite ohne Scrollen auf eine Seite passt, v202); `#/pfad/<Kategorie>`
 zeigt die Levels als senkrechte Timeline. Ein Level = eine Spielstufe aus `SPIELE` oder eine eigene Seite
 (Drums: Drumgrooves, Groove + Fill, Part II; Rhythmus: Prüfungen am Ende; Piano: die Lieder aus `App.klavierLieder`).
 Geschafft ab `Lernpfad.GESCHAFFT` = 4 Sterne (bei Seiten: Sternsumme der Seite); frei ist alles bis zum ersten nicht
