@@ -1537,7 +1537,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-kachel.fertig { border-color: color-mix(in srgb, var(--farbe) 60%, transparent); }
 /* Große Bildschirme (13"-iPad quer, Laptop): Startseite breiter, Kacheln größer (Tom, v221) */
 @media (min-width: 1200px) and (min-height: 860px) {
-  .seite { max-width: 1180px; }   /* links und rechts bleibt Luft (Tom, v222) */
+  .seite { max-width: 1080px; }   /* links und rechts bleibt Luft (Tom, v222/v224) */
   .pfad-bereiche { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
   .pfad-kachel { gap: .9rem; padding: 1.05rem 1.15rem 1.15rem; }
   .pfad-kachel-kopf { gap: .8rem; }

@@ -250,7 +250,7 @@ Platz 1 bis 3 (Tom 1, Tom 2, Floor Tom), auch bei den Tasten Q W E.
 **iPad-Vollbild (Tom, v220):** Safari legt im echten Vollbild oben links ein eigenes X über die Seite. Bei
 `(pointer: coarse)` und `:root:fullscreen` / `:root:-webkit-full-screen` ist `--instr-links` deshalb 4.6rem statt 1.2rem.
 Die feste Leiste und alle Köpfe rücken dann gemeinsam nach rechts.
-**Große Bildschirme (Tom, v221):** Bei `(min-width: 1200px) and (min-height: 860px)` (13"-iPad quer) ist `.seite` 1180px breit (v222: 1300 war Tom zu voll, links und rechts soll Luft bleiben).
+**Große Bildschirme (Tom, v221):** Bei `(min-width: 1200px) and (min-height: 860px)` (13"-iPad quer) ist `.seite` 1080px breit (v224: Tom will links und rechts viel Luft; 1300 und 1180 waren zu voll). Kacheln zeigen den Kurznamen aus `App.KATEGORIEN[b].kurz` (z. B. „Bass-Vorzeichen“), der volle Name steht im title.
 Die Lernpfad-Kacheln stehen dann fest in 3 Spalten und sind größer (Symbol, Titel, Leiste). Bei 4 Spalten würden die Namen abgeschnitten.
 Angemeldet zeigt der Startseiten-Kopf keine Zeile „Angemeldet in …“ mehr, der Name steht im Gruß.
 **Vollbild-Knopf oben nur bei Spielen (Tom, v223):** `App.vollbildKnopf()` zeigt `#btn-vollbild` nur auf den Seiten in
