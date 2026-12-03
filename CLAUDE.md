@@ -253,3 +253,7 @@ Die feste Leiste und alle Köpfe rücken dann gemeinsam nach rechts.
 **Große Bildschirme (Tom, v221):** Bei `(min-width: 1200px) and (min-height: 860px)` (13"-iPad quer) ist `.seite` 1180px breit (v222: 1300 war Tom zu voll, links und rechts soll Luft bleiben).
 Die Lernpfad-Kacheln stehen dann fest in 3 Spalten und sind größer (Symbol, Titel, Leiste). Bei 4 Spalten würden die Namen abgeschnitten.
 Angemeldet zeigt der Startseiten-Kopf keine Zeile „Angemeldet in …“ mehr, der Name steht im Gruß.
+**Vollbild-Knopf oben nur bei Spielen (Tom, v223):** `App.vollbildKnopf()` zeigt `#btn-vollbild` nur auf den Seiten in
+`App.VOLLBILD_SEITEN` (spiel, pruefung, klavierpruefung, drumgrooves, groovefill, drumgrooves2) oder solange Vollbild an ist.
+Grund: Startseite und Lernpfad scrollen, und Scrollen beendet am iPad das Vollbild ohnehin. Der Knopf steht links in
+`.topbar-rechts`, damit Anmelden und Hell beim Ein- und Ausblenden nicht verrutschen. Neue Spielseiten in das Set eintragen.

@@ -37,6 +37,9 @@ const Vollbild = {
       k.setAttribute('aria-pressed', String(an));
     };
     zeigen();
+    App.vollbildKnopf();
+    document.addEventListener('fullscreenchange', () => App.vollbildKnopf());
+    document.addEventListener('webkitfullscreenchange', () => App.vollbildKnopf());
     k.addEventListener('click', () => (this.echt() ? this.raus() : this.rein()));
     document.addEventListener('fullscreenchange', zeigen);
     document.addEventListener('webkitfullscreenchange', zeigen);

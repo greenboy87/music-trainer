@@ -334,6 +334,7 @@ const App = {
     else if (art === 'anmelden' && Konto.verfuegbar() && !Konto.angemeldet()) this.zeigeAnmeldung();
     else this.zeigeStart();
     this.werkzeugKnoepfe(art, pfad);
+    this.vollbildKnopf();
     window.scrollTo(0, 0);
   },
 
@@ -342,6 +343,17 @@ const App = {
      nur Platz frei (.instrumente-platz). Vorne ein runder Knopf: auf den drei Seiten der Zurück-Pfeil
      (dorthin, wo man vor dem ersten Instrument war, ohne Anmeldedaten), sonst das Logo zur Startseite.
      Auf anderen Seiten mit festem Bild (Klavier-Lieder, Drumgrooves, QR am Beamer) ist sie ausgeblendet. */
+  /* Vollbild-Knopf oben nur bei Spielen (Tom, v223): Startseite, Lernpfad usw. scrollen – am iPad beendet
+     Scrollen das Vollbild sowieso. Klavier, Schlagzeug, Songbaukasten haben ihren eigenen Knopf.
+     Ist das Vollbild an, bleibt der Knopf überall sichtbar, damit man es wieder beenden kann.
+     Er steht links in der Gruppe – ein-/ausblenden verschiebt nichts. */
+  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2']),
+  vollbildKnopf() {
+    const k = document.getElementById('btn-vollbild');
+    if (!k || !Vollbild.moeglich()) return;
+    k.hidden = !(this.VOLLBILD_SEITEN.has(this.art) || Vollbild.echt());
+  },
+
   werkzeugKnoepfe(art, pfad) {
     const instrument = Vollbild.WECHSEL.some(w => w.art === art);
     if (!instrument) this.vorWerkzeug = art === 'anmelden' ? '#/' : pfad || '#/';
