@@ -1545,13 +1545,13 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 
 /* Die Levels als senkrechte Timeline: Knoten auf einer Linie */
 .pfad { list-style: none; max-width: 760px; margin: 1rem auto 0; padding: 0; position: relative; }
-.pfad::before { content: ''; position: absolute; left: 1.55rem; top: 1rem; bottom: 1rem; width: 3px; border-radius: 3px;
+.pfad::before { content: ''; position: absolute; left: calc(.7rem + 1px + 1.55rem); top: 1rem; bottom: 1rem; width: 3px; border-radius: 3px;
   background: var(--track); transform: translateX(-50%); }
-.pfad-etappe { position: relative; margin: 1.2rem 0 .5rem 3.4rem; color: var(--muted); font-size: .78rem; font-weight: 800;
+.pfad-etappe { position: relative; margin: 1.2rem 0 .5rem 4.1rem; color: var(--muted); font-size: .78rem; font-weight: 800;
   text-transform: uppercase; letter-spacing: .08em; }
 .pfad-etappe:first-child { margin-top: .2rem; }
 .pfad-schritt { position: relative; margin: .35rem 0; }
-.pfad-level { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .45rem .8rem .45rem 0; text-align: left;
+.pfad-level { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .45rem .8rem .45rem .7rem; text-align: left;   /* links Luft, damit der Leuchtring den Rahmen nicht berührt */
   background: transparent; border: 1px solid transparent; border-radius: var(--radius); font-weight: 400; }
 .pfad-level:hover { background: var(--hover); }
 .pfad-knoten { flex: none; position: relative; z-index: 1; width: 3.1rem; height: 3.1rem; border-radius: 50%; display: grid; place-items: center;
@@ -1649,3 +1649,22 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .topbar-rechts .knopf, .topbar-rechts button { height: 40px; min-height: 0; box-sizing: border-box;
   display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
 .topbar-rechts #btn-vollbild { width: 40px; justify-content: center; padding: 0; }
+
+/* Eigene Handschrift im Glas-Look (App.handschrift, Tom v216): „willkommen“ auf der Startseite. Weicher Schein + Strich im Farbverlauf + heller Lichtreflex; .malen zieht ihn nach. */
+.handschrift { width: auto; flex: none; overflow: visible; }
+.handschrift .g1 { stop-color: #a5b4fc; }
+.handschrift .g2 { stop-color: #d8b4fe; }
+.handschrift .g3 { stop-color: #f9a8d4; }
+:root[data-theme="light"] .handschrift .g1 { stop-color: #6366f1; }
+:root[data-theme="light"] .handschrift .g2 { stop-color: #a855f7; }
+:root[data-theme="light"] .handschrift .g3 { stop-color: #db2777; }
+.handschrift path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.hs-schein { stroke-width: 9; opacity: .45; filter: blur(4px); }
+.hs-strich { stroke-width: 7; }
+.hs-licht { stroke: #fff; stroke-width: 2; opacity: .55; transform: translate(-.8px, -1.6px); }
+:root[data-theme="light"] .hs-licht { opacity: .5; }
+.handschrift.malen path { animation: hs-zeichnen var(--hs-dauer, 2.8s) cubic-bezier(.42, 0, .38, 1) .2s backwards; }
+@keyframes hs-zeichnen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .handschrift.malen path { animation: none; } }
+.held-titel { display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: .45em; row-gap: .2em; }
+.gruss { height: 2.3em; margin: -.5em 0 -.4em -.2em; }

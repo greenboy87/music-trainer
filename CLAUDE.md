@@ -234,3 +234,11 @@ Neue Spiele erscheinen automatisch im Pfad ihrer Kategorie; neue eigene Seiten i
 (`Lernpfad.schritte(b)[0].farbe`). Im Katalog erben alle Karten sie vom `.bereich-block` (`--farbe: inherit !important`
 schlägt die Spielfarbe im Inline-Style); im Lernpfad sind Kacheln leicht getönt, Timeline-Punkte und Level-Liste der
 Kategorieseite einfarbig. In den Spielen selbst gilt weiter `spiel.farbe`.
+
+**Handschrift „willkommen“ (Tom, v216):** Startseiten-Gruß als selbst gezeichneter SVG-Strich im Glas-Look
+(`App.HANDSCHRIFT` + `App.handschrift(wort, klasse, malen)`; Schein, Farbverlauf, Lichtreflex; `.malen` zieht den
+Strich per `stroke-dashoffset` nach). Wird nur beim ersten Öffnen der Startseite geschrieben (`App.gegruesst`), danach
+steht er fertig da. Keine Schriftart, kein Bild. Eine greenboy-Marke in derselben Schrift wurde probiert und verworfen
+(„zu viel“) – oben bleibt „by greenboy“ normaler Text. Höhe von `.gruss` per negativem Rand ausgeglichen, damit der
+Lernpfad weiter ohne Scrollen passt. Lernpfad-Zeilen haben links .7rem Innenabstand, damit der Leuchtring des
+aktuellen Levels den Zeilenrahmen nicht berührt (v217).

@@ -564,6 +564,32 @@ const App = {
         </div>`).join('');
   },
 
+  /* Eigene Handschrift (Tom, v216): ein Wort als durchgehender, selbst gezeichneter Strich im Glas-Look
+     (weicher Schein, Strich im Farbverlauf, heller Lichtreflex). Mit .malen zieht der „Stift“ den Strich nach.
+     „willkommen“: Gruß auf der Startseite, einmal pro Seitenaufruf; der i-Punkt ist das letzte Stück des Pfads.
+     Weitere Wörter: Pfad in HANDSCHRIFT ergänzen (x-Höhe y 30–60, Oberlänge bis 0, Unterlänge bis ~88). */
+  HANDSCHRIFT: {
+    willkommen: { box: '-16 -4 352 72', d: `M-10 58 C-9 46 -2 31 8 33 C13 34 12 44 12 48 C12 54 14 60 19 60 C25 60 27 50 28 36 C28 50 30 60 36 60 C43 60 46 48 46 38 C46 34 48 33 52 35
+      C55 37 57 34 58 31 C57 40 55 50 56 56 C57 61 62 60 67 53
+      C74 42 83 22 81 9 C79 1 71 4 71 17 C71 32 71 50 75 57 C77 61 83 60 88 53
+      C95 42 104 22 102 9 C100 1 92 4 92 17 C92 32 92 50 96 57 C98 61 104 60 109 53
+      C116 42 125 22 123 9 C121 1 113 4 113 17 C113 33 112 48 112 60 C114 46 122 34 128 37 C133 40 127 47 117 46 C124 48 126 60 134 58 C137 57 139 55 141 51
+      C143 40 152 32 158 33 C150 30 140 40 142 52 C144 62 158 60 160 48 C161 40 158 33 158 33 C160 36 166 36 170 34
+      C172 40 172 50 171 60 C172 44 176 32 182 32 C188 32 188 44 187 60 C188 44 192 32 198 32 C204 32 204 44 203 56 C203 60 207 61 211 55
+      C214 48 216 40 216 34 C216 44 216 52 215 60 C216 44 220 32 226 32 C232 32 232 44 231 60 C232 44 236 32 242 32 C248 32 248 44 247 56 C247 60 251 61 255 56
+      C262 52 272 46 271 39 C270 33 260 33 259 44 C258 54 264 61 272 59 C276 58 279 55 281 51
+      C284 46 285 40 285 34 C285 44 285 52 284 60 C285 44 289 32 295 32 C301 32 301 44 300 56 C300 61 306 63 314 56 C323 48 330 36 324 27 M58.6 20.4 C59.6 19.2 61 18.2 62.6 17.6` },
+  },
+  handschrift(wort, klasse, malen) {
+    const { box, d } = this.HANDSCHRIFT[wort];
+    const farbe = `hs-${wort}`;
+    const strich = cls => `<path class="${cls}" pathLength="1" d="${d}"${cls === 'hs-licht' ? '' : ` stroke="url(#${farbe})"`}/>`;
+    return `<svg class="handschrift ${klasse}${malen ? ' malen' : ''}" viewBox="${box}" aria-hidden="true">
+      <defs><linearGradient id="${farbe}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${box.split(' ')[2]}" y2="0">
+        <stop offset="0" class="g1"/><stop offset=".55" class="g2"/><stop offset="1" class="g3"/></linearGradient></defs>
+      <g transform="translate(10 0) skewX(-13)">${strich('hs-schein')}${strich('hs-strich')}${strich('hs-licht')}</g></svg>`;
+  },
+
   zeigeStart() {
     // Die Rhythmus-Prüfung (Sterne sammeln, eigene Seite) zählt mit – sonst wäre ihre Kachel größer als „gesamt“
     const lieder = this.klavierLieder();
@@ -574,12 +600,14 @@ const App = {
     const konto = Konto.angemeldet() ? Konto.daten : null;
     const name = konto ? konto.name : '';   // Gäste ohne Namensfeld (Tom, v200)
     const willkommen = this.willkommen;
+    const malen = !this.gegruesst;   // „willkommen“ wird nur beim ersten Öffnen der Seite geschrieben
+    this.gegruesst = true;
     this.willkommen = null;
     const pfad = Lernpfad.an();
     this.el.innerHTML = `
       <section class="card held">
         <div>
-          <h2>${name ? `${willkommen === 'zurueck' ? 'Willkommen zurück' : 'Hallo'} ${esc(name)}!` : 'Willkommen beim music-trainer!'}</h2>
+          <h2 class="held-titel"><span class="sr-only">Willkommen</span>${this.handschrift('willkommen', 'gruss', malen)}<span>${name ? `${willkommen === 'zurueck' ? 'zurück, ' : ''}${esc(name)}!` : 'beim music-trainer!'}</span></h2>
           <p class="hint held-text">Trainiere Gehör, Noten und Rhythmus – pro Runde bis zu sechs Sterne, sechs Sterne sind eine 1.</p>
           ${konto ? `<p class="konto-info">${Icons.raw('check')}Angemeldet in <strong>${esc(konto.klasse)}</strong> – deine Sterne werden gespeichert.</p>`
           : `<div class="gast-zeile">
