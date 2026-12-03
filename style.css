@@ -1249,6 +1249,12 @@ body.sb-offen .topbar, body.sb-offen .fusszeile { display: none; }
 /* Die feste Leiste: überall derselbe Punkt (Abstand oben/links + Sicherheitsrand). Die obere Leiste,
    Klavier, Schlagzeug und Songbaukasten setzen ihre erste Zeile genau dorthin und lassen Platz frei. */
 :root { --instr-oben: calc(env(safe-area-inset-top) + 10px); --instr-links: calc(env(safe-area-inset-left) + 1.2rem); }
+/* iPad im echten Vollbild: Safari legt oben links sein eigenes X (Vollbild beenden) über die Seite –
+   die Leiste rückt dann daneben (Tom, v220). Zwei Regeln, weil ein unbekannter Selektor die ganze Liste ungültig macht. */
+@media (pointer: coarse) {
+  :root:fullscreen { --instr-links: calc(env(safe-area-inset-left) + 4.6rem); }
+  :root:-webkit-full-screen { --instr-links: calc(env(safe-area-inset-left) + 4.6rem); }
+}
 #instrumente { position: fixed; top: var(--instr-oben); left: var(--instr-links); z-index: 1100;
   display: flex; align-items: center; gap: .3rem; height: 40px; }
 body.hat-vollbild:not(.instrument-seite) #instrumente { display: none; }

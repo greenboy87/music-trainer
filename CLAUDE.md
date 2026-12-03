@@ -247,3 +247,6 @@ aktuellen Levels den Zeilenrahmen nicht berührt (v217).
 (`Vollbild.rein/raus`). Wer ihn dort einschaltet, verlässt das Vollbild beim Schließen wieder. Auf Geräten ohne Vollbild ist er ausgeblendet.
 **Drum-Fills, Pads umdrehen (Tom, v219):** Nur Hi-Hat und Bassdrum tauschen die Seite. Die Toms oben stehen immer auf
 Platz 1 bis 3 (Tom 1, Tom 2, Floor Tom), auch bei den Tasten Q W E.
+**iPad-Vollbild (Tom, v220):** Safari legt im echten Vollbild oben links ein eigenes X über die Seite. Bei
+`(pointer: coarse)` und `:root:fullscreen` / `:root:-webkit-full-screen` ist `--instr-links` deshalb 4.6rem statt 1.2rem.
+Die feste Leiste und alle Köpfe rücken dann gemeinsam nach rechts.
