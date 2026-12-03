@@ -168,8 +168,6 @@ const Songbaukasten = {
         <header class="sb-kopf">
           <div class="sb-kopf-seite">
             <span class="instrumente-platz"></span>
-            <button type="button" class="sb-rund" id="sb-vollbild" title="Vollbild" aria-label="Vollbild">${Icons.raw('expand')}</button>
-            <button type="button" class="sb-rund theme-knopf" id="sb-theme"></button>
           </div>
           <h2 class="sb-titel"><span id="sb-titel-nr"></span></h2>
           <div class="sb-kopf-seite rechts">
@@ -235,7 +233,6 @@ const Songbaukasten = {
       $('#sb-bpm').textContent = this.song.bpm;
     });
     tempo.addEventListener('change', () => this.sichern());
-    this.vollbildEinrichten();
     this.malenEinrichten();
     this.schieberEinrichten();
 
@@ -273,33 +270,6 @@ const Songbaukasten = {
     this.alles();
     if (spielt) this.knopfLaeuft(true);
     if (/^\d{5}$/.test(nummer || '')) this.oeffnen(nummer);
-  },
-
-  /* Knopf oben links (wie beim Original): echtes Vollbild des Browsers, wo es das gibt */
-  vollbildEinrichten() {
-    // Hell/Dunkel: die obere Leiste ist hier verdeckt
-    this.el.querySelector('#sb-theme').addEventListener('click', () => Theme.toggle());
-    Theme.updateButton();
-    const k = this.el.querySelector('#sb-vollbild');
-    if (!Vollbild.moeglich()) { k.hidden = true; return; }
-    let selbst = false;
-    const zeigen = () => {
-      const an = !!Vollbild.echt();
-      k.innerHTML = Icons.raw(an ? 'shrink' : 'expand');
-      k.title = an ? 'Vollbild beenden' : 'Vollbild';
-      if (!an) selbst = false;
-    };
-    k.addEventListener('click', () => {
-      if (Vollbild.echt()) Vollbild.raus(); else { selbst = true; Vollbild.rein(); }
-    });
-    document.addEventListener('fullscreenchange', zeigen);
-    document.addEventListener('webkitfullscreenchange', zeigen);
-    App.beimAufraeumen(() => {
-      document.removeEventListener('fullscreenchange', zeigen);
-      document.removeEventListener('webkitfullscreenchange', zeigen);
-      if (selbst) Vollbild.raus();
-    });
-    zeigen();
   },
 
   /* Klang oder Schlagzeug durchschalten – Antippen nimmt den nächsten */

@@ -519,7 +519,6 @@ const Schlagzeugseite = {
         <div class="klavier-kopf">
           <h2><span class="instrumente-platz"></span></h2>
           <div class="sz-kopf-rechts">
-            ${Vollbild.knopf()}
             <button type="button" class="small sz-laeuft" id="sz-mini-stopp" hidden title="Drumcomputer anhalten (Leertaste)">■ Beat stoppen</button>
             <div class="klavier-groesse sz-reiter" role="tablist" aria-label="Ansicht">
               ${Object.entries(this.REITER).map(([id, name]) => `<button type="button" role="tab" data-reiter="${id}">${name}</button>`).join('')}

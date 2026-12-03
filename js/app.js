@@ -346,10 +346,14 @@ const App = {
     const instrument = Vollbild.WECHSEL.some(w => w.art === art);
     if (!instrument) this.vorWerkzeug = art === 'anmelden' ? '#/' : pfad || '#/';
     document.body.classList.toggle('instrument-seite', instrument);
-    document.getElementById('instrumente').innerHTML = (instrument
+    if (!instrument) Vollbild.instrumentVerlassen();
+    const leiste = document.getElementById('instrumente');
+    leiste.innerHTML = (instrument
       ? `<a class="instrumente-eins" href="${this.vorWerkzeug || '#/'}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>`
       : `<a class="instrumente-eins logo" href="#/" title="music-trainer – zur Startseite" aria-label="music-trainer – zur Startseite">${Icons.raw('music')}</a>`)
-      + Vollbild.wechsel(art);
+      + Vollbild.wechsel(art)
+      + (instrument ? Vollbild.instrumentKnoepfe() : '');
+    if (instrument) Vollbild.instrumentBinden(leiste);
   },
 
   /* ---------- Anmeldung ---------- */
@@ -663,7 +667,7 @@ const App = {
     const gewaehlt = this.katFilter();
     const chip = (ziel, farbe, symbol, name, titel) => `<button type="button" class="kat-chip" data-ziel="${esc(ziel)}" style="--farbe:${farbe}" title="${esc(titel)}" aria-pressed="${gewaehlt === ziel || (ziel === 'alle' && !gewaehlt)}">
         ${symbol}<span>${esc(name)}</span></button>`;
-    return `<nav class="kat-leiste" aria-label="Kategorien">${chip('alle', 'var(--accent)', Icons.raw('raster'), 'Alle', 'Alle Kategorien zeigen')}${bereiche.map(b => {
+    return `<nav class="kat-leiste" aria-label="Kategorien">${chip('alle', 'var(--accent)', Icons.raw('liste'), 'Alle', 'Alle Kategorien zeigen')}${bereiche.map(b => {
       const erstes = Lernpfad.schritte(b)[0];
       return erstes ? chip(b, erstes.farbe, this.katSymbol(b), this.KATEGORIEN[b]?.kurz || b, b) : '';
     }).join('')}</nav>`;

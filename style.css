@@ -1623,3 +1623,9 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 /* Kategorie-Leiste als Filter (Katalog): gewählte Kategorie farbig hinterlegt, gleiche Schrift (nichts springt) */
 .kat-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--farbe) 24%, transparent); border-color: var(--farbe); }
 .bereich-block[hidden], .pfad-kachel[hidden] { display: none; }
+
+/* Vollbild und Hell/Dunkel in der festen Leiste der Instrumente (Vollbild.instrumentKnoepfe):
+   gleich große runde Knöpfe wie die Wechselknöpfe, mit etwas Abstand als eigene Gruppe */
+#instrumente button.wechsel-knopf { min-height: 0; min-width: 0; padding: 0; margin: 0; font: inherit; cursor: pointer; }
+#instrumente .wechsel + .wechsel-knopf:not([hidden]), #instrumente .wechsel + [hidden] + .wechsel-knopf { margin-left: .5rem; }
+#instrumente .instr-vollbild[aria-pressed="true"] { border-color: var(--accent); background: var(--active-soft); }

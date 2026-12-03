@@ -76,6 +76,44 @@ const Vollbild = {
     App.beimAufraeumen(() => { window.removeEventListener('blur', alleLos); document.removeEventListener('visibilitychange', verdeckt); });
   },
 
+  /* Klavier, Schlagzeug, Songbaukasten: Vollbild und Hell/Dunkel als runde Knöpfe in der festen Leiste
+     (#instrumente), gleich rechts neben den Wechselknöpfen – auf allen drei Seiten am selben Platz (Tom, v199).
+     Zwischen den Instrumenten bleibt das Vollbild an; wer es hier eingeschaltet hat und die Instrumente
+     verlässt, kommt wieder heraus (App.werkzeugKnoepfe ruft instrumentVerlassen). */
+  instrumentKnoepfe() {
+    return `<button type="button" class="wechsel-knopf instr-vollbild"${this.moeglich() ? '' : ' hidden'}></button>`
+      + `<button type="button" class="wechsel-knopf theme-knopf instr-theme"></button>`;
+  },
+  instrumentBinden(leiste) {
+    const k = leiste.querySelector('.instr-vollbild');
+    leiste.querySelector('.instr-theme')?.addEventListener('click', () => Theme.toggle());
+    Theme.updateButton();
+    if (!k) return;
+    this.instrumentZeigen();
+    k.addEventListener('click', () => {
+      if (this.echt()) this.raus(); else { this.instrumentSelbst = true; this.rein(); }
+    });
+    if (!this.instrumentHorcht) {   // einmal für die ganze Sitzung
+      this.instrumentHorcht = true;
+      const z = () => this.instrumentZeigen();
+      document.addEventListener('fullscreenchange', z);
+      document.addEventListener('webkitfullscreenchange', z);
+    }
+  },
+  instrumentZeigen() {
+    const k = document.querySelector('#instrumente .instr-vollbild');
+    const an = !!this.echt();
+    if (!an) this.instrumentSelbst = false;
+    if (!k) return;
+    k.innerHTML = Icons.raw(an ? 'shrink' : 'expand');
+    k.title = an ? 'Vollbild beenden' : 'Vollbild – ohne Adressleiste spielen';
+    k.setAttribute('aria-label', k.title);
+    k.setAttribute('aria-pressed', String(an));
+  },
+  instrumentVerlassen() {
+    if (this.instrumentSelbst) { this.instrumentSelbst = false; this.raus(); }
+  },
+
   knopf() {
     return `<button type="button" class="small vollbild-knopf" aria-pressed="false" title="Vollbild an oder aus">${Icons.raw('expand')}<span>Vollbild</span></button>`;
   },
@@ -84,7 +122,7 @@ const Vollbild = {
      die Seite scrollt nicht. Der Knopf schaltet nur noch das echte Vollbild des
      Browsers (ohne Adress- und Tableiste) ein und aus. */
   binden(karte) {
-    const k = karte.querySelector('.vollbild-knopf');
+    const k = karte.querySelector('.vollbild-knopf');   // Klavier/Schlagzeug: keiner (sitzt in #instrumente)
     // Die obere Leiste ist verdeckt: Hell/Dunkel gleich neben dem Vollbild-Knopf
     if (k && !karte.querySelector('.theme-knopf')) {
       k.insertAdjacentHTML('beforebegin', '<button type="button" class="small theme-knopf"></button>');
@@ -98,12 +136,14 @@ const Vollbild = {
     const zeigen = () => {
       const an = !!this.echt();
       if (!an) selbst = false;
-      k.setAttribute('aria-pressed', String(an));
-      k.innerHTML = `${Icons.raw(an ? 'shrink' : 'expand')}<span>${an ? 'Vollbild beenden' : 'Vollbild'}</span>`;
+      if (k) {
+        k.setAttribute('aria-pressed', String(an));
+        k.innerHTML = `${Icons.raw(an ? 'shrink' : 'expand')}<span>${an ? 'Vollbild beenden' : 'Vollbild'}</span>`;
+      }
       neu();
     };
-    if (!this.moeglich()) k.hidden = true;
-    k.addEventListener('click', () => {
+    if (k && !this.moeglich()) k.hidden = true;
+    k?.addEventListener('click', () => {
       if (this.echt()) this.raus(); else { selbst = true; this.rein(); }
     });
     document.addEventListener('fullscreenchange', zeigen);

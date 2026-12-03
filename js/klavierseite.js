@@ -101,7 +101,6 @@ const Klavierseite = {
           <h2><span class="instrumente-platz"></span></h2>
           <div class="klavier-einstellungen">
             <button type="button" class="small sz-laeuft" id="k-mitspiel"></button>
-            ${Vollbild.knopf()}
             <label class="klavier-klang">Klang
               <select id="k-klang">${Object.entries(Ton.KLAENGE).map(([id, name]) =>
                 `<option value="${id}"${id === this.klang ? ' selected' : ''}>${name}</option>`).join('')}</select>

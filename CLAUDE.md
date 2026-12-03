@@ -42,6 +42,9 @@ Songbaukasten lassen dort nur Platz frei (`.instrumente-platz`, Breite `--instru
 setzen ihre erste Zeile auf dieselbe Höhe. Überall nur Symbole, keine Beschriftung (Tom, v198: „nur Buttons,
 kein Schriftzug“ – dafür steht oben „music-trainer by greenboy“); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
 (`body.hat-vollbild` ohne `.instrument-seite`: Klavier-Lieder, Drumgrooves, QR am Beamer) ist die Leiste aus.
+Auf den drei Instrument-Seiten stehen Vollbild und Hell/Dunkel als runde Knöpfe in derselben festen Leiste gleich rechts
+neben den Wechselknöpfen (`Vollbild.instrumentKnoepfe/instrumentBinden`, v199), nicht mehr in den Seitenköpfen. Das
+Vollbild bleibt beim Wechsel zwischen den Instrumenten an; wer es dort eingeschaltet hat, kommt beim Verlassen wieder raus.
 Schriftzug „music-trainer by greenboy“ (`h1.schriftzug`, seit v196 wieder da) steht direkt rechts neben den
 Instrument-Knöpfen (flex 1, linksbündig, Tom v198). Wird es zu eng, lässt `App.init` erst „by greenboy“ weg
 (Handy), dann den ganzen Schriftzug (`visibility: hidden`, damit sich nichts verschiebt). Das Notensymbol vorn in der
@@ -51,7 +54,7 @@ Startseite: Gleich unter dem Lernpfad-Schalter (in beiden Ansichten an derselben
 Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; immer EINE
 Zeile, schmaler seitlich wischen). Jede Kategorie hat ihr eigenes Symbol (`App.KATEGORIEN`/`App.katSymbol`:
 Violinschlüssel, ♯, Bassschlüssel, Bassschlüssel + ♯ aus der Notenschrift, sonst icons.js), auch auf den
-Lernpfad-Kacheln. Die Leiste ist ein **Filter** (Test seit v195, `App.kategorienBinden`): vorne „Alle“, Antippen einer
+Lernpfad-Kacheln. Die Leiste ist ein **Filter** (Test seit v195, `App.kategorienBinden`): vorne „Alle“ (Listen-Symbol `liste`, nicht das Raster vom Songbaukasten), Antippen einer
 Kategorie blendet alle anderen aus (`hidden` auf `section.bereich-block` bzw. `.pfad-kachel`, `id` = `App.katId(b)`),
 nochmal antippen oder „Alle“ zeigt wieder alles. Gewählt = farbig hinterlegt (`aria-pressed`), gleiche Schrift. Die Wahl
 gilt in Lernpfad und Katalog und bleibt gespeichert (localStorage `musiktrainer-kat-filter`). Ist man weiter unten,
