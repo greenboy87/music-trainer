@@ -91,9 +91,10 @@ const Lernpfad = {
   },
 
   /* Die Timeline: ein Punkt je Level – geschafft, aktuell, offen */
-  leiste(schritte, stand) {
+  // einfarbig: alle Punkte in der Farbe der Kachel (Startseite), sonst jeder in der Farbe seines Spiels
+  leiste(schritte, stand, einfarbig = false) {
     return `<div class="pfad-leiste" role="img" aria-label="${stand.anzahl} von ${schritte.length} Levels geschafft">${schritte.map((l, i) =>
-      `<span class="${stand.fertig[i] ? 'g' : i === stand.aktuell ? 'a' : ''}" style="--farbe:${l.farbe}"></span>`).join('')}</div>`;
+      `<span class="${stand.fertig[i] ? 'g' : i === stand.aktuell ? 'a' : ''}"${einfarbig ? '' : ` style="--farbe:${l.farbe}"`}></span>`).join('')}</div>`;
   },
 
   /* ---------- Startseite: die Kategorien als Kacheln mit Timeline ---------- */
@@ -112,7 +113,7 @@ const Lernpfad = {
               <span class="hint">${jetzt ? `${stand.anzahl ? 'Weiter mit' : 'Start'}: ${esc(jetzt.titel)}` : `${Icons.raw('trophy')}Alles geschafft!`}</span></span>
             <span class="pfad-kachel-zahl">${stand.anzahl} / ${schritte.length}</span>
           </span>
-          ${this.leiste(schritte, stand)}
+          ${this.leiste(schritte, stand, true)}
         </a>`;
     }).join('')}</div>`;
   },
@@ -126,9 +127,10 @@ const Lernpfad = {
     const etappen = this.etappen(schritte);
     const jetzt = schritte[stand.aktuell];
     const info = typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[bereich];
+    const farbe = schritte[0]?.farbe || 'var(--accent)';   // eine Farbe je Kategorie (Tom, v203)
     el.innerHTML = `
       <a class="zurueck" href="#/">${Icons.raw('back')}Alle Kategorien</a>
-      <section class="card pfad-kopf" style="--farbe:${schritte[0]?.farbe || 'var(--accent)'}">
+      <section class="card pfad-kopf" style="--farbe:${farbe}">
         <div class="pfad-kopf-text">
           <h2>${esc(bereich)}</h2>
           ${info ? `<p class="hint">${info}</p>` : ''}
@@ -137,7 +139,7 @@ const Lernpfad = {
         ${jetzt ? `<button type="button" class="primary pfad-los" data-nr="${stand.aktuell}">
             ${Icons.raw('play')}<span>Level ${stand.aktuell + 1}<small>${esc(jetzt.titel)}</small></span></button>`
           : `<p class="pfad-fertig">${Icons.raw('trophy')}Alles geschafft – stark!</p>`}
-        ${this.leiste(schritte, stand)}
+        ${this.leiste(schritte, stand, true)}
       </section>
       <p class="hint pfad-regel">Ab ${this.GESCHAFFT} Sternen (Note 3) ist ein Level geschafft, dann geht das nächste auf.</p>
       <ol class="pfad">${schritte.map((l, i) => {
@@ -146,7 +148,7 @@ const Lernpfad = {
         const s = l.sterne();
         const sterne = l.art === 'spiel' ? sterneHtml(s) : `${Icons.raw('star')}${s} / ${l.max}`;
         return `${kopf}
-          <li class="pfad-schritt ${zustand}" style="--farbe:${l.farbe}">
+          <li class="pfad-schritt ${zustand}" style="--farbe:${farbe}">
             <button type="button" class="pfad-level" data-nr="${i}" ${zustand === 'gesperrt' ? 'aria-disabled="true"' : ''}>
               <span class="pfad-knoten">${zustand === 'geschafft' ? Icons.raw('check') : zustand === 'gesperrt' ? Icons.raw('schloss') : i + 1}</span>
               <span class="pfad-text">

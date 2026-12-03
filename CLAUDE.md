@@ -217,7 +217,8 @@ Christmas – Wham, D-Dur) nach C-Dur gesetzt, 2×, 16 Takte, drei Lagen (A, C, 
 Weihnachten, Spiel `klavier-last-christmas`. Balkengruppen ab h¹ (Schnitt) mit Hälsen nach unten, Bögen dann oben.
 
 ## Lernpfad (geführter Modus, `js/lernpfad.js`, seit 3.12.2026)
-Schalter „Lernpfad“ über den Spielen auf der Startseite (`localStorage` `musiktrainer-ansicht`: `pfad` | `katalog`,
+Ansichtswahl [Lernpfad | Freie Wahl] über den Spielen auf der Startseite (`.ansicht-wahl`, seit v203 statt Schalter; die
+zweite Ansicht heißt für Schüler „Freie Wahl“, im Code weiter „Katalog“) (`localStorage` `musiktrainer-ansicht`: `pfad` | `katalog`,
 Standard Lernpfad). An: statt aller Spiele Kategorie-Kacheln mit Timeline (ein Punkt je Level; ohne Beschreibungstext, Tom v198; kompakt: Kopf mit Symbol, Name, „Start/Weiter mit“ und
 Levelzahl rechts, darunter die Timeline – damit die Lernpfad-Startseite ohne Scrollen auf eine Seite passt, v202); `#/pfad/<Kategorie>`
 zeigt die Levels als senkrechte Timeline. Ein Level = eine Spielstufe aus `SPIELE` oder eine eigene Seite
@@ -228,3 +229,8 @@ aus dem Katalog zählt mit. Reihenfolge: Spielstufen nach Anteil im Spiel verzah
 dann gleichmäßig schwerer), Drums fest in `schritte()`. Runde aus dem Pfad: `App.pfad = { bereich, nr }` (setzt
 `Lernpfad.starten`, löscht `route()`), das Ergebnis zeigt dann „Level n: Spiel“ und „Lernpfad“ statt Stufen/Alle Spiele.
 Neue Spiele erscheinen automatisch im Pfad ihrer Kategorie; neue eigene Seiten in `Lernpfad.schritte()` eintragen.
+
+**Eine Farbe je Kategorie (Tom, v203):** Farbe einer Kategorie = Farbe ihres ersten Lernpfad-Levels
+(`Lernpfad.schritte(b)[0].farbe`). Im Katalog erben alle Karten sie vom `.bereich-block` (`--farbe: inherit !important`
+schlägt die Spielfarbe im Inline-Style); im Lernpfad sind Kacheln leicht getönt, Timeline-Punkte und Level-Liste der
+Kategorieseite einfarbig. In den Spielen selbst gilt weiter `spiel.farbe`.

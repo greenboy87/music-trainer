@@ -597,8 +597,10 @@ const App = {
       <div class="spiele-kopf">
         ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="false" title="Sterne zeigen" aria-label="Sterne zeigen">${Icons.raw('star')}</button>
         <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>`}
-        <label class="schalter pfad-schalter" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen. Aus: alle Spiele zum freien Auswählen.">
-          <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
+        <div class="ansicht-wahl" role="group" aria-label="Ansicht">
+          <button type="button" data-ansicht="pfad" aria-pressed="${pfad}" title="Lernpfad: Kategorie wählen und ein Level nach dem anderen spielen">Lernpfad</button>
+          <button type="button" data-ansicht="frei" aria-pressed="${!pfad}" title="Freie Wahl: alle Spiele zum freien Auswählen">Freie Wahl</button>
+        </div>
       </div>
       ${pfad ? '' : this.kategorienLeiste(bereiche)}
       ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
@@ -625,7 +627,11 @@ const App = {
     this.beschreibungenBinden();
     this.sterneBinden();
     this.kategorienBinden();
-    document.getElementById('schalter-pfad').addEventListener('change', e => { Lernpfad.setzen(e.target.checked); this.zeigeStart(); });
+    // Ansicht: [Lernpfad | Freie Wahl] – zwei gleich breite Knöpfe, nichts springt (Tom, v203)
+    this.el.querySelectorAll('.ansicht-wahl button').forEach(k => k.addEventListener('click', () => {
+      const pfadAn = k.dataset.ansicht === 'pfad';
+      if (pfadAn !== Lernpfad.an()) { Lernpfad.setzen(pfadAn); this.zeigeStart(); }
+    }));
     document.getElementById('btn-beamer-qr')?.addEventListener('click', () => this.beamerQr());
   },
 

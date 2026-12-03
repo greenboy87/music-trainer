@@ -1493,8 +1493,13 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 /* ---------- Lernpfad (geführter Modus, js/lernpfad.js) ---------- */
 .spiele-kopf { align-items: center; gap: 1rem; }
 .spiele-kopf, .spiele-kopf.mit-pfad { margin: 1.2rem 0 0; min-height: 1.9rem; }
-.pfad-schalter { font-size: .9rem; color: var(--muted); }
-.pfad-schalter:has(input:checked) { color: var(--text); }
+/* Ansicht wählen: [Lernpfad | Freie Wahl] – gleich breit, gewählt farbig hinterlegt, gleiche Schrift */
+.ansicht-wahl { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel); }
+.ansicht-wahl button { min-height: 0; height: 1.9rem; padding: 0 .9rem; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: .85rem; font-weight: 700; white-space: nowrap; box-shadow: none; }
+.ansicht-wahl button:hover { color: var(--text); background: var(--hover); }
+.ansicht-wahl button[aria-pressed="true"] { background: var(--accent-grad); color: var(--on-accent); }
 
 /* Timeline: ein Punkt je Level */
 .pfad-leiste { display: flex; gap: 3px; align-items: center; }
@@ -1515,6 +1520,9 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-kachel-titel .hint { display: inline-flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pfad-kachel-titel .hint .icon { color: var(--yellow); }
 .pfad-kachel-kopf .spiel-icon { width: 2.4rem; height: 2.4rem; border-radius: 12px; }
+/* Jede Kachel ganz in ihrer Kategoriefarbe: leicht getönter Grund und Rand, Punkte einfarbig (Tom, v203) */
+.pfad-kachel { background: color-mix(in srgb, var(--farbe) 11%, var(--card)); border-color: color-mix(in srgb, var(--farbe) 35%, transparent); }
+.pfad-kachel .pfad-leiste span:not(.g):not(.a) { background: color-mix(in srgb, var(--farbe) 22%, var(--track)); }
 .pfad-kachel-zahl { flex: none; align-self: flex-start; font-weight: 800; font-size: .85rem; color: var(--muted); }
 .pfad-kachel.fertig .pfad-kachel-zahl { color: var(--farbe); }
 .pfad-kachel-titel strong { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1631,3 +1639,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 #instrumente button.wechsel-knopf { min-height: 0; min-width: 0; padding: 0; margin: 0; font: inherit; cursor: pointer; }
 #instrumente .wechsel + .wechsel-knopf:not([hidden]), #instrumente .wechsel + [hidden] + .wechsel-knopf { margin-left: .5rem; }
 #instrumente .instr-vollbild[aria-pressed="true"] { border-color: var(--accent); background: var(--active-soft); }
+
+/* Eine Farbe je Kategorie (Tom, v203): im Katalog übernehmen alle Karten einer Kategorie deren Farbe
+   (die des ersten Lernpfad-Levels, gesetzt auf .bereich-block) statt der eigenen Spielfarbe */
+.bereich-block .spiel-karte { --farbe: inherit !important; }
