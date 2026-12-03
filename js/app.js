@@ -261,7 +261,10 @@ const App = {
     leiste.addEventListener('click', e => { if (e.target.closest('.wechsel a')) Ton.audio(); });
     // Die Köpfe lassen so viel Platz frei, wie die feste Leiste breit ist
     const breite = () => document.documentElement.style.setProperty('--instrumente-breite', `${Math.ceil(leiste.getBoundingClientRect().width)}px`);
-    if (window.ResizeObserver) new ResizeObserver(breite).observe(leiste);
+    const kopf = document.querySelector('.topbar');
+    const kopfHoehe = () => document.documentElement.style.setProperty('--topbar-hoehe', `${Math.ceil(kopf.getBoundingClientRect().height)}px`);
+    if (window.ResizeObserver) { new ResizeObserver(breite).observe(leiste); new ResizeObserver(kopfHoehe).observe(kopf); }
+    kopfHoehe();
     window.addEventListener('resize', breite);
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
     document.addEventListener('keydown', e => this.taste(e));
@@ -334,7 +337,7 @@ const App = {
     document.body.classList.toggle('instrument-seite', instrument);
     document.getElementById('instrumente').innerHTML = (instrument
       ? `<a class="instrumente-eins" href="${this.vorWerkzeug || '#/'}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>`
-      : `<a class="instrumente-eins logo" href="#/" title="Zur Startseite" aria-label="Zur Startseite">${Icons.raw('music')}</a>`)
+      : `<a class="instrumente-eins logo" href="#/" title="music-trainer – zur Startseite" aria-label="music-trainer – zur Startseite">${Icons.raw('music')}</a>`)
       + Vollbild.wechsel(art);
   },
 
@@ -564,9 +567,10 @@ const App = {
           <input type="checkbox" role="switch" id="schalter-pfad" ${pfad ? 'checked' : ''}><span class="schalter-bahn"></span>Lernpfad</label>
         ${pfad ? '' : '<button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>'}
       </div>
-      ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
+      ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${this.kategorienLeiste(bereiche)}${Lernpfad.kacheln()}` : `
+      ${this.kategorienLeiste(bereiche)}
       <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}">
-      ${bereiche.map(b => `
+      ${bereiche.map(b => `<section class="bereich-block" id="${this.katId(b)}" style="--farbe:${Lernpfad.schritte(b)[0]?.farbe || 'var(--accent)'}">
         <h2 class="bereich-titel">${b}${this.bereichSterne(b)}${typeof BEREICH_INFO !== 'undefined' && BEREICH_INFO[b] ? `<span class="bereich-info">${BEREICH_INFO[b]}</span>` : ''}</h2>
         ${b === 'Drums' ? this.drumsKarten() : b === 'Piano' ? `<div class="spiele-raster">${lieder.map(l => `
             <a class="card spiel-karte" href="#/klavierpruefung/${l.id}" style="--farbe:${l.farbe}">
@@ -583,13 +587,39 @@ const App = {
               <span class="hint">Rhythmus-Zeilen auf den Pads – Klasse 5 und 6.</span>
               <span class="spiel-sterne">${Icons.raw('star')} ${Pruefungsseite.sterneSumme()} / 60</span>
             </a>` : ''}
-        </div>`}`).join('')}
+        </div>`}</section>`).join('')}
       </div>`}`;
     this.beschreibungenBinden();
+    this.kategorienBinden();
     document.getElementById('schalter-pfad').addEventListener('change', e => { Lernpfad.setzen(e.target.checked); this.zeigeStart(); });
     const feld = document.getElementById('name');
     feld?.addEventListener('change', () => { Fortschritt.setzeName(feld.value.trim()); this.zeigeStart(); });
     document.getElementById('btn-beamer-qr')?.addEventListener('click', () => this.beamerQr());
+  },
+
+  /* Leiste mit allen Kategorien über den Spielen (Lernpfad und Katalog): Antippen scrollt zur Kategorie
+     und lässt sie kurz aufleuchten. Klebt beim Scrollen unter der oberen Leiste (--topbar-hoehe). */
+  katId(b) { return `kat-${Lernpfad.bereiche().indexOf(b)}`; },
+  kategorienLeiste(bereiche) {
+    return `<nav class="kat-leiste" aria-label="Kategorien">${bereiche.map(b => {
+      const erstes = Lernpfad.schritte(b)[0];
+      if (!erstes) return '';
+      return `<button type="button" class="kat-chip" data-ziel="${this.katId(b)}" style="--farbe:${erstes.farbe}">
+        ${Icons.raw(b === 'Piano' ? 'piano' : erstes.icon)}<span>${esc(b)}</span></button>`;
+    }).join('')}</nav>`;
+  },
+  kategorienBinden() {
+    this.el.querySelectorAll('.kat-chip').forEach(k => k.addEventListener('click', () => {
+      const ziel = document.getElementById(k.dataset.ziel);
+      if (!ziel) return;
+      // Platz für obere Leiste + Kategorie-Leiste (die kann umbrechen)
+      const kopf = document.querySelector('.topbar').getBoundingClientRect().height;
+      ziel.style.scrollMarginTop = `${Math.ceil(kopf + k.parentElement.offsetHeight + 12)}px`;
+      ziel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ziel.classList.remove('aufblitzen'); void ziel.offsetWidth; ziel.classList.add('aufblitzen');
+      clearTimeout(this.blitzWeg);
+      this.blitzWeg = setTimeout(() => ziel.classList.remove('aufblitzen'), 1800);
+    }));
   },
 
   /* QR-Code am Beamer: die Klasse scannt und spielt ohne Anmeldung. Die QR-Bibliothek

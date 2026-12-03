@@ -1570,3 +1570,25 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .sb-kopf { height: auto; align-items: start; padding: 10px 12px 6px 1.2rem; }
 .sb-kopf .sb-rund { width: 40px; height: 40px; }
 @media (max-height: 520px) { .sb-kopf { height: auto; } }
+
+/* Kategorie-Leiste auf der Startseite (App.kategorienLeiste): klebt unter der oberen Leiste,
+   schmal seitlich wischen; Antippen springt zur Kategorie und lässt sie kurz aufleuchten */
+.kat-leiste { position: sticky; top: var(--topbar-hoehe, 60px); z-index: 15; display: flex; gap: .4rem; overflow-x: auto;
+  margin: .6rem -16px .4rem; padding: .5rem 16px; scrollbar-width: none;
+  background: var(--bar-bg); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
+.kat-leiste::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .kat-leiste { flex-wrap: wrap; overflow-x: visible; } }
+.kat-chip { flex: none; display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem .4rem .55rem; border-radius: 999px;
+  font-size: .85rem; font-weight: 700; white-space: nowrap; border-color: color-mix(in srgb, var(--farbe) 45%, transparent); }
+.kat-chip .icon { margin: 0; width: 1.05rem; height: 1.05rem; color: var(--farbe); }
+:root[data-theme="light"] .kat-chip .icon { color: color-mix(in srgb, var(--farbe) 55%, #1e1633); }
+.kat-chip:hover { background: color-mix(in srgb, var(--farbe) 16%, transparent); }
+.bereich-block, .pfad-kachel { --farbe: var(--accent); }
+.bereich-block { border-radius: var(--radius); }
+.bereich-block { padding: 0 .5rem .5rem; margin: 0 -.5rem; }
+.aufblitzen { animation: aufblitzen-farbe 1.6s ease-out; }
+@keyframes aufblitzen-farbe {
+  0%, 35% { box-shadow: 0 0 0 3px var(--farbe), 0 0 28px color-mix(in srgb, var(--farbe) 55%, transparent); transform: scale(1.02); }
+  100% { box-shadow: 0 0 0 3px transparent, 0 0 0 transparent; transform: none; }
+}
+.spiele-alle .bereich-block > .bereich-titel { margin-top: 1.2rem; }

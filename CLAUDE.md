@@ -42,6 +42,13 @@ Songbaukasten lassen dort nur Platz frei (`.instrumente-platz`, Breite `--instru
 setzen ihre erste Zeile auf dieselbe Höhe. Ab 1000 px mit Namen, darunter alle nur Symbole (auch das aktuelle, sonst
 springen die Knöpfe); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
 (`body.hat-vollbild` ohne `.instrument-seite`: Klavier-Lieder, Drumgrooves, QR am Beamer) ist die Leiste aus.
+Die obere Leiste trägt keinen Schriftzug mehr (nur noch ein `h1.sr-only` für Vorleseprogramme); „music-trainer“ ist
+das Notensymbol vorn in der festen Leiste.
+
+Startseite: Unter „Wähle eine Kategorie“ (Lernpfad) bzw. über allen Spielen (Katalog) eine Leiste mit allen
+Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; ab 700 px
+umbrechend, schmaler seitlich wischen). Antippen scrollt zur Kategorie (`id` = `App.katId(b)`, Katalog:
+`section.bereich-block`, Lernpfad: die Kachel) und lässt sie in ihrer Farbe kurz aufleuchten (`.aufblitzen`).
 Prüfungszeilen Klasse 5 und 6 (`js/pruefung.js`): `#/pruefung` Klasse wählen →
 `#/pruefung/k5` Modus wählen (Üben mit Cursor, Sterne sammeln, Prüfung – Üben/Sterne
 auch in Liste und Zeile umschaltbar) → `#/pruefung/k5-liste`:
