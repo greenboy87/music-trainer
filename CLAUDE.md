@@ -186,8 +186,8 @@ als D1-Ersatz aus.
 Keine punktierten Noten, höchstens zwei Hilfslinien, Notennamen klein (c, cis,
 es, b) wie im Unterricht.
 
-Startseite: Die Beschreibungen der Spielkarten sind versteckt; ein einziges i über allen Spielen (`#btn-beschreibungen`, `App.beschreibungenBinden`, `localStorage` `musiktrainer-beschreibungen`) blendet alle ein. Kein i je Karte (Toms Wunsch). Links vom i ein Stern-Knopf (`#btn-sterne`, `App.sterneBinden`, `localStorage`
-`musiktrainer-sterne`, Standard AUS seit v198): blendet im Katalog die Sterne auf Karten und Kategorien aus (`.ohne-sterne`).
+Startseite: Die Beschreibungen der Spielkarten sind versteckt; ein einziges i über allen Spielen (`#btn-beschreibungen`, `App.beschreibungenBinden`, `localStorage` `musiktrainer-beschreibungen`) blendet alle ein – auch die Kategorie-Texte (`.bereich-info`, seit v206 standardmäßig aus). Kein i je Karte (Toms Wunsch). Links vom i ein Stern-Knopf (`#btn-sterne`, `App.sterneBinden`, `localStorage`
+`musiktrainer-sterne`, Standard AUS seit v198): blendet im Katalog die Sterne auf Karten und Kategorien aus (`.ohne-sterne`, nur `visibility: hidden` – die Karten behalten ihre Größe).
 Im Lernpfad gibt es beide Knöpfe nicht, die Sterne bleiben dort immer (4 Sterne = nächstes Level).
 
 iPad-Spielflächen (Klaviatur In the End, freies Klavier, Drum-Pads/Drumset): `Vollbild.beruehrung(el, alleLos)` fängt `touchstart` ab (keine Textauswahl, kein „Kopieren“-Menü), hebt Auswahlen auf und lässt alle Tasten los, sobald kein Finger mehr aufliegt bzw. bei blur/Hintergrund – vorher blieben Tasten auf dem iPad manchmal gedrückt (25.11.2026). Auf `.card.vollbild` gilt überall `user-select: none`.

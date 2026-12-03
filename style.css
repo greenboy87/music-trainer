@@ -1431,8 +1431,6 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .kp-seite.vollbild .dg-pads.sechs { grid-template-rows: 1fr 1fr; }
 .kp-seite.vollbild .dg-pads.sechs .sz-pad { aspect-ratio: auto; height: 100%; }
 /* Unterkategorien (Drums: Drumgrooves, Groove + Fill) */
-.unter-titel { margin: 1rem 0 .6rem; font-size: 1rem; font-weight: 800; }
-.unter-titel .bereich-info { margin-left: .2rem; }
 
 /* Sticks über dem Drumset: Farben wie der Handsatz der Rhythmus-Prüfung (R orange, L türkis) */
 .dg-stick.R { --stick: #f0874a; }
@@ -1464,9 +1462,10 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 /* Startseite: Beschreibungen der Spiele nur über das eine i (Startseite oben rechts über den Spielen) */
 .spiele-kopf { display: flex; justify-content: flex-end; margin: 1.2rem 0 -1.4rem; position: relative; z-index: 1; }
 .kp-i[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.spiele-alle.ohne-texte .spiel-karte .hint { display: none; }
+.spiele-alle.ohne-texte .spiel-karte .hint, .spiele-alle.ohne-texte .bereich-info { display: none; }   /* auch die Kategorie-Texte (Tom, v206) */
 /* Stern-Knopf links vom i: blendet die Sterne im Katalog aus (gleiche Größe wie das i, nichts verschiebt sich) */
-.spiele-alle.ohne-sterne .spiel-sterne, .spiele-alle.ohne-sterne .bereich-sterne { display: none; }
+/* nur unsichtbar, Platz bleibt: die Karten ändern beim Ein- und Ausblenden ihre Größe nicht (Tom, v206) */
+.spiele-alle.ohne-sterne .spiel-sterne, .spiele-alle.ohne-sterne .bereich-sterne { visibility: hidden; }
 .sterne-knopf .icon { margin: 0; width: .95rem; height: .95rem; }
 .sterne-knopf[aria-pressed="true"] .icon { fill: currentColor; }
 .spiele-kopf .kp-i + .kp-i { margin-left: -.5rem; }
