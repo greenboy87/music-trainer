@@ -1642,3 +1642,10 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 /* Eine Farbe je Kategorie (Tom, v203): im Katalog übernehmen alle Karten einer Kategorie deren Farbe
    (die des ersten Lernpfad-Levels, gesetzt auf .bereich-block) statt der eigenen Spielfarbe */
 .bereich-block .spiel-karte { --farbe: inherit !important; }
+
+/* Obere Leiste rechts: alle Knöpfe gleich hoch wie die Instrument-Knöpfe links (40px) – Anmelden, Abmelden,
+   Vollbild, Hell/Dunkel (Tom, v207) */
+.topbar-rechts { align-items: center; }
+.topbar-rechts .knopf, .topbar-rechts button { height: 40px; min-height: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+.topbar-rechts #btn-vollbild { width: 40px; justify-content: center; padding: 0; }
