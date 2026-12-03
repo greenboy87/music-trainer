@@ -617,25 +617,41 @@ const App = {
     const k = this.KATEGORIEN[b] || { icon: Lernpfad.schritte(b)[0]?.icon || 'music' };
     return k.zeichen ? `<span class="kat-zeichen" aria-hidden="true">${k.zeichen}</span>` : Icons.raw(k.icon);
   },
+  /* Kategorie-Leiste als Filter (Test seit 3.12.2026, Katalog und Lernpfad gleich): „Alle“ oder genau eine
+     Kategorie; darunter wechselt nur der Inhalt, über der Leiste bewegt sich nichts. Nochmal auf die gewählte
+     tippen = „Alle“. Die Wahl merkt sich das Gerät (`musiktrainer-kat-filter`, Name der Kategorie). */
+  katFilter() {
+    let f = '';
+    try { f = localStorage.getItem('musiktrainer-kat-filter') || ''; } catch { /* privat */ }
+    return Lernpfad.bereiche().includes(f) ? f : '';
+  },
   kategorienLeiste(bereiche) {
-    return `<nav class="kat-leiste" aria-label="Kategorien">${bereiche.map(b => {
+    const gewaehlt = this.katFilter();
+    const chip = (ziel, farbe, symbol, name, titel) => `<button type="button" class="kat-chip" data-ziel="${esc(ziel)}" style="--farbe:${farbe}" title="${esc(titel)}" aria-pressed="${gewaehlt === ziel || (ziel === 'alle' && !gewaehlt)}">
+        ${symbol}<span>${esc(name)}</span></button>`;
+    return `<nav class="kat-leiste" aria-label="Kategorien">${chip('alle', 'var(--accent)', Icons.raw('raster'), 'Alle', 'Alle Kategorien zeigen')}${bereiche.map(b => {
       const erstes = Lernpfad.schritte(b)[0];
-      if (!erstes) return '';
-      return `<button type="button" class="kat-chip" data-ziel="${this.katId(b)}" style="--farbe:${erstes.farbe}" title="${esc(b)}">
-        ${this.katSymbol(b)}<span>${esc(this.KATEGORIEN[b]?.kurz || b)}</span></button>`;
+      return erstes ? chip(b, erstes.farbe, this.katSymbol(b), this.KATEGORIEN[b]?.kurz || b, b) : '';
     }).join('')}</nav>`;
   },
+  /* Katalog: Abschnitte, Lernpfad: Kacheln – beide mit id = katId */
+  katFiltern(f) {
+    this.el.querySelectorAll('.bereich-block, .pfad-kachel').forEach(s => { s.hidden = !!f && s.id !== this.katId(f); });
+  },
   kategorienBinden() {
-    this.el.querySelectorAll('.kat-chip').forEach(k => k.addEventListener('click', () => {
-      const ziel = document.getElementById(k.dataset.ziel);
-      if (!ziel) return;
-      // Platz für obere Leiste + Kategorie-Leiste (die kann umbrechen)
+    const leiste = this.el.querySelector('.kat-leiste');
+    if (!leiste) return;
+    this.katFiltern(this.katFilter());
+    leiste.querySelectorAll('.kat-chip').forEach(k => k.addEventListener('click', () => {
+      const f = k.dataset.ziel === 'alle' || k.dataset.ziel === this.katFilter() ? '' : k.dataset.ziel;
+      try { localStorage.setItem('musiktrainer-kat-filter', f); } catch { /* privat */ }
+      leiste.querySelectorAll('.kat-chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.ziel === (f || 'alle'))));
+      this.katFiltern(f);
+      // Stand man schon tiefer: an den Anfang des Inhalts direkt unter die klebende Leiste – ohne Gleiten
+      const inhalt = this.el.querySelector('.spiele-alle, .pfad-bereiche');
       const kopf = document.querySelector('.topbar').getBoundingClientRect().height;
-      ziel.style.scrollMarginTop = `${Math.ceil(kopf + k.parentElement.offsetHeight + 12)}px`;
-      ziel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      ziel.classList.remove('aufblitzen'); void ziel.offsetWidth; ziel.classList.add('aufblitzen');
-      clearTimeout(this.blitzWeg);
-      this.blitzWeg = setTimeout(() => ziel.classList.remove('aufblitzen'), 1800);
+      const start = inhalt.getBoundingClientRect().top + scrollY - kopf - leiste.offsetHeight - 12;
+      if (scrollY > start) window.scrollTo(0, start);
     }));
   },
 

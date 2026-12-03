@@ -1573,14 +1573,14 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 @media (max-height: 520px) { .sb-kopf { height: auto; } }
 
 /* Kategorie-Leiste auf der Startseite (App.kategorienLeiste): klebt unter der oberen Leiste,
-   schmal seitlich wischen; Antippen springt zur Kategorie und lässt sie kurz aufleuchten */
-.kat-leiste { position: sticky; top: var(--topbar-hoehe, 60px); z-index: 15; display: flex; gap: .4rem; overflow-x: auto;
+   schmal seitlich wischen; Antippen filtert auf diese Kategorie (App.kategorienBinden) */
+.kat-leiste { position: sticky; top: var(--topbar-hoehe, 60px); z-index: 15; display: flex; gap: .3rem; overflow-x: auto;
   margin: .6rem -16px .4rem; padding: .5rem 16px; scrollbar-width: none;
   background: var(--bar-bg); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 .kat-leiste::-webkit-scrollbar { display: none; }
 /* Immer EINE Zeile: breit passen alle hinein (gleich breit verteilt), schmaler seitlich wischen */
-.kat-chip { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 2.3rem;
-  padding: 0 .7rem 0 .5rem; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap;
+.kat-chip { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: 2.3rem;
+  padding: 0 .55rem 0 .4rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap;
   border-color: color-mix(in srgb, var(--farbe) 45%, transparent); }
 .kat-chip .icon { margin: 0; width: 1.1rem; height: 1.1rem; color: var(--farbe); }
 .kat-chip .kat-zeichen, .kat-chip .icon { flex: none; }
@@ -1596,12 +1596,6 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
    (negativer Außenrand gleicht ihn aus – am Aufbau ändert sich nichts) */
 .spiele-alle .bereich-block { margin: .8rem -.9rem 0; padding: .9rem .9rem 1rem; }
 .spiele-alle .bereich-block > .bereich-titel { margin-top: 0; }
-/* Markierung: Ring mit Luft (outline-offset), nur Farbe und Schein – nichts bewegt sich */
-.aufblitzen { animation: aufblitzen-farbe 1.6s ease-out; outline: 3px solid transparent; outline-offset: 6px; }
-@keyframes aufblitzen-farbe {
-  0%, 35% { outline-color: var(--farbe); box-shadow: 0 0 30px color-mix(in srgb, var(--farbe) 45%, transparent); }
-  100% { outline-color: transparent; box-shadow: 0 0 0 transparent; }
-}
 
 /* Notenzeichen der Kategorien einzeln ausgerichtet (die Schrift setzt sie unterschiedlich hoch) */
 .kat-zeichen i { font-style: normal; display: inline-block; line-height: 1; }
@@ -1611,5 +1605,12 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .kat-zeichen .z-bass { font-size: .95em; transform: translateY(.2em); }
 @media (max-width: 520px) {
   .spiele-alle .bereich-block { margin: .6rem -.6rem 0; padding: .7rem .6rem .8rem; }
-  .aufblitzen { outline-offset: 3px; }
 }
+@media (max-width: 1100px) {
+  .kat-leiste { gap: .25rem; }
+  .kat-chip { padding: 0 .45rem 0 .35rem; gap: .25rem; }
+}
+
+/* Kategorie-Leiste als Filter (Katalog): gewählte Kategorie farbig hinterlegt, gleiche Schrift (nichts springt) */
+.kat-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--farbe) 24%, transparent); border-color: var(--farbe); }
+.bereich-block[hidden], .pfad-kachel[hidden] { display: none; }

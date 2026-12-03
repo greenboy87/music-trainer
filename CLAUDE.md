@@ -49,8 +49,11 @@ Startseite: Gleich unter dem Lernpfad-Schalter (in beiden Ansichten an derselben
 Kategorien (`App.kategorienLeiste`, `.kat-leiste`, klebt unter der oberen Leiste, Höhe `--topbar-hoehe`; immer EINE
 Zeile, schmaler seitlich wischen). Jede Kategorie hat ihr eigenes Symbol (`App.KATEGORIEN`/`App.katSymbol`:
 Violinschlüssel, ♯, Bassschlüssel, Bassschlüssel + ♯ aus der Notenschrift, sonst icons.js), auch auf den
-Lernpfad-Kacheln. Antippen scrollt zur Kategorie (`id` = `App.katId(b)`, Katalog: `section.bereich-block`, Lernpfad:
-die Kachel) und lässt sie in ihrer Farbe kurz aufleuchten (`.aufblitzen`: Ring mit `outline-offset`, keine Größenänderung).
+Lernpfad-Kacheln. Die Leiste ist ein **Filter** (Test seit v195, `App.kategorienBinden`): vorne „Alle“, Antippen einer
+Kategorie blendet alle anderen aus (`hidden` auf `section.bereich-block` bzw. `.pfad-kachel`, `id` = `App.katId(b)`),
+nochmal antippen oder „Alle“ zeigt wieder alles. Gewählt = farbig hinterlegt (`aria-pressed`), gleiche Schrift. Die Wahl
+gilt in Lernpfad und Katalog und bleibt gespeichert (localStorage `musiktrainer-kat-filter`). Ist man weiter unten,
+scrollt die Seite nur so weit hoch, dass der Inhalt direkt unter der Leiste beginnt.
 
 **Tom will: Beim Drücken darf sich nichts verschieben.** Keine `transform` bei `:hover`/`:active` (auf dem iPad bleibt
 `:hover` nach dem Tippen hängen, Karten sprangen), keine fettere Schrift beim Markieren, keine Knöpfe, die je nach Zustand
