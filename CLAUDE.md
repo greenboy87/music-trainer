@@ -34,10 +34,14 @@ Klavier weiter, ein laufender Song (Songbaukasten) zwischen Songbaukasten und Kl
 startet und stoppt ein Knopf den Beat (auch den gespeicherten, ohne das Schlagzeug zu öffnen:
 `Schlagzeugseite.vonAussenStarten()`) oder – kam man vom Songbaukasten (`App.vorherigeArt`) – den Song. Die drei Seiten haben oben Knöpfe zum direkten Wechseln
 (`Vollbild.wechsel()`, immer Klavier, Schlagzeug, Songbaukasten; das aktuelle markiert),
-weil sie die obere Leiste verdecken. Seit 3.12.2026 steht dieselbe Gruppe auch in der oberen Leiste (`#wechsel-oben`,
-gleich nach dem Namen, `App.werkzeugKnoepfe`) – überall links oben, überall gleich (breit mit Namen, unter 1000 px
-nur das aktuelle mit Namen, unter 520 px nur Symbole). Der Zurück-Pfeil der drei Seiten führt dorthin, wo man vor dem
-ersten Instrument war (`Vollbild.zurueck()` = `App.vorWerkzeug`).
+weil sie die obere Leiste verdecken. Seit 3.12.2026 gibt es dafür EINE feste Leiste (`#instrumente`, `position: fixed`,
+gefüllt von `App.werkzeugKnoepfe`), auf allen Seiten pixelgenau am selben Punkt (`--instr-oben`, `--instr-links`):
+vorn ein runder Knopf (auf den drei Seiten Zurück dorthin, wo man vor dem ersten Instrument war = `App.vorWerkzeug`,
+sonst das Logo zur Startseite), dann die drei Instrumente. Die obere Leiste und die Köpfe von Klavier, Schlagzeug und
+Songbaukasten lassen dort nur Platz frei (`.instrumente-platz`, Breite `--instrumente-breite` per ResizeObserver) und
+setzen ihre erste Zeile auf dieselbe Höhe. Ab 1000 px mit Namen, darunter alle nur Symbole (auch das aktuelle, sonst
+springen die Knöpfe); markiert ohne fettere Schrift aus demselben Grund. Auf anderen Seiten mit festem Bild
+(`body.hat-vollbild` ohne `.instrument-seite`: Klavier-Lieder, Drumgrooves, QR am Beamer) ist die Leiste aus.
 Prüfungszeilen Klasse 5 und 6 (`js/pruefung.js`): `#/pruefung` Klasse wählen →
 `#/pruefung/k5` Modus wählen (Üben mit Cursor, Sterne sammeln, Prüfung – Üben/Sterne
 auch in Liste und Zeile umschaltbar) → `#/pruefung/k5-liste`:

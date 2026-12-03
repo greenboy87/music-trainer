@@ -118,11 +118,12 @@ kbd { background: var(--panel); border: 1px solid var(--border); border-radius: 
 
 /* ---------- Topbar ---------- */
 .topbar {
-  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap;
   background: var(--bar-bg); border-bottom: 1px solid var(--card-border);
   -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
-  padding: .7rem 1.2rem; position: sticky; top: 0; z-index: 20;
+  padding: var(--instr-oben) 1.2rem 10px var(--instr-links); position: sticky; top: 0; z-index: 20;
 }
+/* Die obere Leiste scrollt mit (sticky): die feste Knopfleiste bleibt ohnehin oben */
 .topbar h1 { margin: 0; }
 .topbar h1 a { color: inherit; text-decoration: none; display: flex; align-items: center; }
 .topbar h1 .icon { color: var(--accent); }
@@ -1237,18 +1238,23 @@ body.sb-offen .topbar, body.sb-offen .fusszeile { display: none; }
 .wechsel-knopf span { color: var(--text); white-space: nowrap; }
 .wechsel-knopf:hover { background: var(--hover); }
 .wechsel-knopf .icon { width: 22px; height: 22px; margin: 0 !important; }
-.wechsel-knopf.aktiv { border-color: var(--accent); background: var(--active-soft); font-weight: 800; }
-.sb-kopf .wechsel { margin: 0 .3rem; }
-/* Leiste oben: gleich nach „music-trainer by greenboy“ */
-#wechsel-oben { display: inline-flex; }
-/* Schmaler: nur das aktuelle Instrument mit Namen, auf dem Handy auch das nur als Symbol */
+.wechsel-knopf.aktiv { border-color: var(--accent); background: var(--active-soft); }   /* gleiche Schrift: keine Verschiebung */
+/* Die feste Leiste: überall derselbe Punkt (Abstand oben/links + Sicherheitsrand). Die obere Leiste,
+   Klavier, Schlagzeug und Songbaukasten setzen ihre erste Zeile genau dorthin und lassen Platz frei. */
+:root { --instr-oben: calc(env(safe-area-inset-top) + 10px); --instr-links: calc(env(safe-area-inset-left) + 1.2rem); }
+#instrumente { position: fixed; top: var(--instr-oben); left: var(--instr-links); z-index: 1100;
+  display: flex; align-items: center; gap: .3rem; height: 40px; }
+body.hat-vollbild:not(.instrument-seite) #instrumente { display: none; }
+.instrumente-eins { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--text); text-decoration: none; }
+.instrumente-eins:hover { background: var(--hover); }
+.instrumente-eins .icon { width: 24px; height: 24px; margin: 0 !important; }
+.instrumente-eins.logo { color: var(--accent); }
+.instrumente-platz { display: inline-block; flex: none; width: var(--instrumente-breite, 200px); height: 40px; vertical-align: middle; }
+/* Schmaler (iPad hochkant, Handy): alle nur als Symbol – auch das aktuelle, damit kein Knopf springt */
 @media (max-width: 1000px) {
-  .wechsel-knopf:not(.aktiv) { width: 40px; padding: 0; }
-  .wechsel-knopf:not(.aktiv) span { display: none; }
-}
-@media (max-width: 520px) {
-  .wechsel-knopf.aktiv { width: 40px; padding: 0; }
-  .wechsel-knopf.aktiv span { display: none; }
+  .wechsel-knopf { width: 40px; padding: 0; }
+  .wechsel-knopf span { display: none; }
 }
 
 /* ---------- Oktavlagen (js/notenspiele.js) ---------- */
@@ -1556,3 +1562,11 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pfad-hinweis.wackeln { animation: pfad-wackeln .35s ease; }
 @keyframes pfad-wackeln { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .pfad-satz { font-weight: 700; margin: .3rem 0 .2rem; }
+
+/* Klavier und Schlagzeug: erste Zeile genau auf Höhe der festen Leiste */
+.klavier-seite.vollbild, .sz-seite.vollbild { padding-top: var(--instr-oben); padding-left: var(--instr-links); }
+.klavier-seite .klavier-kopf h2, .sz-seite .klavier-kopf h2 { align-self: flex-start; }
+/* Songbaukasten: sb-app hat schon den Sicherheitsrand, der Kopf setzt die Zeile auf 10px / 1.2rem */
+.sb-kopf { height: auto; align-items: start; padding: 10px 12px 6px 1.2rem; }
+.sb-kopf .sb-rund { width: 40px; height: 40px; }
+@media (max-height: 520px) { .sb-kopf { height: auto; } }

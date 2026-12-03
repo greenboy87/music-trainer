@@ -98,7 +98,7 @@ const Klavierseite = {
     el.innerHTML = `
       <section class="card klavier-seite">
         <div class="klavier-kopf">
-          <h2><a class="karte-zurueck" href="${Vollbild.zurueck()}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>${Vollbild.wechsel('klavier')}</h2>
+          <h2><span class="instrumente-platz"></span></h2>
           <div class="klavier-einstellungen">
             <button type="button" class="small sz-laeuft" id="k-mitspiel"></button>
             ${Vollbild.knopf()}

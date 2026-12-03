@@ -257,7 +257,12 @@ const App = {
     document.getElementById('btn-theme').addEventListener('click', () => Theme.toggle());
     Vollbild.leisteEinrichten();
     // Im Klick den Ton freigeben – auf dem iPad klingt sonst die erste Taste nicht sofort
-    document.getElementById('wechsel-oben').addEventListener('click', e => { if (e.target.closest('a')) Ton.audio(); });
+    const leiste = document.getElementById('instrumente');
+    leiste.addEventListener('click', e => { if (e.target.closest('.wechsel a')) Ton.audio(); });
+    // Die Köpfe lassen so viel Platz frei, wie die feste Leiste breit ist
+    const breite = () => document.documentElement.style.setProperty('--instrumente-breite', `${Math.ceil(leiste.getBoundingClientRect().width)}px`);
+    if (window.ResizeObserver) new ResizeObserver(breite).observe(leiste);
+    window.addEventListener('resize', breite);
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
@@ -318,12 +323,19 @@ const App = {
     window.scrollTo(0, 0);
   },
 
-  /* Klavier, Schlagzeug, Songbaukasten: dieselben Knöpfe links oben in der Leiste wie auf den drei
-     Seiten (Vollbild.wechsel). Gemerkt wird, wo man vorher war (ohne Anmeldedaten) – dorthin führt
-     der Zurück-Pfeil der drei Seiten; zwischen ihnen gewechselt, bleibt das Ziel dasselbe. */
+  /* Klavier, Schlagzeug, Songbaukasten: EINE feste Leiste (#instrumente, position: fixed) liegt auf
+     allen Seiten am selben Punkt links oben; die obere Leiste und die Köpfe der drei Seiten lassen dort
+     nur Platz frei (.instrumente-platz). Vorne ein runder Knopf: auf den drei Seiten der Zurück-Pfeil
+     (dorthin, wo man vor dem ersten Instrument war, ohne Anmeldedaten), sonst das Logo zur Startseite.
+     Auf anderen Seiten mit festem Bild (Klavier-Lieder, Drumgrooves, QR am Beamer) ist sie ausgeblendet. */
   werkzeugKnoepfe(art, pfad) {
-    if (!Vollbild.WECHSEL.some(w => w.art === art)) this.vorWerkzeug = art === 'anmelden' ? '#/' : pfad || '#/';
-    document.getElementById('wechsel-oben').innerHTML = Vollbild.wechsel(art);
+    const instrument = Vollbild.WECHSEL.some(w => w.art === art);
+    if (!instrument) this.vorWerkzeug = art === 'anmelden' ? '#/' : pfad || '#/';
+    document.body.classList.toggle('instrument-seite', instrument);
+    document.getElementById('instrumente').innerHTML = (instrument
+      ? `<a class="instrumente-eins" href="${this.vorWerkzeug || '#/'}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>`
+      : `<a class="instrumente-eins logo" href="#/" title="Zur Startseite" aria-label="Zur Startseite">${Icons.raw('music')}</a>`)
+      + Vollbild.wechsel(art);
   },
 
   /* ---------- Anmeldung ---------- */

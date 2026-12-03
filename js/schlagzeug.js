@@ -517,7 +517,7 @@ const Schlagzeugseite = {
     el.innerHTML = `
       <section class="card sz-seite">
         <div class="klavier-kopf">
-          <h2><a class="karte-zurueck" href="${Vollbild.zurueck()}" title="Zurück" aria-label="Zurück">${Icons.raw('back')}</a>${Vollbild.wechsel('schlagzeug')}</h2>
+          <h2><span class="instrumente-platz"></span></h2>
           <div class="sz-kopf-rechts">
             ${Vollbild.knopf()}
             <button type="button" class="small sz-laeuft" id="sz-mini-stopp" hidden title="Drumcomputer anhalten (Leertaste)">■ Beat stoppen</button>
