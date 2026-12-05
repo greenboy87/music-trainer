@@ -2,7 +2,7 @@
    Klaviatur gibt – Klavier, Piano-Lieder und die Spiele „Note → Taste“.
 
    Web MIDI gibt es nur in Chrome, Edge und Firefox am Computer (und Chrome auf Android), nicht in Safari
-   und nicht auf dem iPad. Dort wird der Schalter gar nicht gezeigt.
+   und nicht auf dem iPad. Auf dem iPad fehlt der Schalter, in Safari am Mac ist er ausgegraut mit Hinweis.
    Der Browser fragt beim ersten Einschalten um Erlaubnis. Deshalb wird MIDI nie von selbst angefragt,
    sondern erst über den Schalter „MIDI“ (Klavier, Piano-Lieder). Danach merkt sich der Browser das
    (localStorage „musiktrainer-midi“), und auch die Spiele hören ohne Nachfrage auf das Keyboard.
@@ -80,7 +80,10 @@ const Midi = {
 
   /* Schalter „MIDI“ für eine Leiste; gibt '' zurück, wo es kein Web MIDI gibt */
   schalter(id = 'midi-schalter') {
-    if (!this.verfuegbar()) return '';
+    // Safari am Mac: ausgegraut mit Hinweis, damit man weiß, warum es nicht geht. Auf Touch-Geräten (iPad) gar nichts.
+    if (!this.verfuegbar()) return navigator.maxTouchPoints > 1 ? ''
+      : `<span class="schalter midi-schalter midi-fehlt" title="Web MIDI gibt es in Safari nicht – öffne den music-trainer in Chrome oder Edge">
+          <span class="schalter-bahn"></span>MIDI<span class="midi-status"> · nur in Chrome/Edge</span></span>`;
     return `<label class="schalter midi-schalter" title="MIDI-Keyboard (USB) zum Spielen benutzen">
       <input type="checkbox" role="switch" id="${id}" ${this.gewuenscht() ? 'checked' : ''}><span class="schalter-bahn"></span>MIDI<span class="midi-status"></span></label>`;
   },

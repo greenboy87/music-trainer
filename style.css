@@ -361,6 +361,7 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
 .schalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .midi-schalter .midi-status { font-weight: 500; color: var(--muted); white-space: nowrap; }
 .midi-schalter.verbunden .midi-status { color: var(--green); }
+.midi-schalter.midi-fehlt { opacity: .55; cursor: help; }
 .schalter-bahn { position: relative; flex: none; width: 2.6rem; height: 1.5rem; border-radius: 999px; background: var(--border); transition: background .15s; }
 .schalter-bahn::after {
   content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%;
