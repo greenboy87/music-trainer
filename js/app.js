@@ -116,6 +116,14 @@ const Klavier = {
     const breite = 100 / weisse.length;
     const tasten = {};
     let gesperrt = false;
+    const druecken = m => {
+      if (gesperrt) return;
+      gesperrt = true;
+      el.classList.add('gesperrt');
+      beiTaste(m);
+    };
+    // Ein MIDI-Keyboard drückt dieselben Tasten (nur, wenn MIDI eingeschaltet ist und die Klaviatur zu sehen ist)
+    if (typeof Midi !== 'undefined') Midi.verbinden({ an: m => { if (el.isConnected) druecken(m); }, aus() {} });
 
     const taste = (m, klasse, stil) => {
       const b = document.createElement('button');
@@ -124,13 +132,7 @@ const Klavier = {
       if (stil) b.style.cssText = stil;
       if (m % 12 === 0) b.innerHTML = `<span class="taste-c">${Stufe.vollerName((m - 60) / 12 * 7)}</span>`;
       b.setAttribute('aria-label', `Taste ${m}`);
-      b.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (gesperrt) return;
-        gesperrt = true;
-        el.classList.add('gesperrt');
-        beiTaste(m);
-      });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); druecken(m); });
       tasten[m] = b;
       el.appendChild(b);
     };

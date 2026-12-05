@@ -257,3 +257,11 @@ Angemeldet zeigt der Startseiten-Kopf keine Zeile „Angemeldet in …“ mehr, 
 `App.VOLLBILD_SEITEN` (spiel, pruefung, klavierpruefung, drumgrooves, groovefill, drumgrooves2) oder solange Vollbild an ist.
 Grund: Startseite und Lernpfad scrollen, und Scrollen beendet am iPad das Vollbild ohnehin. Der Knopf steht links in
 `.topbar-rechts`, damit Anmelden und Hell beim Ein- und Ausblenden nicht verrutschen. Neue Spielseiten in das Set eintragen.
+
+## MIDI-Keyboard (`js/midi.js`)
+Web MIDI (nur Chrome/Edge/Firefox am Computer und Chrome auf Android, **nicht Safari/iPad** – dort fehlt der
+Schalter). Schalter „MIDI“ (`Midi.schalter()` + `Midi.schalterBinden(el)`) auf der Klavierseite und bei den
+Piano-Liedern; erst er fragt den Browser um Erlaubnis, danach merkt `localStorage` `musiktrainer-midi` das und
+auch `Klavier.erzeuge` (Spiele „Note → Taste“) hört ohne Nachfrage mit. Seiten melden sich mit
+`Midi.verbinden({ an(m, staerke), aus(m) })` an, es gilt die zuletzt angemeldete (beim Aufräumen abgemeldet).
+Nur Note an/aus, kein SysEx, nichts wird gespeichert – steht so in `datenschutz.html`.

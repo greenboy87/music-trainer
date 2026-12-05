@@ -296,7 +296,7 @@ const Klavierpruefung = {
         <span class="kp-ergebnis" id="kp-ergebnis" aria-live="polite"></span>
       </div>
       <div class="kp-noten">${this.svg()}<div class="pz-einzaehler" hidden aria-hidden="true"><span></span></div></div>
-      <div class="kp-tasten-kopf"><span class="kp-schalter"><label class="schalter kp-licht" title="Notennamen auf den Tasten"><input type="checkbox" role="switch" id="kp-namen" aria-label="Notennamen auf den Tasten" ${this.namen ? 'checked' : ''}><span class="schalter-bahn"></span>${Icons.raw('tastenName')}</label><label class="schalter" id="kp-andere-feld"><input type="checkbox" role="switch" id="kp-andere" ${this.andere ? 'checked' : ''}><span class="schalter-bahn"></span>${this.L.andereText}</label><label class="schalter kp-licht" id="kp-leuchten-feld" title="Tasten leuchten mit"><input type="checkbox" role="switch" id="kp-leuchten" aria-label="Tasten leuchten mit" ${this.leuchten ? 'checked' : ''}><span class="schalter-bahn"></span>${Icons.raw('tastenLicht')}</label></span><button type="button" class="small kp-gross" id="kp-gross" aria-pressed="${this.gross}" title="Tasten größer: nur die mittleren Tasten">${Icons.raw(this.gross ? 'lupeMinus' : 'lupePlus')}<span>${this.gross ? 'Kleiner' : 'Größer'}</span></button></div>
+      <div class="kp-tasten-kopf"><span class="kp-schalter"><label class="schalter kp-licht" title="Notennamen auf den Tasten"><input type="checkbox" role="switch" id="kp-namen" aria-label="Notennamen auf den Tasten" ${this.namen ? 'checked' : ''}><span class="schalter-bahn"></span>${Icons.raw('tastenName')}</label><label class="schalter" id="kp-andere-feld"><input type="checkbox" role="switch" id="kp-andere" ${this.andere ? 'checked' : ''}><span class="schalter-bahn"></span>${this.L.andereText}</label><label class="schalter kp-licht" id="kp-leuchten-feld" title="Tasten leuchten mit"><input type="checkbox" role="switch" id="kp-leuchten" aria-label="Tasten leuchten mit" ${this.leuchten ? 'checked' : ''}><span class="schalter-bahn"></span>${Icons.raw('tastenLicht')}</label>${Midi.schalter()}</span><button type="button" class="small kp-gross" id="kp-gross" aria-pressed="${this.gross}" title="Tasten größer: nur die mittleren Tasten">${Icons.raw(this.gross ? 'lupeMinus' : 'lupePlus')}<span>${this.gross ? 'Kleiner' : 'Größer'}</span></button></div>
       <div class="klaviatur kp-tasten${this.namen ? '' : ' ohne-namen'}" role="group" aria-label="Klaviertasten"></div>`;
     // Wie das Klavier: festes Bild über dem ganzen Fenster, Tasten von Rand zu Rand
     Vollbild.binden(this.el.querySelector('.kp-seite'));
@@ -304,6 +304,9 @@ const Klavierpruefung = {
     this.tastenZeichnen();
     this.bedienen();
     this.leisteZeigen();
+    // MIDI-Keyboard spielt wie die Tasten auf dem Bildschirm (zählt auch beim Üben und Sterne sammeln)
+    Midi.schalterBinden(this.el);
+    Midi.verbinden({ an: m => this.drueck(`midi${m}`, m), aus: m => { this.los(`midi${m}`); this.finger.delete(`midi${m}`); } });
   },
 
   leisteZeigen() {

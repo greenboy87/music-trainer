@@ -359,6 +359,8 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
 .klavier-groesse button[aria-pressed="true"] { position: relative; z-index: 1; background: var(--active-soft); border-color: var(--accent); }
 .schalter { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 600; user-select: none; -webkit-user-select: none; }
 .schalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.midi-schalter .midi-status { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.midi-schalter.verbunden .midi-status { color: var(--green); }
 .schalter-bahn { position: relative; flex: none; width: 2.6rem; height: 1.5rem; border-radius: 999px; background: var(--border); transition: background .15s; }
 .schalter-bahn::after {
   content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%;

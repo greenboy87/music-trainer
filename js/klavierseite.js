@@ -110,6 +110,7 @@ const Klavierseite = {
               ${Object.keys(this.GROESSEN).map(g => `<button type="button" data-groesse="${g}">${this.GROESSEN_TEXT[g]}</button>`).join('')}
             </div>
             <label class="schalter"><input type="checkbox" role="switch" id="k-namen" ${this.namen ? 'checked' : ''}><span class="schalter-bahn"></span>Notennamen</label>
+            ${Midi.schalter()}
           </div>
         </div>
         <div class="klavier-navi">
@@ -139,6 +140,8 @@ const Klavierseite = {
     this.von = this.gueltig(gemerkt ?? this.standard());
     this.uebersichtZeichnen();
     this.zeichnen();
+    Midi.schalterBinden(el);
+    Midi.verbinden({ an: m => this.anschlagen(`midi${m}`, m), aus: m => { this.loslassen(`midi${m}`); this.finger.delete(`midi${m}`); } });
 
     el.querySelectorAll('[data-schritt]').forEach(b => b.addEventListener('click', () => {
       Ton.audio();
