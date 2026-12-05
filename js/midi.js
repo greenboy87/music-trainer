@@ -35,7 +35,7 @@ const Midi = {
       this.zugang = await navigator.requestMIDIAccess({ sysex: false });
     } catch {
       this.merken(false);
-      this.zeigen('Kein Zugriff auf MIDI – im Browser erlauben');
+      this.zeigen('MIDI blockiert – links neben der Adresse auf das Symbol klicken und MIDI erlauben');
       return false;
     }
     this.zugang.onstatechange = () => this.eingaengeBinden();
@@ -95,7 +95,7 @@ const Midi = {
     App.beimAufraeumen(() => this.anzeigen.delete(feld));
     box.addEventListener('change', async () => {
       this.merken(box.checked);
-      if (box.checked) { if (!(await this.starten())) box.checked = false; }
+      if (box.checked) { if (!(await this.starten())) { box.checked = false; return; } }  // Hinweis stehen lassen
       else this.stoppen();
       this.zeigen();
     });
@@ -105,7 +105,7 @@ const Midi = {
   zeigen(hinweis) {
     const an = this.gewuenscht() && !!this.zugang;
     const namen = this.geraete();
-    const text = hinweis || (!an ? '' : namen.length ? namen[0].replace(/\s*(MIDI|Port)\s*\d*$/i, '') : 'kein Keyboard gefunden');
+    const text = hinweis || (!an ? '' : namen.length ? namen[0].replace(/\s*(MIDI|Port|Anschluss)\s*\d*$/i, '') : 'kein Keyboard gefunden');
     this.anzeigen.forEach(f => {
       if (!f.isConnected) { this.anzeigen.delete(f); return; }
       const s = f.querySelector('.midi-status');
