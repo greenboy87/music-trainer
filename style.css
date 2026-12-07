@@ -1624,7 +1624,8 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   margin: .6rem -16px .4rem; padding: .5rem 16px; scrollbar-width: none;
   background: var(--bar-bg); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 .kat-leiste::-webkit-scrollbar { display: none; }
-/* Immer EINE Zeile: breit passen alle hinein (gleich breit verteilt), schmaler seitlich wischen */
+/* Breit passen alle in eine Zeile (gleich breit verteilt); auf dem iPad ohne seitliches Wischen
+   (unten: etwas kleiner, hochkant zwei gleich breite Zeilen), nur am Handy seitlich wischen */
 .kat-chip { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: 2.3rem;
   padding: 0 .55rem 0 .4rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap;
   border-color: color-mix(in srgb, var(--farbe) 45%, transparent); }
@@ -1636,6 +1637,19 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   font-family: "Noto Music", "Apple Symbols", serif; font-size: 1.15rem; line-height: 1; color: var(--farbe); overflow: visible; }
 .spiel-icon .kat-zeichen { min-width: 1.5rem; height: 1.5rem; font-size: 1.6rem; color: inherit; }
 .kat-chip:hover { background: color-mix(in srgb, var(--farbe) 16%, transparent); }
+/* Ab iPad-Breite: alle Kategorien in einer Zeile, Knöpfe etwas schmaler (auch auf großen
+   Bildschirmen, dort ist die Startseite schmaler gesetzt) */
+@media (min-width: 601px) {
+  .kat-leiste { gap: .2rem; padding-left: 10px; padding-right: 10px; }
+  .kat-chip { padding: 0 .32rem 0 .26rem; gap: .2rem; font-size: .73rem; }
+}
+/* iPad hochkant: zwei Zeilen statt seitlich wischen – Umbruch fest nach dem 6. Knopf
+   (unsichtbarer Trenner ::before mit voller Breite), die Knöpfe jeder Zeile füllen sie aus */
+@media (min-width: 601px) and (max-width: 1023px) {
+  .kat-leiste { flex-wrap: wrap; overflow: visible; row-gap: .15rem; }
+  .kat-leiste::before { content: ''; flex-basis: 100%; order: 1; }
+  .kat-chip:nth-child(n+7) { order: 2; }
+}
 .bereich-block, .pfad-kachel { --farbe: var(--accent); }
 .bereich-block { border-radius: var(--radius); }
 /* Abschnitt im Katalog: eigener Innenabstand, damit die Markierung nicht an der Schrift klebt
