@@ -1303,7 +1303,9 @@ body.hat-vollbild:not(.instrument-seite) #instrumente { display: none; }
   .runde .weiter-btn { margin-top: .3rem; }
   .aufgabe-karte .klavier { height: 160px; }
   .runde .notenbild.klaviersystem { max-height: 32vh; }
-  .runde .setzer-system.klaviersystem { max-height: calc(100vh - 430px); }
+  .runde .setzer-system.klaviersystem { max-height: calc(100vh - 440px); }
+  /* Klaviersystem mit ♯/♭-Knöpfen darüber (Klaviersystem Profi 2) */
+  .runde .setzer:has(.setzer-vz) .setzer-system.klaviersystem { max-height: calc(100vh - 495px); }
 }
 
 /* Klavier-Prüfung Klasse 8 */

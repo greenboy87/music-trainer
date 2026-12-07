@@ -109,7 +109,7 @@ von `js/klavierpruefung.js`.
 
 ## Notenspiele (`js/notenspiele.js`)
 
-Bereiche Stammtöne, Vorzeichen, Bassschlüssel, Bassschlüssel Vorzeichen (je fünf Spiele,
+Bereiche Stammtöne, Vorzeichen, Bassschlüssel, Bassschlüssel Vorzeichen, Klaviersystem (je fünf Spiele,
 `notenSpiele(art)` mit Schlüssel aus `NOTEN_ARTEN`) und Oktavlagen (Klasse 6, `oktavSpiele()`:
 Welche Etage?, Name mit Oktave, Note → Taste, Noten schreiben, Oktav-Detektiv, Gleicher Platz).
 Namen mit Oktave wie im Unterricht: C … H, c … h, c¹, c², c³ (`Stufe.vollerName`, hochgestellt,

@@ -131,6 +131,15 @@ const NOTEN_STUFEN = {
     { name: 'Fortgeschritten', info: '♯ und ♭ gemischt, E bis c¹', von: -12, bis: 0, kette: 5, kreuz: true, b: true, stamm: true, ziel: [7, 11, 15] },
     { name: 'Profi', info: 'Alles gemischt, bis zu zwei Hilfslinien', von: -14, bis: 2, kette: 6, kreuz: true, b: true, stamm: true, ziel: [6, 10, 14] },
   ],
+  /* Klaviersystem (Violin- und Bassschlüssel zusammen): je System ein Bereich von–bis.
+     Ein Ton trägt sein System ({ stufe, vz, schluessel }); c¹ kann oben und unten stehen. */
+  ksys: [
+    { name: 'Junior', info: 'Nur im System: Bass G bis a, Violin e¹ bis f²', systeme: { bass: [-10, -2], violin: [2, 10] }, kette: 3, ziel: [10, 15, 20] },
+    { name: 'Anfänger', info: 'Dazu das c¹ zwischen den Systemen', systeme: { bass: [-10, 0], violin: [0, 10] }, kette: 4, ziel: [9, 14, 19] },
+    { name: 'Fortgeschritten', info: 'Eine Hilfslinie: Bass E bis c¹, Violin c¹ bis a²', systeme: { bass: [-12, 0], violin: [0, 12] }, kette: 5, ziel: [8, 13, 18] },
+    { name: 'Profi', info: 'Zwei Hilfslinien: Bass C bis e¹, Violin a bis c³', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, ziel: [8, 12, 17] },
+    { name: 'Profi 2', info: 'Wie Profi, dazu ♯ und ♭', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, kreuz: true, b: true, stamm: true, ziel: [6, 10, 14] },
+  ],
   /* Oktavlagen: schluessel 'klavier' = Klaviersystem, das Kind wählt das System.
      klavier = Tasten von–bis (MIDI) für „Note → Taste“. */
   okt: [
@@ -155,6 +164,7 @@ const NOTEN_ARTEN = {
   vz: { bereich: 'Vorzeichen', schluessel: 'violin', vz: true, farben: ['#f0abfc', '#e879f9', '#c4b5fd', '#a5b4fc', '#f9a8d4'] },
   bass: { bereich: 'Bassschlüssel', schluessel: 'bass', farben: ['#7dd3fc', '#a5f3fc', '#99f6e4', '#bef264', '#fde68a'] },
   bassvz: { bereich: 'Bassschlüssel Vorzeichen', schluessel: 'bass', vz: true, farben: ['#fda4af', '#fdba74', '#d8b4fe', '#f5d0fe', '#fecdd3'] },
+  ksys: { bereich: 'Klaviersystem', schluessel: 'klavier', farben: ['#a5b4fc', '#c7d2fe', '#7dd3fc', '#6ee7b7', '#fcd34d'] },
 };
 
 /* Junior 2 und Anfänger 2 kamen im November 2026 dazu. Sie stehen hinten in der
@@ -165,12 +175,17 @@ const NOTEN_REIHE = { stamm: [0, 4, 1, 5, 2, 3] };
 /* Alle Töne einer Stufe. Bei „gemischt“ kommen Vorzeichen doppelt so oft dran. */
 function tonVorrat(st) {
   const vorrat = [];
-  for (let s = st.von; s <= st.bis; s++) {
-    const g = STAMM[mod7(s)];
-    if (st.kreuz && KREUZ_OK.includes(g)) vorrat.push({ stufe: s, vz: 1 }, { stufe: s, vz: 1 });
-    if (st.b && B_OK.includes(g)) vorrat.push({ stufe: s, vz: -1 }, { stufe: s, vz: -1 });
-    if (st.stamm || (!st.kreuz && !st.b)) vorrat.push({ stufe: s, vz: 0 });
-  }
+  // Klaviersystem: je System sein Bereich, der Ton merkt sich sein System
+  const bereiche = st.systeme ? Object.entries(st.systeme) : [[null, [st.von, st.bis]]];
+  bereiche.forEach(([sys, [von, bis]]) => {
+    const mit = t => (sys ? { ...t, schluessel: sys } : t);
+    for (let s = von; s <= bis; s++) {
+      const g = STAMM[mod7(s)];
+      if (st.kreuz && KREUZ_OK.includes(g)) vorrat.push(mit({ stufe: s, vz: 1 }), mit({ stufe: s, vz: 1 }));
+      if (st.b && B_OK.includes(g)) vorrat.push(mit({ stufe: s, vz: -1 }), mit({ stufe: s, vz: -1 }));
+      if (st.stamm || (!st.kreuz && !st.b)) vorrat.push(mit({ stufe: s, vz: 0 }));
+    }
+  });
   if (!st.ausgleich) return vorrat;
   /* Oktavlagen: Oktaven mit nur ein, zwei Tönen in der Stufe (c² im Junior, c³)
      kommen bis zu dreimal in den Beutel, sonst wären sie kaum dran */
@@ -187,7 +202,7 @@ function tonVorrat(st) {
 const TON_BEUTEL = new Map();
 
 function neuerTon(st, vorher) {
-  const gleich = t => vorher && t.stufe === vorher.stufe && t.vz === vorher.vz;
+  const gleich = t => vorher && t.stufe === vorher.stufe && t.vz === vorher.vz && t.schluessel === vorher.schluessel;
   let beutel = TON_BEUTEL.get(st);
   if (!beutel?.length) TON_BEUTEL.set(st, beutel = mische(tonVorrat(st)));
   let i = beutel.findIndex(t => !gleich(t));
@@ -206,6 +221,13 @@ function nochmalUeben(st, t) {
 /* Klaviatur passend zur Stufe, damit die Lage nicht verrät: im Violinschlüssel
    mindestens c¹–c², im Bassschlüssel mindestens C–c¹ (zwei Oktaven) */
 function klavierBereich(st, schluessel = 'violin') {
+  // Klaviersystem: von C unter dem tiefsten bis C über dem höchsten Ton (meist C bis c³)
+  if (st.systeme) {
+    const alle = tonVorrat(st).map(t => Tonname.midi(t));
+    const hoch = Math.max(...alle);
+    // bis zum nächsten C; steht ganz oben ein cis³, endet die Klaviatur beim d³
+    return [12 * Math.floor(Math.min(...alle) / 12), Klavier.SCHWARZ.includes(hoch % 12) ? hoch + 1 : 12 * Math.ceil(hoch / 12)];
+  }
   const [von, bis] = schluessel === 'bass' ? [36, 60] : [60, 72];
   return [Math.min(von, Stufe.midi(st.von)), Math.max(bis, Stufe.midi(st.bis) + (mod7(st.bis) === 6 ? 1 : 0))];
 }
@@ -301,18 +323,22 @@ const Notensetzer = {
 function notenSpiele(art) {
   const { bereich, schluessel, vz, farben } = NOTEN_ARTEN[art];
   const bass = schluessel === 'bass';
+  const klavier = schluessel === 'klavier';
   const stufen = NOTEN_STUFEN[art];
   const reihe = NOTEN_REIHE[art];
-  const bild = toene => Notenbild.noten(toene, schluessel);
-  const MERKSATZ = bass
-    ? 'Linien: Gute Hamster Dürfen Fast Alles – Zwischenräume: Alle Cowboys Essen Gern.'
-    : 'Linien: Eine Gelbe Hummel Darf Fliegen – Zwischenräume: FACE.';
+  const bild = toene => (klavier ? Notenbild.klaviersystem(toene) : Notenbild.noten(toene, schluessel));
+  // Vorzeichen: ganzer Bereich oder nur einzelne Stufen (Klaviersystem Profi 2)
+  const mitVz = st => !!(vz || st.kreuz || st.b);
+  const MERKSATZ = klavier ? 'Oben Violinschlüssel, unten Bassschlüssel – schau zuerst, in welchem System die Note steht!'
+    : bass ? 'Linien: Gute Hamster Dürfen Fast Alles – Zwischenräume: Alle Cowboys Essen Gern.'
+      : 'Linien: Eine Gelbe Hummel Darf Fliegen – Zwischenräume: FACE.';
+  const SYSTEM = { violin: 'im Violinschlüssel', bass: 'im Bassschlüssel' };
 
   const lesen = (st, vorher) => {
     const t = neuerTon(st, vorher?.ton);
     const richtig = Tonname.vonTon(t);
     let optionen, tasten;
-    if (vz) {
+    if (mitVz(st)) {
       optionen = mische([richtig, ...Tonname.ablenker(t).slice(0, 3)]);
     } else {
       // Nur die Namen, die in der Stufe vorkommen – im Junior also c, d, e
@@ -349,6 +375,7 @@ function notenSpiele(art) {
     {
       id: `${art}-taste`, bereich, titel: 'Note → Taste', icon: 'piano', farbe: farben[2],
       text: vz ? 'Finde die schwarze Taste zur Note. Kreuz: rechts daneben, b: links daneben.'
+        : klavier ? 'Finde die Taste zur Note – in der richtigen Lage! Erst das System anschauen: oben Violin-, unten Bassschlüssel.'
         : bass ? 'Finde die Taste zur Note – in der richtigen Lage! Der Bassschlüssel legt das kleine f fest: die 4. Linie, zwischen den Punkten.'
           : 'Finde die Taste zur Note – in der richtigen Lage!',
       stufen, reihe,
@@ -378,6 +405,7 @@ function notenSpiele(art) {
     {
       id: `${art}-schreiben`, bereich, titel: 'Noten schreiben', icon: 'hand', farbe: farben[3],
       text: vz ? `Setze die Note mit dem richtigen Vorzeichen ins Notensystem${bass ? ' mit Bassschlüssel' : ''}.`
+        : klavier ? 'Setze die Note ins richtige System: oben Violinschlüssel, unten Bassschlüssel. Jede Lage zählt.'
         : bass ? 'Setze die Note ins Notensystem mit Bassschlüssel. Jede Lage zählt – G und g sind beide ein g.'
           : 'Setze die Note ins Notensystem. Jede Lage zählt – c¹ und c² sind beide ein c.',
       stufen, reihe,
@@ -386,17 +414,18 @@ function notenSpiele(art) {
         const name = Tonname.vonTon(t);
         return {
           ton: t,
-          frage: `Schreibe ein ${name}!`,
-          loesung: `So sieht ${name} aus – grün daneben.`,
+          // Klaviersystem: das System ist vorgegeben, die Lage darin frei
+          frage: klavier ? `Schreibe ein ${name} ${SYSTEM[t.schluessel]}!` : `Schreibe ein ${name}!`,
+          loesung: `So sieht ${name}${klavier ? ` ${SYSTEM[t.schluessel]}` : ''} aus – grün daneben.`,
           beiFehler() { nochmalUeben(st, t); return [name]; },
           eigen(el, antwort) {
             const setzer = Notensetzer.erzeuge({
-              vorzeichen: vz,
+              vorzeichen: mitVz(st),
               schluessel,
               beiFertig(gesetzt, markieren) {
                 Ton.klavier(Tonname.midi(gesetzt), 0, 0.6, 0.25);
                 // Jede Oktave zählt, aber nur in der Schreibweise der Aufgabe (es, nicht dis)
-                const ok = Tonname.vonTon(gesetzt) === name;
+                const ok = Tonname.vonTon(gesetzt) === name && (!klavier || gesetzt.schluessel === t.schluessel);
                 markieren(ok);
                 if (!ok) setzer.loesungZeigen(t);
                 antwort(ok);
@@ -418,7 +447,7 @@ function notenSpiele(art) {
         const soll = toene.map(t => Tonname.vonTon(t));
         const falscheStellen = new Set();
         // Stammtöne: nur die Buchstaben der Stufe; Vorzeichen: alle sieben plus ♯/♭
-        const buchstaben = vz ? STAMM : STAMM.filter(n => soll.includes(n) || tonVorrat(st).some(t => Tonname.vonTon(t) === n));
+        const buchstaben = mitVz(st) ? STAMM : STAMM.filter(n => soll.includes(n) || tonVorrat(st).some(t => Tonname.vonTon(t) === n));
         return {
           frage: 'Wie heißen die Noten? Tippe sie der Reihe nach.',
           bild: bild(toene),
@@ -431,7 +460,7 @@ function notenSpiele(art) {
           eigen(el, antwort) {
             el.innerHTML = `
               <div class="kette-felder">${soll.map((_, i) => `<span class="kette-feld${i ? '' : ' dran'}"></span>`).join('')}</div>
-              ${vz ? `<div class="kette-vz">
+              ${mitVz(st) ? `<div class="kette-vz">
                 ${st.kreuz ? '<button type="button" data-vz="1"><span class="vz-zeichen">♯</span>Kreuz</button>' : ''}
                 ${st.b ? '<button type="button" data-vz="-1"><span class="vz-zeichen">♭</span>b</button>' : ''}
               </div>` : ''}
@@ -460,8 +489,8 @@ function notenSpiele(art) {
               if (e.metaKey || e.ctrlKey || e.target.tagName === 'INPUT') return;
               const k = e.key.toLowerCase();
               if (buchstaben.includes(k)) tippen(k);
-              else if (vz && (k === '#' || k === '+') && st.kreuz) vzKnopf(1);
-              else if (vz && k === '-' && st.b) vzKnopf(-1);
+              else if (mitVz(st) && (k === '#' || k === '+') && st.kreuz) vzKnopf(1);
+              else if (mitVz(st) && k === '-' && st.b) vzKnopf(-1);
             };
             document.addEventListener('keydown', taste);
             App.beimAufraeumen(() => document.removeEventListener('keydown', taste));
@@ -721,13 +750,14 @@ function oktavSpiele() {
 }
 
 /* Notenspiele stehen auf der Startseite vorne */
-SPIELE.unshift(...notenSpiele('stamm'), ...notenSpiele('vz'), ...notenSpiele('bass'), ...notenSpiele('bassvz'), ...oktavSpiele());
+SPIELE.unshift(...notenSpiele('stamm'), ...notenSpiele('vz'), ...notenSpiele('bass'), ...notenSpiele('bassvz'), ...notenSpiele('ksys'), ...oktavSpiele());
 
 const BEREICH_INFO = {
   'Stammtöne': 'Die weißen Tasten: c – d – e – f – g – a – h.',
   'Vorzeichen': 'Erst spielen, wenn ♯ und ♭ im Unterricht dran waren.',
   'Bassschlüssel': 'Der Bassschlüssel legt das kleine f fest: 4. Linie, zwischen den Punkten.',
   'Bassschlüssel Vorzeichen': 'Erst spielen, wenn der Bassschlüssel sitzt.',
+  'Klaviersystem': 'Violin- und Bassschlüssel zusammen: oben die hohen, unten die tiefen Töne.',
   'Oktavlagen': 'Jede Oktave beginnt mit c: C – c – c¹ – c² – c³.',
   'Drums': 'Grooves und Fills auf den Pads oder am Drumset.',
   'Piano': 'Songs auf dem Klavier spielen.',

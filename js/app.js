@@ -687,6 +687,7 @@ const App = {
     'Vorzeichen': { zeichen: '<i class="z-kreuz">\u266F</i>' },
     'Bassschlüssel': { zeichen: '<i class="z-bass">\u{1D122}</i>' },
     'Bassschlüssel Vorzeichen': { zeichen: '<i class="z-bass">\u{1D122}</i><i class="z-kreuz klein">\u266F</i>', kurz: 'Bass-Vorzeichen' },
+    'Klaviersystem': { zeichen: '<i class="z-violin">\u{1D11E}</i><i class="z-bass">\u{1D122}</i>' },
     'Oktavlagen': { icon: 'stairs' },
     'Hören': { icon: 'ear' },
     'Rhythmus': { icon: 'metronom' },
