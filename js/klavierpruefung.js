@@ -620,12 +620,14 @@ const Klavierpruefung = {
     el.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => {
       this.art = b.dataset.art; this.merken('art', this.art); this.stopp(); this.leisteZeigen();
     }));
-    el.querySelectorAll('[data-bpm]').forEach(b => b.addEventListener('click', () => {
-      this.bpm = Math.min(this.L.bpmMax, Math.max(40, this.bpm + Number(b.dataset.bpm)));
+    TempoRegler.binden(el.querySelector('.kp-tempo'), d => {
+      const neu = Math.min(this.L.bpmMax, Math.max(40, this.bpm + d));
+      if (neu === this.bpm) return;
+      this.bpm = neu;
       el.querySelector('#kp-bpm-text').textContent = this.bpm;
       this.merken('bpm', this.bpm);
       if (this.lauf) this.lauf.tempoNeu = true;
-    }));
+    });
     const schalter = (id, feld) => el.querySelector(id).addEventListener('change', e => {
       this[feld] = e.target.checked; this.merken(feld, this[feld] ? 'an' : 'aus');
       if (feld === 'namen') this.tastenEl.classList.toggle('ohne-namen', !this.namen);

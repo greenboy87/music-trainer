@@ -1316,6 +1316,10 @@ body.hat-vollbild:not(.instrument-seite) #instrumente { display: none; }
 .kp-tempo span { min-width: 2.2em; font-variant-numeric: tabular-nums; }
 .kp-tempo #kp-bpm-text { text-align: center; }
 .kp-tempo .kp-metro-feld { margin-left: .5rem; }
+/* Tempo-Zahl ziehen (TempoRegler) */
+.tempo-ziehen { cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: .4rem; padding: .15rem 0; }
+.tempo-ziehen:hover, .tempo-ziehen.zieht { background: var(--active-soft); }
+.kp-pm { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .kp-pm { min-width: 2.4rem; min-height: 2.4rem; padding: 0; font-size: 1.3rem; font-weight: 800; line-height: 1; }
 .kp-best { font-size: .85em; opacity: .85; display: inline-flex; align-items: center; gap: .1rem; }
 .kp-best svg { width: 1em; height: 1em; color: #f5b301; }
@@ -1410,8 +1414,12 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 #dg-drehen { gap: .1rem; padding: .3rem .5rem; }
 #dg-drehen .icon { width: 1.35rem; height: 1.35rem; }
 #dg-drehen .icon.dg-pfeile { width: 1rem; height: 1rem; opacity: .7; }
-#dg-hoeren.dg-icon-knopf { padding: .45rem .7rem; }
-#dg-hoeren.dg-icon-knopf .icon { width: 1.4rem; height: 1.4rem; margin: 0; }
+.kp-start .dg-icon-knopf { padding: .45rem .7rem; }
+.kp-start .dg-icon-knopf .icon { width: 1.4rem; height: 1.4rem; margin: 0; }
+/* Auge und Schnecke gleich neben dem Lautsprecher: an = farbig hinterlegt wie die Instrument-Icons */
+.dg-hilfen { display: inline-flex; gap: .3rem; }
+.dg-hilfen .dg-icon-knopf[aria-pressed="true"] { background: var(--active-soft); border-color: var(--accent); color: var(--accent); }
+.dg-hilfen .dg-icon-knopf[aria-pressed="false"] { color: var(--muted); }
 .dg-teile .dg-teil-icons { display: inline-flex; align-items: center; gap: .1rem; padding: .3rem .55rem; }
 .dg-teile .dg-teil-icons .icon { width: 1.35rem; height: 1.35rem; margin: 0; }
 .dg-teile .dg-plus { font-size: .8rem; opacity: .6; font-weight: 700; }

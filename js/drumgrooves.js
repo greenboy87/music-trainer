@@ -186,7 +186,7 @@ const Drumgrooves = {
   PAD_TASTEN: ['a', 's', 'd'],
   TOM_TASTEN: ['q', 'w', 'e'],
   REIHEN: { hsb: ['hh', 's', 'b'], bsh: ['b', 's', 'hh'] },   // Snare immer in der Mitte
-  modus: 'groove', g: 0, teil: 'hs', stimmen: ['hh', 's', 'b'], art: 'mit', bpm: 70, metro: true, leuchten: false, koerper: false, sticks: true, instrument: 'pads', reihe: 'hsb',
+  modus: 'groove', g: 0, teil: 'hs', stimmen: ['hh', 's', 'b'], art: 'mit', bpm: 70, metro: true, zeigen: true, langsam: false, koerper: false, instrument: 'pads', reihe: 'hsb',
 
   m() { return this.MODI[this.modus]; },
   lies(s, modus = this.modus) { try { return localStorage.getItem(`musiktrainer-dg-${modus === 'groove' ? '' : `${modus}-`}${s}`); } catch { return null; } },
@@ -268,9 +268,11 @@ const Drumgrooves = {
     const b = Number(gemein('bpm'));
     if (b >= 50 && b <= 130) this.bpm = b;
     this.metro = gemein('metro') !== 'aus';
-    this.leuchten = gemein('leuchten') === 'an';
+    // Auge: beim Anhören blitzen die Pads bzw. schlagen die Sticks, beim Üben leuchten die Pads mit (ersetzt die
+    // Schalter „Sticks“ und „Leuchten“, Tom 8.12.2026). Schnecke: Anhören mit halbem Tempo.
+    this.zeigen = gemein('zeigen') !== 'aus';
+    this.langsam = gemein('langsam') === 'an';
     this.koerper = gemein('koerper') === 'an';   // Bodypercussion standardmäßig aus
-    this.sticks = gemein('sticks') !== 'aus';
     if (!this.teile().includes(this.teil)) this.teil = this.teile()[0];
     App.beimAufraeumen(() => { this.stopp(); Klavierpruefung.zoomFrei(); window.removeEventListener('keydown', this.tasteFn); });
     Klavierpruefung.zoomSperren();
@@ -287,8 +289,8 @@ const Drumgrooves = {
             <strong>Fill</strong> auf Snare und Toms. Bei „Sterne sammeln“ läuft das ${this.DURCHGAENGE}×, sonst bis du stoppst. Vier Rhythmen aus Vierteln und Achteln, jeder nur auf der Snare und auf Snare + Toms.</p>
           <ul>
             <li><strong>Aufbauen:</strong> erst nur der Fill (den Groove spielt der Computer), dann Groove + Fill.</li>
-            <li><strong>Anhören:</strong> Der Computer spielt alles vor, bis du stoppst.</li>
-            <li><strong>Üben:</strong> Ein Takt wird eingezählt, dann spielst du, bis du stoppst. Beim Stoppen siehst du, wie viel gepasst hat. Gibt keine Sterne. Mit ${Icons.raw('padLicht')} leuchten die Pads mit.</li>
+            <li>${Icons.raw('volume')} <strong>Anhören:</strong> Der Computer spielt alles vor, bis du stoppst. ${Icons.raw('auge')} zeigt dabei mit (Pads blitzen, am Drumset schlagen die Sticks), ${Icons.raw('schnecke')} spielt halb so schnell.</li>
+            <li><strong>Üben:</strong> Ein Takt wird eingezählt, dann spielst du, bis du stoppst. Beim Stoppen siehst du, wie viel gepasst hat. Gibt keine Sterne. Mit ${Icons.raw('auge')} leuchten die Pads mit.</li>
             <li><strong>Sterne sammeln:</strong> Groove + Fill ${this.DURCHGAENGE}×, gewertet. Ab 95 % gibt es sechs Sterne.</li>
             <li><strong>Pads:</strong> oben die Toms (Q W E), unten Hi-Hat, Snare, Bassdrum (A S D) – mit ${Icons.raw('hihat')}${Icons.raw('pfeileTausch')}${Icons.raw('bassdrum')} umdrehen. Oder ${Icons.raw('drumset')} das Drumset.</li>
           </ul>` : `
@@ -297,10 +299,10 @@ const Drumgrooves = {
             : 'Fünf Grooves von leicht (Groove 1 = Note 5) bis schwer (Groove 5 = Note 1). Die <strong>Hi-Hat</strong> spielt alle Achtel, die <strong>Snare</strong> den Backbeat auf 2 und 4, die <strong>Bassdrum</strong> wird von Groove zu Groove schwerer.'}</p>
           <ul>
             <li><strong>Instrumente wählen:</strong> ${Icons.raw('hihat')} Hi-Hat, ${Icons.raw('snare')} Snare, ${Icons.raw('bassdrum')} Bassdrum einzeln an- und ausschalten.
-              Nur was an ist, spielst du, hörst du bei ${Icons.raw('ear')} und siehst du deutlich in den Noten – das geht auch, während es läuft. Tipp: erst Hi-Hat + Snare, dann Bassdrum + Snare, dann alles.</li>
-            <li><strong>Anhören:</strong> Der Computer spielt den Groove vor, bis du stoppst.</li>
+              Nur was an ist, spielst du, hörst du bei ${Icons.raw('volume')} und siehst du deutlich in den Noten – das geht auch, während es läuft. Tipp: erst Hi-Hat + Snare, dann Bassdrum + Snare, dann alles.</li>
+            <li>${Icons.raw('volume')} <strong>Anhören:</strong> Der Computer spielt den Groove vor, bis du stoppst. ${Icons.raw('auge')} zeigt dabei mit (Pads blitzen, am Drumset schlagen die Sticks), ${Icons.raw('schnecke')} spielt halb so schnell.</li>
             <li><strong>Üben:</strong> Ein Takt wird eingezählt, dann läuft der Groove, bis du stoppst. Beim Stoppen siehst du, wie viel gepasst hat. Gibt keine Sterne.
-              Mit ${Icons.raw('padLicht')} leuchten die Pads mit.</li>
+              Mit ${Icons.raw('auge')} leuchten die Pads mit.</li>
             <li><strong>Sterne sammeln:</strong> der ganze Groove ${this.DURCHGAENGE}×, gewertet. Ab 95 % gibt es sechs Sterne.</li>
             <li>${Icons.raw('pads')} <strong>Pads</strong> oder ${Icons.raw('drumset')} <strong>Drumset</strong> – mit ${Icons.raw('pfeileTausch')} drehst du die Pads um. Tasten am Computer: A, S, D.</li>
             <li><strong>Bodypercussion:</strong> Hi-Hat = Brust (rechte Hand), Snare = Oberschenkel (linke Hand), Bassdrum = stampfen (rechter Fuß).</li>
@@ -316,7 +318,7 @@ const Drumgrooves = {
           <button type="button" class="kp-i" id="kp-i" aria-expanded="false" aria-controls="kp-hilfe" title="Erklärung" aria-label="Erklärung">i</button>
           <span class="kp-oben-rechts">${Vollbild.knopf()}</span></h2>
         <div class="kp-hilfe" id="kp-hilfe" hidden>${hilfe}
-          <p class="hint">${Icons.raw('ear')} Anhören: So klingt es.</p>
+          <p class="hint">${Icons.raw('volume')} Anhören: So klingt es.</p>
         </div>
       </div>
       <div class="kp-leiste">
@@ -332,15 +334,17 @@ const Drumgrooves = {
       </div>
       <div class="kp-start">
         <button type="button" class="primary" id="kp-los">${Icons.raw('play')}Start</button>
-        <button type="button" id="dg-hoeren" class="dg-icon-knopf" title="Anhören" aria-label="Anhören">${Icons.raw('ear')}</button>
+        <button type="button" id="dg-hoeren" class="dg-icon-knopf" title="Anhören" aria-label="Anhören">${Icons.raw('volume')}</button>
+        <span class="dg-hilfen" role="group" aria-label="Hilfen">
+          <button type="button" id="dg-zeigen" class="dg-icon-knopf" aria-pressed="${this.zeigen}"></button>
+          <button type="button" id="dg-langsam" class="dg-icon-knopf" aria-pressed="${this.langsam}" title="Langsam anhören (halbes Tempo)" aria-label="Langsam anhören">${Icons.raw('schnecke')}</button>
+        </span>
         <div class="klavier-groesse dg-teile" role="group" aria-label="Aufbau"></div>
         <span class="kp-ergebnis" id="kp-ergebnis" aria-live="polite"></span>
       </div>
       <div class="kp-noten dg-noten"></div>
       <div class="kp-tasten-kopf"><span class="kp-schalter">
-          <label class="schalter" id="dg-sticks-feld" title="Beim Vorspielen schlagen Sticks (R, L) und das Bassdrum-Pedal (F) aufs Drumset"><input type="checkbox" role="switch" id="dg-sticks" ${this.sticks ? 'checked' : ''}><span class="schalter-bahn"></span>Sticks <span class="dg-hand R">R</span><span class="dg-hand L">L</span><span class="dg-hand F">F</span></label>
           ${fill ? '' : `<label class="schalter" id="dg-koerper-feld" title="Bodypercussion auf den Pads zeigen"><input type="checkbox" role="switch" id="dg-koerper" ${this.koerper ? 'checked' : ''}><span class="schalter-bahn"></span>Bodypercussion</label>`}
-          <label class="schalter kp-licht" id="kp-leuchten-feld" title="Pads leuchten mit"><input type="checkbox" role="switch" id="kp-leuchten" aria-label="Pads leuchten mit" ${this.leuchten ? 'checked' : ''}><span class="schalter-bahn"></span>${Icons.raw('padLicht')}</label>
         </span>
         <span class="dg-instrument">
           <button type="button" class="small" id="dg-drehen" title="Pads umdrehen: Hi-Hat und Bassdrum tauschen die Seite" aria-label="Pads umdrehen">${Icons.raw('hihat')}${Icons.raw('pfeileTausch', 'dg-pfeile')}${Icons.raw('bassdrum')}</button>
@@ -381,15 +385,11 @@ const Drumgrooves = {
     if (this.modus === 'fill') teile.querySelectorAll('[data-teil]').forEach(b => b.addEventListener('click', () => {
       this.teil = b.dataset.teil; this.merken('teil', this.teil); this.allesZeigen();
     }));
-    /* Schalter nur, wo sie etwas tun: Leuchten nur beim Üben (bei Sterne sammeln gibt es keine Hilfe),
-       Bodypercussion und Umdrehen nur bei den Pads, Sticks nur am Drumset. Metronom immer. */
+    /* Schalter nur, wo sie etwas tun: Bodypercussion und Umdrehen nur bei den Pads. Metronom, Auge und
+       Schnecke stehen immer am selben Platz neben dem Lautsprecher. */
     const set = this.instrument === 'set';
-    const licht = el.querySelector('#kp-leuchten-feld');
-    licht.hidden = this.art !== 'mit';
-    licht.title = set ? 'Drumset leuchtet mit' : 'Pads leuchten mit';
-    licht.querySelector('input').setAttribute('aria-label', licht.title);
+    this.zeigenKnopf();
     el.querySelector('#dg-drehen').hidden = set;
-    el.querySelector('#dg-sticks-feld').hidden = !set;
     const koerper = el.querySelector('#dg-koerper-feld');
     if (koerper) koerper.hidden = set;
     const takte = this.takte();
@@ -473,17 +473,24 @@ const Drumgrooves = {
     el.querySelector('#dg-drehen').addEventListener('click', () => {
       this.reihe = this.reihe === 'hsb' ? 'bsh' : 'hsb'; this.merkenGemein('reihe', this.reihe); this.stopp(); this.spielfeld();
     });
-    el.querySelectorAll('[data-bpm]').forEach(b => b.addEventListener('click', () => {
-      this.bpm = Math.min(130, Math.max(50, this.bpm + Number(b.dataset.bpm)));
+    TempoRegler.binden(el.querySelector('.kp-tempo'), d => {
+      this.bpm = Math.min(130, Math.max(50, this.bpm + d));
       el.querySelector('#kp-bpm-text').textContent = this.bpm;
       this.merkenGemein('bpm', this.bpm);
-    }));
+    });
     const schalter = (id, feld) => el.querySelector(id)?.addEventListener('change', e => {
       this[feld] = e.target.checked; this.merkenGemein(feld, this[feld] ? 'an' : 'aus');
       if (feld === 'koerper') el.querySelector('.dg-pads')?.classList.toggle('ohne-koerper', !this.koerper);
-      if (feld === 'sticks') this.sticksZeigen(this.lauf?.t ?? null);
     });
-    schalter('#kp-leuchten', 'leuchten'); schalter('#kp-metro', 'metro'); schalter('#dg-koerper', 'koerper'); schalter('#dg-sticks', 'sticks');
+    schalter('#kp-metro', 'metro'); schalter('#dg-koerper', 'koerper');
+    el.querySelector('#dg-zeigen').addEventListener('click', () => {
+      this.zeigen = !this.zeigen; this.merkenGemein('zeigen', this.zeigen ? 'an' : 'aus');
+      this.zeigenKnopf(); this.sticksZeigen(this.lauf?.t ?? null);
+    });
+    el.querySelector('#dg-langsam').addEventListener('click', e => {
+      this.langsam = !this.langsam; this.merkenGemein('langsam', this.langsam ? 'an' : 'aus');
+      e.currentTarget.setAttribute('aria-pressed', String(this.langsam));
+    });
     // Üben läuft endlos: Stopp zeigt dann das Ergebnis der gespielten Durchgänge
     el.querySelector('#kp-los').addEventListener('click', () => {
       Ton.audio();
@@ -515,7 +522,20 @@ const Drumgrooves = {
 
   /* ---------- Spielen ---------- */
   uhr() { return performance.now() / 1000; },
-  spb() { return 60 / this.bpm; },
+  // Sekunden je Schlag; die Schnecke halbiert das Tempo beim Anhören (auch live)
+  spb() { return 60 / (this.lauf?.hoeren && this.langsam ? this.bpm / 2 : this.bpm); },
+
+  /* Auge an/aus: Symbol und Text passend zur Ansicht */
+  zeigenKnopf() {
+    const b = this.el.querySelector('#dg-zeigen');
+    if (!b) return;
+    const set = this.instrument === 'set';
+    const text = `Mitzeigen: beim Anhören ${set ? 'schlagen die Sticks mit' : 'blitzen die Pads mit'}, beim Üben leuchten ${set ? 'die Trommeln' : 'die Pads'} mit`;
+    b.setAttribute('aria-pressed', String(this.zeigen));
+    b.title = `${text} (${this.zeigen ? 'an' : 'aus'})`;
+    b.setAttribute('aria-label', 'Mitzeigen');
+    b.innerHTML = Icons.raw(this.zeigen ? 'auge' : 'augeZu');
+  },
 
   schlag(k) {
     Drums.spielen(k);
@@ -615,7 +635,7 @@ const Drumgrooves = {
       if (l.endlos) { this.anhaengen(d + 3); if (d >= 2) this.aufraeumen((d - 1) * l.laenge); }
     }
     // Der Computer spielt (Anhören, Groove unter dem Fill); verpasste eigene Schläge
-    for (const e of l.auto) if (!e.ok && t >= e.t) { e.ok = true; Drums.spielen(e.k, undefined, e.k === 'hh' ? 0.7 : 1); this.blitz(e.k); }
+    for (const e of l.auto) if (!e.ok && t >= e.t) { e.ok = true; Drums.spielen(e.k, undefined, e.k === 'hh' ? 0.7 : 1); if (!l.hoeren || this.zeigen) this.blitz(e.k); }
     for (const e of l.erwartet) if (!e.ok && !e.verpasst && (t - e.t) * this.spb() > this.FENSTER) {
       e.verpasst = true;
       this.markieren(e, 'dg-falsch');
@@ -632,7 +652,7 @@ const Drumgrooves = {
       c.setAttribute('x', DG.x(ganz) + (p - ganz) * DG.B - 8);
     }
     // Pads leuchten (nur Üben mit Schalter): genau im Moment des Schlags kurz aufblitzen – wie beim Anhören
-    if (!l.hoeren && this.art === 'mit' && this.leuchten) {
+    if (!l.hoeren && this.art === 'mit' && this.zeigen) {
       for (const e of l.erwartet) if (!e.geblitzt && t >= e.t) { e.geblitzt = true; if (t - e.t < 0.25) this.blitz(e.k); }
     }
     if (t >= ende + 0.5) this.fertig();
@@ -677,7 +697,7 @@ const Drumgrooves = {
     this.lauf = null;
     if (!this.el?.querySelector('.dg-seite .kp-start')) return;
     this.el.querySelector('#kp-los').innerHTML = `${Icons.raw('play')}${l && !l.hoeren ? 'Nochmal' : 'Start'}`;
-    this.el.querySelector('#dg-hoeren').innerHTML = Icons.raw('ear');
+    this.el.querySelector('#dg-hoeren').innerHTML = Icons.raw('volume');
     this.el.querySelector('.dg-noten .kp-cursor')?.setAttribute('hidden', '');
     const ez = this.el.querySelector('.dg-noten .pz-einzaehler');
     if (ez) ez.hidden = true;
@@ -727,8 +747,8 @@ const Drumgrooves = {
   sticksZeigen(t) {
     const g = this.el?.querySelector('.dg-set .dg-sticks');
     if (!g) return;
-    g.style.display = this.sticks ? '' : 'none';
-    if (!this.sticks) return;
+    g.style.display = this.zeigen ? '' : 'none';
+    if (!this.zeigen) return;
     const l = this.lauf;
     // Bassdrum-Pedal: der Schlägel kickt aus der Ruhe (unten) hoch aufs Fell, das Brett wird getreten
     const fuss = this.hebung(t === null || !l ? [] : l.plan.F, t ?? 0, 0.35).heb;
