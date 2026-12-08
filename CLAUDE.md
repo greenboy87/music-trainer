@@ -12,7 +12,7 @@ oben), aufgebaut wie ein Song-Maker: füllt das ganze Fenster (Leiste oben und F
 ausgeblendet, nichts scrollt, kein Zoom), Raster auf einem Canvas (jeder Ton in seiner
 Farbe), darunter drei Schlagzeug-Zeilen (Klänge je nach `KITS`), Schieber zum Blättern
 durch die Takte, unten Play, Klang und Schlagzeug (Antippen schaltet weiter), Tempo,
-Einstellungen und Speichern als Blatt darüber, Rückgängig; angemeldete
+Einstellungen und Speichern als Blatt darüber, Rückgängig, Foto (`foto()`: nur das Tonraster aller Takte als PNG, iPad über das Teilen-Menü → „Bild sichern“, sonst Download; eigenes Icon `kamera`); angemeldete
 Kinder speichern Songs im Worker (`/api/songs`, Tabelle `songs`) unter einer fünfstelligen
 Nummer und öffnen sie damit wieder (`#/songbaukasten/48213`). Format `v: 1` siehe Dateikopf; Tonleitern in `TONLEITERN` (u. a. HM5); Klänge für Klavier und Songbaukasten in `Ton.KLAENGE`/`Ton.stimmen`, alle etwa gleich laut;
 ändert es sich, `pruefeSong()` im Worker anpassen.

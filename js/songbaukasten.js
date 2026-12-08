@@ -187,6 +187,7 @@ const Songbaukasten = {
           <div class="sb-fuss-rechts">
             ${werkzeug('sb-einst', 'regler', 'Einstellungen', 'Takte, Tonleiter, Notennamen …')}
             ${werkzeug('sb-zurueck', 'undo', 'Rückgängig', 'Rückgängig (⌘Z / Strg+Z)')}
+            ${werkzeug('sb-foto', 'kamera', 'Foto', 'Bild vom Raster speichern')}
             ${werkzeug('sb-sichern', 'check', 'Speichern', 'Speichern und öffnen über eine Nummer')}
           </div>
         </footer>
@@ -214,6 +215,7 @@ const Songbaukasten = {
     $('#sb-kit').addEventListener('click', () => this.weiter('kit'));
     $('#sb-einst').addEventListener('click', () => this.blatt('einstellungen'));
     $('#sb-sichern').addEventListener('click', () => this.blatt('speichern'));
+    $('#sb-foto').addEventListener('click', () => this.foto());
     $('#sb-blatt-zu').addEventListener('click', () => this.blattZu());
     $('#sb-blatt').addEventListener('pointerdown', e => { if (e.target.id === 'sb-blatt') this.blattZu(); });
     $('#sb-neu').addEventListener('click', () => {
@@ -338,6 +340,63 @@ const Songbaukasten = {
   blattZu() { this.el.querySelector('#sb-blatt').hidden = true; this.blattArt = null; },
 
   /* Kurze Meldung über dem Raster */
+  /* ---------- Foto vom Raster (Tom, 8.12.2026: „ganz viele zeichnen mit dem Song-Maker“) ----------
+     Nur das Tonraster, alle Takte, quadratische Kästchen, ohne Schlagzeug und Notennamen. Am iPad über
+     das Teilen-Menü („Bild sichern“ legt es in die Fotos), sonst als PNG-Download. */
+  foto() {
+    const Z = this.zeilen(), S = this.schritte();
+    const { teile, schlaege } = this.song, proTakt = teile * schlaege;
+    const k = Math.max(12, Math.min(40, Math.floor(4000 / Math.max(S, Z))));   // Kästchengröße in Pixeln
+    const rand = Math.round(k * 0.6);
+    const c = document.createElement('canvas');
+    c.width = S * k + 2 * rand; c.height = Z * k + 2 * rand;
+    const g = c.getContext('2d');
+    const css = getComputedStyle(this.app);
+    const v = n => css.getPropertyValue(n).trim();
+    const hell = document.documentElement.dataset.theme === 'light';
+    g.fillStyle = hell ? '#ffffff' : '#14112a';
+    g.fillRect(0, 0, c.width, c.height);
+    g.translate(rand, rand);
+    for (let s = 0; s < S; s++) {
+      g.fillStyle = Math.floor(s / proTakt) % 2 ? v('--sb-feld2') : v('--sb-feld');
+      g.fillRect(s * k, 0, k, Z * k);
+    }
+    const leiter = this.leiter().length;
+    for (let r = 0; r <= Z; r++) {
+      const oktave = r > 0 && r < Z && (Z - r - 1) % leiter === leiter - 1;
+      g.strokeStyle = oktave ? v('--sb-oktave') : v('--sb-linie'); g.lineWidth = oktave ? 2 : 1;
+      g.beginPath(); g.moveTo(0, r * k + 0.5); g.lineTo(S * k, r * k + 0.5); g.stroke();
+    }
+    for (let s = 0; s <= S; s++) {
+      const takt = s % proTakt === 0, schlag = s % teile === 0;
+      g.strokeStyle = takt ? v('--sb-takt') : schlag ? v('--sb-schlag') : v('--sb-linie'); g.lineWidth = takt ? 2 : 1;
+      g.beginPath(); g.moveTo(s * k + 0.5, 0); g.lineTo(s * k + 0.5, Z * k); g.stroke();
+    }
+    for (const n of this.noten) {
+      const [s, z] = n.split(':').map(Number);
+      if (s >= S || z >= Z) continue;
+      g.fillStyle = this.farbe(z, hell);
+      g.fillRect(s * k + 1, (Z - 1 - z) * k + 1, k - 1, k - 1);
+    }
+    // Synchron umwandeln, damit das Teilen am iPad noch als Antippen zählt
+    const url = c.toDataURL('image/png');
+    const bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const name = `songbaukasten-${this.nummer || new Date().toISOString().slice(0, 10)}.png`;
+    const datei = new File([bytes], name, { type: 'image/png' });
+    const laden = () => {
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      this.toast('Bild gespeichert (Downloads).');
+    };
+    if (navigator.canShare?.({ files: [datei] }) && matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ files: [datei], title: 'Mein Bild aus dem Songbaukasten' })
+        .then(() => this.toast('Fertig!'))
+        .catch(err => { if (err?.name !== 'AbortError') laden(); });
+    } else laden();
+  },
+
   toast(text, fehler = false) {
     const t = this.el.querySelector('#sb-toast');
     if (!t) return;
