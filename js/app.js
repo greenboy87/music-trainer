@@ -282,6 +282,16 @@ const App = {
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
+    /* Eine Runde läuft unter derselben Adresse wie die Seite, von der sie gestartet wurde (#/pfad/…, #/spiel/…).
+       Ein Link dorthin (Ergebnis: „Lernpfad“, „Stufen“) ändert die Adresse also nicht, und ohne hashchange passierte
+       nichts (Schüler, 9.12.2026: „kommen mit dem Knopf Lernpfad nicht zurück“). Dann selbst neu aufbauen. */
+    document.addEventListener('click', e => {
+      const a = e.target.closest?.('.ergebnis a[href^="#"], .runde a[href^="#"]');
+      if (!a || a.getAttribute('href') !== location.hash) return;
+      e.preventDefault();
+      this.route();
+      window.scrollTo(0, 0);
+    });
     /* Die Notenschrift lädt der Browser sonst erst, wenn der erste Schlüssel
        gezeichnet wird – dann fehlt er bei der ersten Aufgabe. */
     document.fonts?.load('52px "Noto Music"', '\u{1D11E}\u{1D122}').catch(() => {});
