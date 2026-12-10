@@ -270,7 +270,7 @@ const Drumgrooves = {
     this.metro = gemein('metro') !== 'aus';
     // Auge: beim Anhören blitzen die Pads bzw. schlagen die Sticks, beim Üben leuchten die Pads mit (ersetzt die
     // Schalter „Sticks“ und „Leuchten“, Tom 8.12.2026). Schnecke: Anhören mit halbem Tempo.
-    this.zeigen = gemein('zeigen') !== 'aus';
+    this.mitzeigen = gemein('zeigen') !== 'aus';
     this.langsam = gemein('langsam') === 'an';
     this.koerper = gemein('koerper') === 'an';   // Bodypercussion standardmäßig aus
     if (!this.teile().includes(this.teil)) this.teil = this.teile()[0];
@@ -336,7 +336,7 @@ const Drumgrooves = {
         <button type="button" class="primary" id="kp-los">${Icons.raw('play')}Start</button>
         <button type="button" id="dg-hoeren" class="dg-icon-knopf" title="Anhören" aria-label="Anhören">${Icons.raw('volume')}</button>
         <span class="dg-hilfen" role="group" aria-label="Hilfen">
-          <button type="button" id="dg-zeigen" class="dg-icon-knopf" aria-pressed="${this.zeigen}"></button>
+          <button type="button" id="dg-zeigen" class="dg-icon-knopf" aria-pressed="${this.mitzeigen}"></button>
           <button type="button" id="dg-langsam" class="dg-icon-knopf" aria-pressed="${this.langsam}" title="Langsam anhören (halbes Tempo)" aria-label="Langsam anhören">${Icons.raw('schnecke')}</button>
         </span>
         <div class="klavier-groesse dg-teile" role="group" aria-label="Aufbau"></div>
@@ -484,7 +484,7 @@ const Drumgrooves = {
     });
     schalter('#kp-metro', 'metro'); schalter('#dg-koerper', 'koerper');
     el.querySelector('#dg-zeigen').addEventListener('click', () => {
-      this.zeigen = !this.zeigen; this.merkenGemein('zeigen', this.zeigen ? 'an' : 'aus');
+      this.mitzeigen = !this.mitzeigen; this.merkenGemein('zeigen', this.mitzeigen ? 'an' : 'aus');
       this.zeigenKnopf(); this.sticksZeigen(this.lauf?.t ?? null);
     });
     el.querySelector('#dg-langsam').addEventListener('click', e => {
@@ -531,10 +531,10 @@ const Drumgrooves = {
     if (!b) return;
     const set = this.instrument === 'set';
     const text = `Mitzeigen: beim Anhören ${set ? 'schlagen die Sticks mit' : 'blitzen die Pads mit'}, beim Üben leuchten ${set ? 'die Trommeln' : 'die Pads'} mit`;
-    b.setAttribute('aria-pressed', String(this.zeigen));
-    b.title = `${text} (${this.zeigen ? 'an' : 'aus'})`;
+    b.setAttribute('aria-pressed', String(this.mitzeigen));
+    b.title = `${text} (${this.mitzeigen ? 'an' : 'aus'})`;
     b.setAttribute('aria-label', 'Mitzeigen');
-    b.innerHTML = Icons.raw(this.zeigen ? 'auge' : 'augeZu');
+    b.innerHTML = Icons.raw(this.mitzeigen ? 'auge' : 'augeZu');
   },
 
   schlag(k) {
@@ -635,7 +635,7 @@ const Drumgrooves = {
       if (l.endlos) { this.anhaengen(d + 3); if (d >= 2) this.aufraeumen((d - 1) * l.laenge); }
     }
     // Der Computer spielt (Anhören, Groove unter dem Fill); verpasste eigene Schläge
-    for (const e of l.auto) if (!e.ok && t >= e.t) { e.ok = true; Drums.spielen(e.k, undefined, e.k === 'hh' ? 0.7 : 1); if (!l.hoeren || this.zeigen) this.blitz(e.k); }
+    for (const e of l.auto) if (!e.ok && t >= e.t) { e.ok = true; Drums.spielen(e.k, undefined, e.k === 'hh' ? 0.7 : 1); if (!l.hoeren || this.mitzeigen) this.blitz(e.k); }
     for (const e of l.erwartet) if (!e.ok && !e.verpasst && (t - e.t) * this.spb() > this.FENSTER) {
       e.verpasst = true;
       this.markieren(e, 'dg-falsch');
@@ -652,7 +652,7 @@ const Drumgrooves = {
       c.setAttribute('x', DG.x(ganz) + (p - ganz) * DG.B - 8);
     }
     // Pads leuchten (nur Üben mit Schalter): genau im Moment des Schlags kurz aufblitzen – wie beim Anhören
-    if (!l.hoeren && this.art === 'mit' && this.zeigen) {
+    if (!l.hoeren && this.art === 'mit' && this.mitzeigen) {
       for (const e of l.erwartet) if (!e.geblitzt && t >= e.t) { e.geblitzt = true; if (t - e.t < 0.25) this.blitz(e.k); }
     }
     if (t >= ende + 0.5) this.fertig();
@@ -747,8 +747,8 @@ const Drumgrooves = {
   sticksZeigen(t) {
     const g = this.el?.querySelector('.dg-set .dg-sticks');
     if (!g) return;
-    g.style.display = this.zeigen ? '' : 'none';
-    if (!this.zeigen) return;
+    g.style.display = this.mitzeigen ? '' : 'none';
+    if (!this.mitzeigen) return;
     const l = this.lauf;
     // Bassdrum-Pedal: der Schlägel kickt aus der Ruhe (unten) hoch aufs Fell, das Brett wird getreten
     const fuss = this.hebung(t === null || !l ? [] : l.plan.F, t ?? 0, 0.35).heb;

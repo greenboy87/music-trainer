@@ -475,6 +475,10 @@ function notenSpiele(art) {
               if (pos >= soll.length) return;
               const name = Tonname.aus(grund, vorzeichen);
               const ok = name === soll[pos];
+              // Eingegebenen Ton spielen: richtig = die Note, falsch = der getippte Name in derselben Lage
+              const t = toene[pos];
+              const abstand = (STAMM.indexOf(grund) - mod7(t.stufe) + 10) % 7 - 3;
+              Ton.klavier(ok ? Tonname.midi(t) : Stufe.midi(t.stufe + abstand) + vorzeichen, 0, 0.5, 0.2);
               felder[pos].className = 'kette-feld ' + (ok ? 'gut' : 'schlecht');
               felder[pos].innerHTML = ok ? name : `<s>${name}</s> ${soll[pos]}`;
               if (!ok) { fehler++; falscheStellen.add(pos); }
