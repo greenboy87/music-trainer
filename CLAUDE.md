@@ -115,6 +115,8 @@ Welche Etage?, Name mit Oktave, Note → Taste, Noten schreiben, Oktav-Detektiv,
 Namen mit Oktave wie im Unterricht: C … H, c … h, c¹, c², c³ (`Stufe.vollerName`, hochgestellt,
 nicht c'). Oktav-Farben in `Oktavlage.ETAGEN`. Profi der Oktavlagen im Klaviersystem
 (`Notenbild.klaviersystem`, `Notensetzer` mit `schluessel: 'klavier'`).
+Notenkette: die Kästchen stehen genau unter ihren Noten (`ausrichten()`, Notenköpfe bei x = 80 + i·40 bzw. 90 + i·40 im
+viewBox von `Notenbild.noten`/`klaviersystem` – ändert sich das, dort mitziehen); zu eng (Handy, 6 Noten) wie früher mittig (Tom, v243).
 
 ## Versionsnummer nach jeder CSS/JS-Änderung hochzählen
 

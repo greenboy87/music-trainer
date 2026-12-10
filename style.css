@@ -623,6 +623,9 @@ code { background: var(--panel); border-radius: 4px; padding: 0 .3em; }
 .kette-felder { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .kette-feld { min-width: 3.4rem; height: 2.8rem; border-radius: var(--radius-sm); border: 2px dashed var(--border);
   display: inline-flex; align-items: center; justify-content: center; gap: .3rem; font-size: 1.2rem; font-weight: 700; padding: 0 .5rem; }
+/* Kästchen genau unter ihren Noten (Lage rechnet ausrichten() in notenspiele.js) */
+.kette-felder.unter-noten { display: block; position: relative; height: 2.8rem; }
+.kette-felder.unter-noten .kette-feld { position: absolute; top: 0; translate: -50% 0; padding: 0 .2rem; white-space: nowrap; }
 .kette-feld.dran { border-color: var(--farbe); border-style: solid; }
 .kette-feld.gut { border-style: solid; border-color: var(--green); color: var(--green); }
 .kette-feld.schlecht { border-style: solid; border-color: var(--danger); color: var(--danger); font-size: 1rem; }

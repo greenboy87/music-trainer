@@ -466,6 +466,29 @@ function notenSpiele(art) {
               </div>` : ''}
               <div class="optionen viele">${buchstaben.map(n => `<button type="button" class="option" data-n="${n}">${n}<kbd>${n.toUpperCase()}</kbd></button>`).join('')}</div>`;
             const felder = [...el.querySelectorAll('.kette-feld')];
+            // Jedes Kästchen genau unter seine Note (Tom, v243). Notenköpfe stehen bei x = 80 + i·40
+            // (Klaviersystem 90 + i·40) im viewBox des Bildes. Zu eng (Handy): wie vorher mittig nebeneinander.
+            const reihe = el.querySelector('.kette-felder');
+            const svg = document.querySelector('#r-bild svg');
+            const ausrichten = () => {
+              if (!svg || !reihe.isConnected) return;
+              const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), b = reihe.getBoundingClientRect();
+              const mass = r.width / vb.width, schritt = 40 * mass;
+              const breit = Math.min(64, schritt - 6);
+              const passt = r.width > 0 && breit >= 44;
+              reihe.classList.toggle('unter-noten', passt);
+              felder.forEach((f, i) => {
+                const x = r.left - b.left + ((klavier ? 90 : 80) + i * 40 - vb.x) * mass;
+                f.style.left = passt ? `${x}px` : '';
+                f.style.minWidth = passt ? `${breit}px` : '';
+              });
+            };
+            ausrichten();
+            if (window.ResizeObserver && svg) {
+              const ro = new ResizeObserver(ausrichten);
+              ro.observe(svg); ro.observe(reihe);
+              App.beimAufraeumen(() => ro.disconnect());
+            }
             let pos = 0, vorzeichen = 0, fehler = 0;
             const vzKnopf = v => {
               vorzeichen = vorzeichen === v ? 0 : v;
