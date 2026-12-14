@@ -109,6 +109,8 @@ von `js/klavierpruefung.js`.
 
 ## Notenspiele (`js/notenspiele.js`)
 
+Klaviatur der Spiele „Note → Taste“ (`Klavier.erzeuge` in `js/app.js`): Sind die weißen Tasten schmal (unter 30 px bei Finger, 18 px mit Maus – z. B. 4 Oktaven am iPad), wählt Antippen nur aus (Taste klingt und leuchtet), gewertet wird erst mit „Bestätigen“ oder Enter (Tom, 14.12.2026). MIDI wertet direkt.
+
 Bereiche Stammtöne, Vorzeichen, Bassschlüssel, Bassschlüssel Vorzeichen, Klaviersystem (je fünf Spiele,
 `notenSpiele(art)` mit Schlüssel aus `NOTEN_ARTEN`) und Oktavlagen (Klasse 6, `oktavSpiele()`:
 Welche Etage?, Name mit Oktave, Note → Taste, Noten schreiben, Oktav-Detektiv, Gleicher Platz).

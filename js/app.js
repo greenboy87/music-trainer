@@ -115,14 +115,57 @@ const Klavier = {
     for (let m = von; m <= bis; m++) if (!this.SCHWARZ.includes(m % 12)) weisse.push(m);
     const breite = 100 / weisse.length;
     const tasten = {};
-    let gesperrt = false;
-    const druecken = m => {
+    let gesperrt = false, gewaehlt = null;
+    const druecken = (m, info) => {
       if (gesperrt) return;
       gesperrt = true;
       el.classList.add('gesperrt');
-      beiTaste(m);
+      feld.classList.add('gesperrt');
+      beiTaste(m, info);
     };
-    // Ein MIDI-Keyboard drückt dieselben Tasten (nur, wenn MIDI eingeschaltet ist und die Klaviatur zu sehen ist)
+    /* Kleine Tasten (viele Oktaven, Tom 14.12.2026: „damit man nicht versehentlich falsch drückt“): Antippen wählt
+       die Taste nur aus (sie klingt und leuchtet), gewertet wird erst mit „Bestätigen“ (oder Enter).
+       Klein = weiße Taste schmaler als 30 px bei Fingerbedienung bzw. 18 px mit Maus. */
+    const feld = document.createElement('div');
+    feld.className = 'klavier-feld';
+    feld.appendChild(el);
+    const leiste = document.createElement('div');
+    leiste.className = 'klavier-bestaetigen';
+    leiste.hidden = true;
+    leiste.innerHTML = `<span class="hint">Taste antippen, dann bestätigen</span>
+      <button type="button" class="primary" disabled>${Icons.raw('check')}Bestätigen</button>`;
+    feld.appendChild(leiste);
+    const ok = leiste.querySelector('button');
+    const klein = () => {
+      const w = tasten[weisse[0]]?.getBoundingClientRect().width || 99;
+      return w < (matchMedia('(pointer: coarse)').matches ? 30 : 18);
+    };
+    const pruefen = () => { if (feld.isConnected) leiste.hidden = !klein(); };
+    requestAnimationFrame(pruefen);
+    const beob = new ResizeObserver(pruefen);
+    beob.observe(el);
+    const waehlen = m => {
+      if (gesperrt) return;
+      if (leiste.hidden) return druecken(m);
+      if (gewaehlt !== null) tasten[gewaehlt]?.classList.remove('gewaehlt');
+      gewaehlt = m;
+      tasten[m]?.classList.add('gewaehlt');
+      Ton.klavier(m, 0, 0.6);
+      ok.disabled = false;
+    };
+    const bestaetigen = () => {
+      if (gewaehlt === null || gesperrt) return;
+      tasten[gewaehlt]?.classList.remove('gewaehlt');
+      druecken(gewaehlt, { bestaetigt: true });
+      ok.disabled = true;
+    };
+    ok.addEventListener('click', bestaetigen);
+    const enter = e => {
+      if (!feld.isConnected) { document.removeEventListener('keydown', enter); beob.disconnect(); return; }
+      if (e.key === 'Enter' && !leiste.hidden && gewaehlt !== null) { e.preventDefault(); bestaetigen(); }
+    };
+    document.addEventListener('keydown', enter);
+    // Ein MIDI-Keyboard drückt dieselben Tasten direkt (nur, wenn MIDI eingeschaltet ist und die Klaviatur zu sehen ist)
     if (typeof Midi !== 'undefined') Midi.verbinden({ an: m => { if (el.isConnected) druecken(m); }, aus() {} });
 
     const taste = (m, klasse, stil) => {
@@ -132,7 +175,7 @@ const Klavier = {
       if (stil) b.style.cssText = stil;
       if (m % 12 === 0) b.innerHTML = `<span class="taste-c">${Stufe.vollerName((m - 60) / 12 * 7)}</span>`;
       b.setAttribute('aria-label', `Taste ${m}`);
-      b.addEventListener('pointerdown', e => { e.preventDefault(); druecken(m); });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); waehlen(m); });
       tasten[m] = b;
       el.appendChild(b);
     };
@@ -144,7 +187,7 @@ const Klavier = {
     });
 
     return {
-      el,
+      el: feld,
       markiere(m, klasse) { tasten[m]?.classList.add(klasse); },
     };
   },

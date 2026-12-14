@@ -390,8 +390,8 @@ function notenSpiele(art) {
           loesung: `Gesucht war ${Tonname.vonTon(t)} – jetzt grün markiert.`,
           beiFehler() { nochmalUeben(st, t); return [Tonname.vonTon(t)]; },
           eigen(el, antwort) {
-            const klavier = Klavier.erzeuge(von, bis, m => {
-              Ton.klavier(m, 0, 0.6);
+            const klavier = Klavier.erzeuge(von, bis, (m, info) => {
+              if (!info?.bestaetigt) Ton.klavier(m, 0, 0.6);   // beim Bestätigen klang sie schon
               const ok = m === ziel;
               klavier.markiere(m, ok ? 'richtig' : 'falsch');
               if (!ok) klavier.markiere(ziel, 'richtig');
@@ -658,8 +658,8 @@ function oktavSpiele() {
           loesung: `Gesucht war ${name(t.stufe)} – jetzt grün markiert.`,
           beiFehler() { nochmalUeben(st, t); return [name(t.stufe)]; },
           eigen(el, antwort) {
-            const klavier = Klavier.erzeuge(von, bis, m => {
-              Ton.klavier(m, 0, 0.6);
+            const klavier = Klavier.erzeuge(von, bis, (m, info) => {
+              if (!info?.bestaetigt) Ton.klavier(m, 0, 0.6);   // beim Bestätigen klang sie schon
               const ok = m === ziel;
               klavier.markiere(m, ok ? 'richtig' : 'falsch');
               if (!ok) klavier.markiere(ziel, 'richtig');

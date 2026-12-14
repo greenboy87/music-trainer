@@ -339,6 +339,11 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
 .taste.falsch { background: var(--red) !important; }
 .taste.bezug { box-shadow: inset 0 -10px 0 #60a5fa; }
 .klavier.gesperrt .taste { cursor: default; }
+/* Kleine Tasten: erst wählen, dann bestätigen (Klavier.erzeuge) */
+.taste.gewaehlt { background: var(--accent) !important; box-shadow: inset 0 0 0 3px #fff; }
+.klavier-bestaetigen { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .8rem; }
+.klavier-bestaetigen[hidden] { display: none; }
+.klavier-feld.gesperrt .klavier-bestaetigen { visibility: hidden; }
 @media (max-width: 600px) { .klavier { height: 150px; } .taste-c { font-size: .6rem; } }
 
 /* ---------- Klavier zum freien Spielen (js/klavierseite.js) ---------- */
