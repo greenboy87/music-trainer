@@ -278,5 +278,5 @@ Tempo der Stufe (`festTempo()`), beim Üben frei. Songplan-Leiste wie auf der Ü
 Refrain 13–20). Karte unter „Songs“, Lernpfad-Schritt und Sterne zählen nur, wenn `Konto.angemeldet()`.
 Im School-Tool steht das Spiel in `MT_SPIELE` (Bereich Drums). Keine Song-Aufnahme (Originalaudio geschützt).
 Begleitung (Noten-Knopf `#dg-band`, Merker `musiktrainer-dg-band`): Bass, Synth, Ukulele, Gesang aus Toms MuseScore-Datei,
-geschützt in `STUECKE` unter `end-of-beginning` (`stimmen: { bass, synth, ukulele, gesang }`, je „Schlag:Dauer:Midi“ ab Songbeginn).
+geschützt in `STUECKE` unter `end-of-beginning` (`stimmen: { bass, synth, ukulele, gesang }`, kompakt „Midi/Dauer*Anzahl“, Pause „-/Dauer“ – Secrets max. 5,1 kB).
 Klänge `DG.BAND_KLANG` über `Ton.anschlag(midi, klang, zeit, laut)`. Die Band spielt den Songtakt des Durchgangs (Takt 1 = nur Drums).

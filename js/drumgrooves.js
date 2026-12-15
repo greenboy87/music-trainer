@@ -47,16 +47,21 @@ const DG = {
   /* Songplan wie auf der Übekarte: Takt 1 Intro, 2–11 Vers, 12 nur Drums, 13–20 Refrain */
   /* Begleitung (Tom, 15.12.2026): Bass, Synth, Ukulele und Gesangsmelodie aus Toms MuseScore-Datei,
      geschützt wie „In the End“ – nur vom Worker (STUECKE, Schlüssel „end-of-beginning“) und nur angemeldet.
-     Format je Stimme: „Schlag:Dauer:Midi[+Midi]“, Schlag und Dauer in Vierteln ab Songbeginn. */
+     Format je Stimme (kompakt, Cloudflare-Secrets dürfen höchstens 5,1 kB haben): lückenlose Folge
+     „Midi[+Midi]/Dauer[*Anzahl]“, Pause „-/Dauer“, Dauer in Vierteln; *n = n-mal hintereinander. */
   BAND_KLANG: { bass: ['synthbass', 0.9], synth: ['synth', 0.45], ukulele: ['gitarre', 0.55], gesang: ['epiano', 0.5] },
   eobBand: null,        // [{ s, d, midi, klang, laut }] nach Startzeit sortiert
   bandLesen(stueck) {
     const l = [];
     Object.entries(stueck.stimmen || {}).forEach(([st, text]) => {
       const [klang, laut] = this.BAND_KLANG[st] || ['klavier', 0.5];
+      let s = 0;
       String(text).trim().split(/\s+/).forEach(e => {
-        const [s, d, p] = e.split(':');
-        (p || '').split('+').forEach(m => { if (m) l.push({ s: +s, d: +d, midi: +m, klang, laut }); });
+        const [p, rest = ''] = e.split('/');
+        const [d, n = 1] = rest.split('*').map(Number);
+        for (let i = 0; i < n; i++, s += d) {
+          if (p !== '-') p.split('+').forEach(m => l.push({ s, d, midi: +m, klang, laut }));
+        }
       });
     });
     return l.sort((a, b) => a.s - b.s);
