@@ -62,6 +62,8 @@ const Lernpfad = {
         ...(fh ? stufenReihe(fh).map(i => this.spielLevel(fh, i)) : []),
         this.seitenLevel('#/drumgrooves2', 'Drumgrooves Part II', 'Fünf Level mit mehr Bassdrum', '#f472b6', 'drum', () => Drumgrooves.sterneSumme('part2'), 30),
         ...spiele.filter(s => s !== gh && s !== fh).flatMap(s => stufenReihe(s).map(i => this.spielLevel(s, i))),
+        // Songs aus dem Unterricht nur mit Anmeldung (Tom, 15.12.2026)
+        ...(Konto.angemeldet() ? [this.seitenLevel('#/endofbeginning', 'End of Beginning', 'Die Drumstimme des Songs mitspielen', '#4f5bd5', 'drum', () => Drumgrooves.sterneSumme('eob'), 24)] : []),
       ];
     }
     const liste = this.verzahnt(spiele);

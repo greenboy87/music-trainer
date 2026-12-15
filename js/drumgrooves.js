@@ -34,6 +34,18 @@ const DG = {
     { nr: 4, note: 2, bass: [0, 1, 5] },
     { nr: 5, note: 1, takte: 2, bass: [0, 3, 5, 7, 8, 11, 12], snare: [2, 6, 10, 13, 14] },
   ],
+  /* End of Beginning (Djo, Tiny Band Klasse 8; nur mit Anmeldung, Tom 15.12.2026): Die Drumspur aus Toms
+     MuseScore-Datei hat in allen 20 Takten denselben Groove wie Drumgrooves Groove 4 (Note 2): Hi-Hat Achtel,
+     Snare 2 und 4, Bassdrum 1 · 2+ · 3, Tempo 80. Stufen wie die Übekarte: erst der Groove, dann Vers, dann
+     der ganze Song – bei „Sterne sammeln“ mit festem Tempo (Üben: Tempo frei). */
+  EOB: [
+    { nr: 1, name: 'Groove', bass: [0, 3, 4], wdh: 4, bpm: 60 },
+    { nr: 2, name: 'Vers', bass: [0, 3, 4], wdh: 12, bpm: 60 },
+    { nr: 3, name: 'Ganzer Song', bass: [0, 3, 4], wdh: 20, bpm: 60 },
+    { nr: 4, name: 'Originaltempo', bass: [0, 3, 4], wdh: 20, bpm: 80 },
+  ],
+  /* Songplan wie auf der Übekarte: Takt 1 Intro, 2–11 Vers, 12 nur Drums, 13–20 Refrain */
+  EOB_TEIL(takt) { return takt <= 1 ? 'Intro' : takt <= 11 ? 'Vers' : takt === 12 ? 'nur Drums' : 'Refrain'; },
   SNARE: [2, 6],
   HH: [0, 1, 2, 3, 4, 5, 6, 7],
   ZAEHL: ['1', '+', '2', '+', '3', '+', '4', '+'],
@@ -172,6 +184,7 @@ const Drumgrooves = {
     groove: { spiel: 'drumgrooves', titel: 'Drumgrooves', takte: 1, teile: ['hs', 'bs', 'alle'] },
     fill: { spiel: 'groove-fill', titel: 'Groove + Fill', takte: 2, teile: ['fill', 'beide'] },
     part2: { spiel: 'drumgrooves-2', titel: 'Drumgrooves Part II', takte: 1, teile: ['hs', 'bs', 'alle'] },
+    eob: { spiel: 'end-of-beginning', titel: 'End of Beginning', takte: 1, teile: ['hs', 'bs', 'alle'] },
   },
   TEILE: {
     hs: { name: 'Hi-Hat + Snare', stimmen: ['hh', 's'], icons: ['hihat', 'snare'] },
@@ -191,7 +204,12 @@ const Drumgrooves = {
   m() { return this.MODI[this.modus]; },
   lies(s, modus = this.modus) { try { return localStorage.getItem(`musiktrainer-dg-${modus === 'groove' ? '' : `${modus}-`}${s}`); } catch { return null; } },
   merken(s, w) { try { localStorage.setItem(`musiktrainer-dg-${this.modus === 'groove' ? '' : `${this.modus}-`}${s}`, String(w)); } catch { /* privat */ } },
-  liste(modus = this.modus) { return modus === 'fill' ? DG.FILLS : modus === 'part2' ? DG.GROOVES2 : DG.GROOVES; },
+  liste(modus = this.modus) { return modus === 'fill' ? DG.FILLS : modus === 'part2' ? DG.GROOVES2 : modus === 'eob' ? DG.EOB : DG.GROOVES; },
+  /* Sterne sammeln: so oft läuft es (End of Beginning: so viele Takte wie die Stufe) */
+  durchgaenge() { return this.modus === 'eob' ? this.groove().wdh : this.DURCHGAENGE; },
+  /* End of Beginning bei „Sterne sammeln“: Tempo der Stufe, sonst das eingestellte */
+  festTempo() { return this.modus === 'eob' && this.art === 'sterne' ? this.groove().bpm : null; },
+  tempo() { return this.festTempo() || this.bpm; },
   auswahl() { return this.liste(); },
   groove() { return this.modus === 'fill' ? DG.GROOVES[this.FILL_GROOVE] : this.liste()[this.g]; },
   /* Takte eines Durchgangs: Fill = Groove + Fill, sonst so lang wie der Groove */
@@ -294,7 +312,9 @@ const Drumgrooves = {
             <li><strong>Sterne sammeln:</strong> Groove + Fill ${this.DURCHGAENGE}×, gewertet. Ab 95 % gibt es sechs Sterne.</li>
             <li><strong>Pads:</strong> oben die Toms (Q W E), unten Hi-Hat, Snare, Bassdrum (A S D) – mit ${Icons.raw('hihat')}${Icons.raw('pfeileTausch')}${Icons.raw('bassdrum')} umdrehen. Oder ${Icons.raw('drumset')} das Drumset.</li>
           </ul>` : `
-          <p>${this.modus === 'part2'
+          <p>${this.modus === 'eob'
+            ? '<strong>End of Beginning</strong> (Djo) – die Drumstimme aus dem Tiny-Band-Projekt. Es ist immer derselbe Groove wie Groove 4 bei den Drumgrooves: <strong>Hi-Hat</strong> alle Achtel, <strong>Snare</strong> auf 2 und 4, <strong>Bassdrum</strong> auf 1, 2+ und 3. Stufe 1: der Groove 4×. Stufe 2: der Vers (12 Takte). Stufe 3: der ganze Song (20 Takte). Bei „Sterne sammeln“ ist das Tempo fest: Stufe 1–3 Tempo 60, Stufe 4 das Originaltempo 80. Oben siehst du im Songplan, wo du gerade bist.'
+            : this.modus === 'part2'
             ? 'Fünf Level von Level 1 (Note 5) bis Level 5 (Note 1). Die <strong>Hi-Hat</strong> spielt alle Achtel, die <strong>Snare</strong> den Backbeat, die <strong>Bassdrum</strong> spielt mehr Achtel. Level 5 hat zwei Takte.'
             : 'Fünf Grooves von leicht (Groove 1 = Note 5) bis schwer (Groove 5 = Note 1). Die <strong>Hi-Hat</strong> spielt alle Achtel, die <strong>Snare</strong> den Backbeat auf 2 und 4, die <strong>Bassdrum</strong> wird von Groove zu Groove schwerer.'}</p>
           <ul>
@@ -303,15 +323,16 @@ const Drumgrooves = {
             <li>${Icons.raw('volume')} <strong>Anhören:</strong> Der Computer spielt den Groove vor, bis du stoppst. ${Icons.raw('auge')} zeigt dabei mit (Pads blitzen, am Drumset schlagen die Sticks), ${Icons.raw('schnecke')} spielt halb so schnell.</li>
             <li><strong>Üben:</strong> Ein Takt wird eingezählt, dann läuft der Groove, bis du stoppst. Beim Stoppen siehst du, wie viel gepasst hat. Gibt keine Sterne.
               Mit ${Icons.raw('auge')} leuchten die Pads mit.</li>
-            <li><strong>Sterne sammeln:</strong> der ganze Groove ${this.DURCHGAENGE}×, gewertet. Ab 95 % gibt es sechs Sterne.</li>
+            <li><strong>Sterne sammeln:</strong> ${this.modus === 'eob' ? 'je nach Stufe 4, 12 oder 20 Takte am Stück' : `der ganze Groove ${this.DURCHGAENGE}×`}, gewertet. Ab 95 % gibt es sechs Sterne.</li>
             <li>${Icons.raw('pads')} <strong>Pads</strong> oder ${Icons.raw('drumset')} <strong>Drumset</strong> – mit ${Icons.raw('pfeileTausch')} drehst du die Pads um. Tasten am Computer: A, S, D.</li>
             <li><strong>Bodypercussion:</strong> Hi-Hat = Brust (rechte Hand), Snare = Oberschenkel (linke Hand), Bassdrum = stampfen (rechter Fuß).</li>
           </ul>`;
-    const wort = this.modus === 'part2' ? 'Level' : 'Groove';
+    const wort = this.modus === 'part2' ? 'Level' : this.modus === 'eob' ? 'Stufe' : 'Groove';
+    const eob = this.modus === 'eob';
     const wahl = fill
       ? DG.FILLS.map((f, i) => knopf('g', i, `${f.nr}<small>${f.art}</small><span class="kp-best"></span>`, i === this.g).replace('<button ', `<button title="Fill ${f.nr}: ${f.kurz}" `)).join('')
-      : this.liste().map((gr, i) => knopf('g', i, `${gr.nr}<span class="kp-best"></span>`, i === this.g)
-        .replace('<button ', `<button title="${wort} ${gr.nr}" aria-label="${wort} ${gr.nr}" `)).join('');
+      : this.liste().map((gr, i) => knopf('g', i, `${gr.nr}${eob ? `<small>${gr.name}</small>` : ''}<span class="kp-best"></span>`, i === this.g)
+        .replace('<button ', `<button title="${wort} ${gr.nr}${eob ? `: ${gr.name} – ${gr.wdh} Takte, Tempo ${gr.bpm}` : ''}" aria-label="${wort} ${gr.nr}" `)).join('');
     this.el.querySelector('.dg-seite').innerHTML = `
       <div class="kp-kopf">
         <h2><a class="karte-zurueck" href="#/" title="Zur Startseite" aria-label="Zur Startseite">${Icons.raw('back')}</a>${this.m().titel}
@@ -322,7 +343,7 @@ const Drumgrooves = {
         </div>
       </div>
       <div class="kp-leiste">
-        <div class="klavier-groesse dg-grooves${fill ? ' fills' : ''}" role="group" aria-label="${fill ? 'Fill' : 'Groove'}">${wahl}</div>
+        <div class="klavier-groesse dg-grooves${fill || eob ? ' fills' : ''}" role="group" aria-label="${fill ? 'Fill' : wort}">${wahl}</div>
         <div class="klavier-groesse" role="group" aria-label="Übeart">
           ${knopf('art', 'mit', 'Üben', this.art === 'mit')}${knopf('art', 'sterne', `${Icons.raw('star')}Sterne sammeln`, this.art === 'sterne')}
         </div>
@@ -342,6 +363,7 @@ const Drumgrooves = {
         <div class="klavier-groesse dg-teile" role="group" aria-label="Aufbau"></div>
         <span class="kp-ergebnis" id="kp-ergebnis" aria-live="polite"></span>
       </div>
+      ${eob ? '<div class="dg-songplan" aria-label="Songplan"></div>' : ''}
       <div class="kp-noten dg-noten"></div>
       <div class="kp-tasten-kopf"><span class="kp-schalter">
           ${fill ? '' : `<label class="schalter" id="dg-koerper-feld" title="Bodypercussion auf den Pads zeigen"><input type="checkbox" role="switch" id="dg-koerper" ${this.koerper ? 'checked' : ''}><span class="schalter-bahn"></span>Bodypercussion</label>`}
@@ -398,11 +420,39 @@ const Drumgrooves = {
       : DG.schlaege(this.groove());
     const aus = this.modus !== 'fill' ? ['hh', 's', 'b'].filter(k => !this.meineInstrumente().includes(k)) : [];
     const ausTakt = this.modus === 'fill' && this.teilJetzt() === 'fill' ? 0 : null;
-    el.querySelector('.dg-noten').innerHTML = DG.svg(alle, { takte, aus, ausTakt, cursor: true, klasse: 'dg-gross', wdh: this.art === 'sterne' ? this.DURCHGAENGE : 0 }) +
+    el.querySelector('.dg-noten').innerHTML = DG.svg(alle, { takte, aus, ausTakt, cursor: true, klasse: 'dg-gross', wdh: this.art === 'sterne' ? this.durchgaenge() : 0 }) +
       '<div class="pz-einzaehler" hidden aria-hidden="true"><span></span></div><span class="dg-takt-zaehler" hidden></span>';
     this.spielfeld();
     this.besteZeigen();
+    this.tempoZeigen();
+    this.songplan(null);
     el.querySelector('#kp-ergebnis').textContent = '';
+  },
+
+  /* Tempo-Anzeige: bei festem Tempo (End of Beginning, Sterne sammeln) die Zahl der Stufe, − und + aus */
+  tempoZeigen() {
+    const fest = this.festTempo(), feld = this.el.querySelector('.kp-tempo');
+    feld.querySelector('#kp-bpm-text').textContent = this.tempo();
+    feld.classList.toggle('fest', !!fest);
+    feld.title = fest ? `Bei „Sterne sammeln“ ist das Tempo fest: ${fest}` : '';
+    feld.querySelectorAll('[data-bpm]').forEach(b => { b.disabled = !!fest; });
+  },
+  /* Songplan (End of Beginning): 20 Kästchen wie auf der Übekarte, die gespielten Takte der Stufe kräftig,
+     der aktuelle Takt hervorgehoben. takt = 1–20 oder null */
+  songplan(takt) {
+    const plan = this.el.querySelector('.dg-songplan');
+    if (!plan) return;
+    const st = this.groove(), bis = st.wdh === 12 ? 12 : 20;
+    const anfang = st.wdh === 4 ? null : 1;
+    if (!plan.dataset.stufe || plan.dataset.stufe !== String(this.g)) {
+      plan.dataset.stufe = this.g;
+      plan.innerHTML = Array.from({ length: 20 }, (_, i) => {
+        const t = i + 1, teil = DG.EOB_TEIL(t);
+        const drin = anfang !== null && t <= bis;
+        return `<span class="dg-sp-takt${teil === 'Refrain' ? ' refrain' : ''}${drin ? '' : ' blass'}" data-t="${t}" title="Takt ${t} · ${teil}">${t}</span>`;
+      }).join('') + `<span class="dg-sp-legende">${st.wdh === 4 ? 'Erst den Groove 4× – der Song kommt ab Stufe 2' : 'Intro · Vers (2–11) · 12 nur Drums · <b>Refrain (13–20)</b>'}</span>`;
+    }
+    plan.querySelectorAll('.dg-sp-takt').forEach(k => k.classList.toggle('jetzt', Number(k.dataset.t) === takt));
   },
 
   besteZeigen() {
@@ -474,6 +524,7 @@ const Drumgrooves = {
       this.reihe = this.reihe === 'hsb' ? 'bsh' : 'hsb'; this.merkenGemein('reihe', this.reihe); this.stopp(); this.spielfeld();
     });
     TempoRegler.binden(el.querySelector('.kp-tempo'), d => {
+      if (this.festTempo()) return;
       this.bpm = Math.min(130, Math.max(50, this.bpm + d));
       el.querySelector('#kp-bpm-text').textContent = this.bpm;
       this.merkenGemein('bpm', this.bpm);
@@ -523,7 +574,7 @@ const Drumgrooves = {
   /* ---------- Spielen ---------- */
   uhr() { return performance.now() / 1000; },
   // Sekunden je Schlag; die Schnecke halbiert das Tempo beim Anhören (auch live)
-  spb() { return 60 / (this.lauf?.hoeren && this.langsam ? this.bpm / 2 : this.bpm); },
+  spb() { return 60 / (this.lauf?.hoeren && this.langsam ? this.tempo() / 2 : this.tempo()); },
 
   /* Auge an/aus: Symbol und Text passend zur Ansicht */
   zeigenKnopf() {
@@ -569,7 +620,7 @@ const Drumgrooves = {
     this.el.querySelector('#kp-ergebnis').textContent = '';
     const laenge = this.takte() * 4;
     const endlos = hoeren || this.art === 'mit';
-    const durchgaenge = endlos ? Infinity : this.DURCHGAENGE;
+    const durchgaenge = endlos ? Infinity : this.durchgaenge();
     this.lauf = { t: -4, zuletzt: this.uhr(), schlag: -5, laenge, durchgaenge, endlos, hoeren, noten: this.durchgang(),
       erwartet: [], auto: [], plan: { R: [], L: [], F: [] }, falsch: 0, d: -1, angehaengt: 0, okAlt: 0, alleAlt: 0 };
     this.anhaengen(endlos ? 2 : durchgaenge);
@@ -632,6 +683,12 @@ const Drumgrooves = {
       this.el.querySelectorAll('.dg-noten .dg-ok, .dg-noten .dg-falsch').forEach(g => g.classList.remove('dg-ok', 'dg-falsch'));
       const z = this.el.querySelector('.dg-takt-zaehler');
       z.hidden = false; z.textContent = l.endlos ? `${d + 1}. Durchgang` : `${d + 1} von ${l.durchgaenge}`;
+      // End of Beginning: Takt im Song (beim Üben läuft der Song im Kreis, Stufe 1 nur der Groove)
+      if (this.modus === 'eob' && this.groove().wdh > 4) {
+        const takt = l.endlos ? (d % this.groove().wdh) + 1 : d + 1;
+        z.textContent = `Takt ${takt}${l.endlos ? '' : ` von ${l.durchgaenge}`} · ${DG.EOB_TEIL(takt)}`;
+        this.songplan(takt);
+      }
       if (l.endlos) { this.anhaengen(d + 3); if (d >= 2) this.aufraeumen((d - 1) * l.laenge); }
     }
     // Der Computer spielt (Anhören, Groove unter dem Fill); verpasste eigene Schläge
@@ -679,10 +736,10 @@ const Drumgrooves = {
     const alt = Fortschritt.bester(spiel, this.g).punkte || 0;
     Fortschritt.eintragen(spiel, this.g, sterne, p, ok, alle, Math.round(l.durchgaenge * l.laenge * this.spb()));
     const letzte = this.g >= this.auswahl().length - 1;
-    const wort = this.modus === 'fill' ? 'Fill' : this.modus === 'part2' ? 'Level' : 'Groove';
+    const wort = this.modus === 'fill' ? 'Fill' : this.modus === 'part2' ? 'Level' : this.modus === 'eob' ? 'Stufe' : 'Groove';
     erg.innerHTML = `<span class="kp-sterne">${sterneHtml(sterne)}</span>
       <span>${p} %${l.falsch ? ` · ${l.falsch}× daneben` : ''}${p > alt && alt ? ' · <strong>Neuer Bestwert!</strong>' : ''}.
-      ${p >= 95 ? (letzte ? `Perfekt – alle ${wort}s!` : `Perfekt – weiter zum nächsten ${wort === 'Level' ? 'Level' : wort}!`) : p >= 80 ? 'Super – noch ein paar Mal!' : 'Übe erst bei „Üben“ oder langsamer.'}</span>`;
+      ${p >= 95 ? (letzte ? (this.modus === 'eob' ? 'Perfekt – du kannst den ganzen Song im Originaltempo!' : `Perfekt – alle ${wort}s!`) : `Perfekt – weiter zu${wort === 'Stufe' ? 'r nächsten Stufe' : `m nächsten ${wort}`}!`) : p >= 80 ? 'Super – noch ein paar Mal!' : 'Übe erst bei „Üben“ oder langsamer.'}</span>`;
     const felder = [...erg.querySelectorAll('.stern.an')];
     felder.forEach(f => f.classList.remove('an'));
     const leiter = [72, 74, 76, 79, 81, 84];
@@ -703,6 +760,7 @@ const Drumgrooves = {
     if (ez) ez.hidden = true;
     const z = this.el.querySelector('.dg-takt-zaehler');
     if (z) z.hidden = true;
+    this.songplan(null);
     this.el.querySelectorAll('.dg-spielfeld .ziel').forEach(p => p.classList.remove('ziel'));
     this.sticksZeigen(null);
   },

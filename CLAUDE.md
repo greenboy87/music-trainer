@@ -269,3 +269,11 @@ Piano-Liedern; erst er fragt den Browser um Erlaubnis, danach merkt `localStorag
 auch `Klavier.erzeuge` (Spiele „Note → Taste“) hört ohne Nachfrage mit. Seiten melden sich mit
 `Midi.verbinden({ an(m, staerke), aus(m) })` an, es gilt die zuletzt angemeldete (beim Aufräumen abgemeldet).
 Nur Note an/aus, kein SysEx, nichts wird gespeichert – steht so in `datenschutz.html`.
+
+## End of Beginning (Drums → Songs, nur mit Anmeldung; Tom 15.12.2026)
+Modus `eob` im Groove-Trainer (`js/drumgrooves.js`, Route `#/endofbeginning`, Spiel `end-of-beginning`, Stufe 0–3).
+Drumstimme aus Toms MuseScore-Datei: alle 20 Takte = Groove 4 (Bassdrum 1 · 2+ · 3), Tempo 80. Stufen `DG.EOB`:
+Groove 4× / Vers 12 Takte / ganzer Song 20 Takte (Tempo 60) / ganzer Song Tempo 80. Bei „Sterne sammeln“ festes
+Tempo der Stufe (`festTempo()`), beim Üben frei. Songplan-Leiste wie auf der Übekarte (Intro, Vers 2–11, 12 nur Drums,
+Refrain 13–20). Karte unter „Songs“, Lernpfad-Schritt und Sterne zählen nur, wenn `Konto.angemeldet()`.
+Im School-Tool steht das Spiel in `MT_SPIELE` (Bereich Drums). Keine Song-Aufnahme (Originalaudio geschützt).

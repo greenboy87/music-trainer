@@ -386,6 +386,8 @@ const App = {
     else if (art === 'drumgrooves') Drumgrooves.zeigen(this.el);
     else if (art === 'groovefill') Drumgrooves.zeigen(this.el, 'fill');
     else if (art === 'drumgrooves2') Drumgrooves.zeigen(this.el, 'part2');
+    // End of Beginning nur mit Anmeldung (Tom, 15.12.2026) – ohne Anmeldung zur Anmeldung
+    else if (art === 'endofbeginning') { if (Konto.angemeldet()) Drumgrooves.zeigen(this.el, 'eob'); else if (Konto.verfuegbar()) this.zeigeAnmeldung(); else this.zeigeStart(); }
     else if (art === 'anmelden' && Konto.verfuegbar() && !Konto.angemeldet()) this.zeigeAnmeldung();
     else this.zeigeStart();
     this.werkzeugKnoepfe(art, pfad);
@@ -402,7 +404,7 @@ const App = {
      Scrollen das Vollbild sowieso. Klavier, Schlagzeug, Songbaukasten haben ihren eigenen Knopf.
      Ist das Vollbild an, bleibt der Knopf überall sichtbar, damit man es wieder beenden kann.
      Er steht links in der Gruppe – ein-/ausblenden verschiebt nichts. */
-  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2']),
+  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning']),
   vollbildKnopf() {
     const k = document.getElementById('btn-vollbild');
     if (!k || !Vollbild.moeglich()) return;
@@ -587,6 +589,7 @@ const App = {
     if (b === 'Drums') {
       hat += Drumgrooves.sterneSumme() + Drumgrooves.sterneSumme('part2') + Drumgrooves.sterneSumme('fill');
       von += 30 + 30 + 48;
+      if (Konto.angemeldet()) { hat += Drumgrooves.sterneSumme('eob'); von += 24; }
     }
     return `<span class="bereich-sterne" title="${hat} von ${von} Sternen in ${esc(b)}">${Icons.raw('star')}${hat} / ${von}</span>`;
   },
@@ -624,9 +627,18 @@ const App = {
               <span class="spiel-sterne">${Icons.raw('star')} ${Drumgrooves.sterneSumme('fill')} / 48</span>
             </a>` },
     ];
+    // Songs aus dem Unterricht nur für angemeldete Schülerinnen und Schüler (Tom, 15.12.2026)
+    if (Konto.angemeldet()) unter.push({ name: 'Songs', info: 'Drumstimmen aus Songs im Unterricht – nur mit Anmeldung.', trainer: `
+            <a class="card spiel-karte" href="#/endofbeginning" style="--farbe:#4f5bd5">
+              <span class="spiel-icon">${Icons.raw('drum')}</span>
+              <span class="spiel-titel">End of Beginning</span>
+              <span class="hint">Die Drumstimme von Djo aus dem Tiny-Band-Projekt mitspielen – vom Groove bis zum ganzen Song.</span>
+              <span class="spiel-sterne">${Icons.raw('star')} ${Drumgrooves.sterneSumme('eob')} / 24</span>
+            </a>` });
     // Nur eine Untergruppe: keine eigene Überschrift „Drumgrooves“ (Tom, v201)
-    return unter.map(u => `
-        <div class="spiele-raster">${u.trainer}
+    return unter.map(u => `${unter.length > 1 ? `
+        <h4 class="drums-unter">${u.name}</h4>` : ''}
+        <div class="spiele-raster${u.name === 'Songs' ? ' wenige' : ''}">${u.trainer}
           ${this.spiele().filter(s => s.bereich === 'Drums' && s.unter === u.name).map(s => this.spielKarte(s)).join('')}
         </div>`).join('');
   },
@@ -660,7 +672,7 @@ const App = {
   zeigeStart() {
     // Die Rhythmus-Prüfung (Sterne sammeln, eigene Seite) zählt mit – sonst wäre ihre Kachel größer als „gesamt“
     const lieder = this.klavierLieder();
-    const gesamt = this.spiele().reduce((s, sp) => s + Fortschritt.sterneVon(sp), 0) + Pruefungsseite.sterneSumme() + lieder.reduce((n, l) => n + Klavierpruefung.sterneSumme(l.id), 0) + Drumgrooves.sterneSumme() + Drumgrooves.sterneSumme('fill') + Drumgrooves.sterneSumme('part2');
+    const gesamt = this.spiele().reduce((s, sp) => s + Fortschritt.sterneVon(sp), 0) + Pruefungsseite.sterneSumme() + lieder.reduce((n, l) => n + Klavierpruefung.sterneSumme(l.id), 0) + Drumgrooves.sterneSumme() + Drumgrooves.sterneSumme('fill') + Drumgrooves.sterneSumme('part2') + (Konto.angemeldet() ? Drumgrooves.sterneSumme('eob') : 0);
     const moeglich = this.spiele().reduce((s, sp) => s + sp.stufen.length * Bewertung.MAX, 0) + 60 + lieder.reduce((n, l) => n + Klavierpruefung.sterneMax(l.id), 0) + 30 + 48 + 30;
     // Piano hat (noch) keine Spiele in SPIELE, nur eigene Seiten – steht hinter Drums
     const bereiche = [...new Set([...this.spiele().map(s => s.bereich), 'Piano'])];

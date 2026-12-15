@@ -1726,3 +1726,19 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 @media (prefers-reduced-motion: reduce) { .handschrift.malen path { animation: none; } }
 .held-titel { display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: .45em; row-gap: .2em; }
 .gruss { height: 2.3em; margin: -.5em 0 -.4em -.2em; }
+
+/* Drums: Unterkategorien (Songs nur mit Anmeldung) */
+.drums-unter { margin: 1rem 0 .5rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.drums-unter:first-child { margin-top: 0; }
+/* End of Beginning: Songplan wie auf der Übekarte, festes Tempo bei „Sterne sammeln“ */
+.dg-songplan { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: .2rem 0 .5rem; }
+.dg-sp-takt { flex: 1 0 1.5rem; max-width: 2.4rem; height: 1.5rem; border-radius: 5px; display: grid; place-items: center;
+  font-size: .72rem; font-weight: 700; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); transition: transform .1s; }
+.dg-sp-takt.refrain { background: color-mix(in srgb, #4f5bd5 75%, transparent); color: #fff; }
+.dg-sp-takt.blass { opacity: .3; }
+.dg-sp-takt.jetzt { background: var(--accent); color: #fff; transform: scale(1.15); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+.dg-sp-legende { flex-basis: 100%; font-size: .72rem; color: var(--muted); }
+.kp-tempo.fest .kp-pm { opacity: .3; }
+.kp-tempo.fest #kp-bpm-text { cursor: default; }
+/* Songs-Zeile mit nur einer Karte: so breit wie eine Karte der vollen Zeile darüber (fünf je Zeile) */
+.spiele-alle .spiele-raster.wenige { grid-auto-columns: minmax(118px, calc((100% - 3rem) / 5)); }
