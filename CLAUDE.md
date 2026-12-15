@@ -277,3 +277,6 @@ Groove 4× / Vers 12 Takte / ganzer Song 20 Takte (Tempo 60) / ganzer Song Tempo
 Tempo der Stufe (`festTempo()`), beim Üben frei. Songplan-Leiste wie auf der Übekarte (Intro, Vers 2–11, 12 nur Drums,
 Refrain 13–20). Karte unter „Songs“, Lernpfad-Schritt und Sterne zählen nur, wenn `Konto.angemeldet()`.
 Im School-Tool steht das Spiel in `MT_SPIELE` (Bereich Drums). Keine Song-Aufnahme (Originalaudio geschützt).
+Begleitung (Noten-Knopf `#dg-band`, Merker `musiktrainer-dg-band`): Bass, Synth, Ukulele, Gesang aus Toms MuseScore-Datei,
+geschützt in `STUECKE` unter `end-of-beginning` (`stimmen: { bass, synth, ukulele, gesang }`, je „Schlag:Dauer:Midi“ ab Songbeginn).
+Klänge `DG.BAND_KLANG` über `Ton.anschlag(midi, klang, zeit, laut)`. Die Band spielt den Songtakt des Durchgangs (Takt 1 = nur Drums).

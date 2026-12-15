@@ -45,6 +45,22 @@ const DG = {
     { nr: 4, name: 'Originaltempo', bass: [0, 3, 4], wdh: 20, bpm: 80 },
   ],
   /* Songplan wie auf der Übekarte: Takt 1 Intro, 2–11 Vers, 12 nur Drums, 13–20 Refrain */
+  /* Begleitung (Tom, 15.12.2026): Bass, Synth, Ukulele und Gesangsmelodie aus Toms MuseScore-Datei,
+     geschützt wie „In the End“ – nur vom Worker (STUECKE, Schlüssel „end-of-beginning“) und nur angemeldet.
+     Format je Stimme: „Schlag:Dauer:Midi[+Midi]“, Schlag und Dauer in Vierteln ab Songbeginn. */
+  BAND_KLANG: { bass: ['synthbass', 0.9], synth: ['synth', 0.45], ukulele: ['gitarre', 0.55], gesang: ['epiano', 0.5] },
+  eobBand: null,        // [{ s, d, midi, klang, laut }] nach Startzeit sortiert
+  bandLesen(stueck) {
+    const l = [];
+    Object.entries(stueck.stimmen || {}).forEach(([st, text]) => {
+      const [klang, laut] = this.BAND_KLANG[st] || ['klavier', 0.5];
+      String(text).trim().split(/\s+/).forEach(e => {
+        const [s, d, p] = e.split(':');
+        (p || '').split('+').forEach(m => { if (m) l.push({ s: +s, d: +d, midi: +m, klang, laut }); });
+      });
+    });
+    return l.sort((a, b) => a.s - b.s);
+  },
   EOB_TEIL(takt) { return takt <= 1 ? 'Intro' : takt <= 11 ? 'Vers' : takt === 12 ? 'nur Drums' : 'Refrain'; },
   SNARE: [2, 6],
   HH: [0, 1, 2, 3, 4, 5, 6, 7],
@@ -199,6 +215,7 @@ const Drumgrooves = {
   PAD_TASTEN: ['a', 's', 'd'],
   TOM_TASTEN: ['q', 'w', 'e'],
   REIHEN: { hsb: ['hh', 's', 'b'], bsh: ['b', 's', 'hh'] },   // Snare immer in der Mitte
+  bandAn: true, bandStatus: '',
   modus: 'groove', g: 0, teil: 'hs', stimmen: ['hh', 's', 'b'], art: 'mit', bpm: 70, metro: true, zeigen: true, langsam: false, koerper: false, instrument: 'pads', reihe: 'hsb',
 
   m() { return this.MODI[this.modus]; },
@@ -291,11 +308,31 @@ const Drumgrooves = {
     this.mitzeigen = gemein('zeigen') !== 'aus';
     this.langsam = gemein('langsam') === 'an';
     this.koerper = gemein('koerper') === 'an';   // Bodypercussion standardmäßig aus
+    this.bandAn = gemein('band') !== 'aus';
+    if (modus === 'eob') this.bandLaden();
     if (!this.teile().includes(this.teil)) this.teil = this.teile()[0];
     App.beimAufraeumen(() => { this.stopp(); Klavierpruefung.zoomFrei(); window.removeEventListener('keydown', this.tasteFn); });
     Klavierpruefung.zoomSperren();
     el.innerHTML = '<section class="card kp-seite dg-seite"></section>';
     this.aufbauen();
+  },
+  /* Begleitung von End of Beginning einmal vom Worker holen */
+  async bandLaden() {
+    if (DG.eobBand || this.bandStatus === 'laedt') return;
+    this.bandStatus = 'laedt';
+    try { DG.eobBand = DG.bandLesen((await Konto.api('/api/stueck/end-of-beginning')).stueck); this.bandStatus = ''; }
+    catch (e) { this.bandStatus = e.status === 404 ? 'fehlt' : 'fehler'; }
+    this.bandKnopf();
+  },
+  bandKnopf() {
+    const b = this.el?.querySelector('#dg-band');
+    if (!b) return;
+    const da = !!DG.eobBand;
+    b.disabled = !da;
+    b.setAttribute('aria-pressed', String(da && this.bandAn));
+    b.title = da ? `Band spielt mit: Bass, Synth, Ukulele und Gesang (${this.bandAn ? 'an' : 'aus'})`
+      : this.bandStatus === 'laedt' ? 'Begleitung wird geladen …'
+      : this.bandStatus === 'fehlt' ? 'Die Begleitung ist noch nicht eingerichtet' : 'Die Begleitung ließ sich nicht laden';
   },
   merkenGemein(s, w) { try { localStorage.setItem(`musiktrainer-dg-${s}`, String(w)); } catch { /* privat */ } },
 
@@ -313,7 +350,7 @@ const Drumgrooves = {
             <li><strong>Pads:</strong> oben die Toms (Q W E), unten Hi-Hat, Snare, Bassdrum (A S D) – mit ${Icons.raw('hihat')}${Icons.raw('pfeileTausch')}${Icons.raw('bassdrum')} umdrehen. Oder ${Icons.raw('drumset')} das Drumset.</li>
           </ul>` : `
           <p>${this.modus === 'eob'
-            ? '<strong>End of Beginning</strong> (Djo) – die Drumstimme aus dem Tiny-Band-Projekt. Es ist immer derselbe Groove wie Groove 4 bei den Drumgrooves: <strong>Hi-Hat</strong> alle Achtel, <strong>Snare</strong> auf 2 und 4, <strong>Bassdrum</strong> auf 1, 2+ und 3. Stufe 1: der Groove 4×. Stufe 2: der Vers (12 Takte). Stufe 3: der ganze Song (20 Takte). Bei „Sterne sammeln“ ist das Tempo fest: Stufe 1–3 Tempo 60, Stufe 4 das Originaltempo 80. Oben siehst du im Songplan, wo du gerade bist.'
+            ? '<strong>End of Beginning</strong> (Djo) – die Drumstimme aus dem Tiny-Band-Projekt. Es ist immer derselbe Groove wie Groove 4 bei den Drumgrooves: <strong>Hi-Hat</strong> alle Achtel, <strong>Snare</strong> auf 2 und 4, <strong>Bassdrum</strong> auf 1, 2+ und 3. Stufe 1: der Groove 4×. Stufe 2: der Vers (12 Takte). Stufe 3: der ganze Song (20 Takte). Bei „Sterne sammeln“ ist das Tempo fest: Stufe 1–3 Tempo 60, Stufe 4 das Originaltempo 80. Oben siehst du im Songplan, wo du gerade bist. Mit dem Noten-Knopf spielt die Band mit: Bass, Synth, Ukulele und die Gesangsmelodie.'
             : this.modus === 'part2'
             ? 'Fünf Level von Level 1 (Note 5) bis Level 5 (Note 1). Die <strong>Hi-Hat</strong> spielt alle Achtel, die <strong>Snare</strong> den Backbeat, die <strong>Bassdrum</strong> spielt mehr Achtel. Level 5 hat zwei Takte.'
             : 'Fünf Grooves von leicht (Groove 1 = Note 5) bis schwer (Groove 5 = Note 1). Die <strong>Hi-Hat</strong> spielt alle Achtel, die <strong>Snare</strong> den Backbeat auf 2 und 4, die <strong>Bassdrum</strong> wird von Groove zu Groove schwerer.'}</p>
@@ -359,6 +396,7 @@ const Drumgrooves = {
         <span class="dg-hilfen" role="group" aria-label="Hilfen">
           <button type="button" id="dg-zeigen" class="dg-icon-knopf" aria-pressed="${this.mitzeigen}"></button>
           <button type="button" id="dg-langsam" class="dg-icon-knopf" aria-pressed="${this.langsam}" title="Langsam anhören (halbes Tempo)" aria-label="Langsam anhören">${Icons.raw('schnecke')}</button>
+          ${eob ? `<button type="button" id="dg-band" class="dg-icon-knopf" aria-label="Band spielt mit" aria-pressed="false" disabled>${Icons.raw('music')}</button>` : ''}
         </span>
         <div class="klavier-groesse dg-teile" role="group" aria-label="Aufbau"></div>
         <span class="kp-ergebnis" id="kp-ergebnis" aria-live="polite"></span>
@@ -379,6 +417,7 @@ const Drumgrooves = {
     Vollbild.binden(this.el.querySelector('.dg-seite'));
     this.bedienen();
     this.allesZeigen();
+    this.bandKnopf();
   },
 
   /* Auswahl, Teil, Übeart oder Instrument geändert: Leiste, Noten und Spielfeld neu */
@@ -538,6 +577,9 @@ const Drumgrooves = {
       this.mitzeigen = !this.mitzeigen; this.merkenGemein('zeigen', this.mitzeigen ? 'an' : 'aus');
       this.zeigenKnopf(); this.sticksZeigen(this.lauf?.t ?? null);
     });
+    el.querySelector('#dg-band')?.addEventListener('click', () => {
+      this.bandAn = !this.bandAn; this.merkenGemein('band', this.bandAn ? 'an' : 'aus'); this.bandKnopf();
+    });
     el.querySelector('#dg-langsam').addEventListener('click', e => {
       this.langsam = !this.langsam; this.merkenGemein('langsam', this.langsam ? 'an' : 'aus');
       e.currentTarget.setAttribute('aria-pressed', String(this.langsam));
@@ -622,7 +664,7 @@ const Drumgrooves = {
     const endlos = hoeren || this.art === 'mit';
     const durchgaenge = endlos ? Infinity : this.durchgaenge();
     this.lauf = { t: -4, zuletzt: this.uhr(), schlag: -5, laenge, durchgaenge, endlos, hoeren, noten: this.durchgang(),
-      erwartet: [], auto: [], plan: { R: [], L: [], F: [] }, falsch: 0, d: -1, angehaengt: 0, okAlt: 0, alleAlt: 0 };
+      erwartet: [], auto: [], band: [], plan: { R: [], L: [], F: [] }, falsch: 0, d: -1, angehaengt: 0, okAlt: 0, alleAlt: 0 };
     this.anhaengen(endlos ? 2 : durchgaenge);
     if (hoeren) this.el.querySelector('#dg-hoeren').innerHTML = Icons.raw('stop');
     else this.el.querySelector('#kp-los').innerHTML = '■ Stopp';
@@ -644,6 +686,11 @@ const Drumgrooves = {
         (l.hoeren || n.auto ? l.auto : l.erwartet).push(e);
         if ((l.hoeren || n.auto) && l.plan[e.h]) l.plan[e.h].push(e);
       });
+      // End of Beginning: die Band spielt den passenden Songtakt (Üben läuft im Kreis über die Takte der Stufe)
+      if (this.modus === 'eob' && DG.eobBand) {
+        const takt = d % this.groove().wdh, ab = takt * 4;
+        DG.eobBand.forEach(b => { if (b.s >= ab && b.s < ab + 4) l.band.push({ ...b, t: d * l.laenge + (b.s - ab) }); });
+      }
     }
     Object.values(l.plan).forEach(p => p.sort((a, b) => a.t - b.t));
   },
@@ -654,6 +701,7 @@ const Drumgrooves = {
     l.okAlt += alt.filter(e => e.ok).length; l.alleAlt += alt.length;
     l.erwartet = l.erwartet.filter(e => e.t >= vor);
     l.auto = l.auto.filter(e => e.t >= vor);
+    l.band = l.band.filter(e => e.t >= vor);
     Object.keys(l.plan).forEach(h => { l.plan[h] = l.plan[h].filter(e => e.t >= vor - 2); });
   },
 
@@ -692,6 +740,10 @@ const Drumgrooves = {
       if (l.endlos) { this.anhaengen(d + 3); if (d >= 2) this.aufraeumen((d - 1) * l.laenge); }
     }
     // Der Computer spielt (Anhören, Groove unter dem Fill); verpasste eigene Schläge
+    for (const e of l.band) if (!e.ok && t >= e.t) {
+      e.ok = true;
+      if (this.bandAn && t - e.t < 0.25) Ton.anschlag(e.midi, e.klang, undefined, e.laut)(Ton.audio().currentTime + e.d * this.spb() * 0.92);
+    }
     for (const e of l.auto) if (!e.ok && t >= e.t) { e.ok = true; Drums.spielen(e.k, undefined, e.k === 'hh' ? 0.7 : 1); if (!l.hoeren || this.mitzeigen) this.blitz(e.k); }
     for (const e of l.erwartet) if (!e.ok && !e.verpasst && (t - e.t) * this.spb() > this.FENSTER) {
       e.verpasst = true;

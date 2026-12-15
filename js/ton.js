@@ -93,7 +93,7 @@ const Ton = {
      Loslassen oder wenn der Ton von selbst ausgeklungen ist.
      zeit: AudioContext-Zeit für vorausgeplante Töne (Songbaukasten), leer = sofort;
      die Funktion zum Loslassen nimmt dann ebenso einen Zeitpunkt. */
-  anschlag(midi, klang = 'klavier', zeit) {
+  anschlag(midi, klang = 'klavier', zeit, laut = 1) {
     const c = this.audio();
     if (this.busAusgang !== this.ausgang) {
       this.bus = c.createDynamicsCompressor();
@@ -107,6 +107,7 @@ const Ton = {
     }
     const t = zeit ?? c.currentTime + 0.005;
     const aus = c.createGain();
+    aus.gain.value = laut;
     aus.connect(this.bus);
     const quellen = [];
     const w = {
