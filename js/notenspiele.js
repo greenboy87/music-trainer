@@ -134,11 +134,13 @@ const NOTEN_STUFEN = {
   /* Klaviersystem (Violin- und Bassschlüssel zusammen): je System ein Bereich von–bis.
      Ein Ton trägt sein System ({ stufe, vz, schluessel }); c¹ kann oben und unten stehen. */
   ksys: [
-    { name: 'Junior', info: 'Nur im System: Bass G bis a, Violin e¹ bis f²', systeme: { bass: [-10, -2], violin: [2, 10] }, kette: 3, ziel: [10, 15, 20] },
-    { name: 'Anfänger', info: 'Dazu das c¹ zwischen den Systemen', systeme: { bass: [-10, 0], violin: [0, 10] }, kette: 4, ziel: [9, 14, 19] },
-    { name: 'Fortgeschritten', info: 'Eine Hilfslinie: Bass E bis c¹, Violin c¹ bis a²', systeme: { bass: [-12, 0], violin: [0, 12] }, kette: 5, ziel: [8, 13, 18] },
-    { name: 'Profi', info: 'Zwei Hilfslinien: Bass C bis e¹, Violin a bis c³', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, ziel: [8, 12, 17] },
-    { name: 'Profi 2', info: 'Wie Profi, dazu ♯ und ♭', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, kreuz: true, b: true, stamm: true, ziel: [6, 10, 14] },
+    // Blitzlesen hier leichter als bei einem Schlüssel: der Wechsel zwischen den Systemen kostet Zeit
+    // (Tom, 16.12.2026: Klasse lag dort ~2 Noten unter Noten lesen, Lernpfad blieb hängen)
+    { name: 'Junior', info: 'Nur im System: Bass G bis a, Violin e¹ bis f²', systeme: { bass: [-10, -2], violin: [2, 10] }, kette: 3, ziel: [8, 12, 16] },
+    { name: 'Anfänger', info: 'Dazu das c¹ zwischen den Systemen', systeme: { bass: [-10, 0], violin: [0, 10] }, kette: 4, ziel: [7, 11, 15] },
+    { name: 'Fortgeschritten', info: 'Eine Hilfslinie: Bass E bis c¹, Violin c¹ bis a²', systeme: { bass: [-12, 0], violin: [0, 12] }, kette: 5, ziel: [7, 10, 14] },
+    { name: 'Profi', info: 'Zwei Hilfslinien: Bass C bis e¹, Violin a bis c³', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, ziel: [6, 10, 14] },
+    { name: 'Profi 2', info: 'Wie Profi, dazu ♯ und ♭', systeme: { bass: [-14, 2], violin: [-2, 14] }, kette: 6, kreuz: true, b: true, stamm: true, ziel: [5, 8, 11] },
   ],
   /* Oktavlagen: schluessel 'klavier' = Klaviersystem, das Kind wählt das System.
      klavier = Tasten von–bis (MIDI) für „Note → Taste“. */
