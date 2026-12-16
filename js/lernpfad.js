@@ -15,7 +15,7 @@
 
 const Lernpfad = {
   GESCHAFFT: 4,
-  ETAPPE: 6,          // Levels je Etappe, wenn die Spiele keine gemeinsamen Stufennamen haben
+  ETAPPE: 5,          // Levels je Etappe, wenn die Spiele keine gemeinsamen Stufennamen haben
 
   an() { try { return localStorage.getItem('musiktrainer-ansicht') !== 'katalog'; } catch { return true; } },
   setzen(an) { try { localStorage.setItem('musiktrainer-ansicht', an ? 'pfad' : 'katalog'); } catch { /* privat */ } },
