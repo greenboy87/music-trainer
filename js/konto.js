@@ -67,47 +67,115 @@ const Konto = {
      daraus zeigt die Startseite „Meine Note“. Ältere Worker schicken nichts mit. */
   async anmelden(benutzername, passwort) {
     const d = await this.api('/api/anmelden', { methode: 'POST', body: { benutzername, passwort }, token: null });
+    this.parken();      // Wartendes des vorigen Kindes bleibt bei ihm, nicht beim neuen
     this.daten = { token: d.token, id: d.id, name: d.name, klasse: d.klasse, benotung: d.benotung || null };
     this.merken();
-    this.offeneLeeren();
+    this.nachsenden();
     return d;
   },
 
-  abmelden() {
+  /* verwerfen: der Server kennt die Anmeldung nicht mehr (401) – dann kann auch nichts mehr nachgeschickt werden */
+  abmelden({ verwerfen = false } = {}) {
+    if (verwerfen) this.offeneLeeren(); else this.parken();
     this.daten = null;
-    try {
-      localStorage.removeItem(this.KEY);
-      localStorage.removeItem(this.OFFEN_KEY);
-    } catch { /* egal */ }
+    try { localStorage.removeItem(this.KEY); } catch { /* egal */ }
   },
 
-  /* ---------- Ergebnisse senden ---------- */
+  /* ---------- Ergebnisse senden ----------
+     Runden ohne Netz warten in OFFEN_KEY. Meldet sich das Kind ab (oder das nächste an), bevor sie
+     gesendet sind, gehen sie nicht verloren: sie kommen mit der Anmeldung des Kindes (Marke, 180 Tage
+     gültig) in GEPARKT_KEY und werden nachgeschickt, sobald wieder Netz da ist – egal, wer dann
+     angemeldet ist. Der Server ordnet sie über die Marke dem richtigen Kind zu. */
+  GEPARKT_KEY: 'musiktrainer-offen-geparkt',
+  JE_SENDUNG: 50,       // so viele nimmt der Worker je Anfrage an
+  MAX_OFFEN: 300,       // mehr Runden ohne Netz spielt niemand
+
   offene() {
     try { return JSON.parse(localStorage.getItem(this.OFFEN_KEY)) || []; } catch { return []; }
   },
 
   offeneLeeren() { try { localStorage.removeItem(this.OFFEN_KEY); } catch { /* egal */ } },
 
+  geparkt() {
+    try { return JSON.parse(localStorage.getItem(this.GEPARKT_KEY)) || []; } catch { return []; }
+  },
+
+  geparktMerken(liste) {
+    try {
+      if (liste.length) localStorage.setItem(this.GEPARKT_KEY, JSON.stringify(liste));
+      else localStorage.removeItem(this.GEPARKT_KEY);
+    } catch { /* egal */ }
+  },
+
+  parken() {
+    const liste = this.offene();
+    if (liste.length && this.daten?.token) this.geparktMerken(this.geparkt().concat({ token: this.daten.token, liste }));
+    this.offeneLeeren();
+  },
+
   melden(ergebnis) {
     if (!this.angemeldet()) return;
     // Zeitpunkt mitschicken: Runden ohne Netz zählen dann am richtigen Tag
-    const liste = this.offene().concat({ ...ergebnis, zeit: Math.floor(Date.now() / 1000) }).slice(-50);
+    const liste = this.offene().concat({ ...ergebnis, zeit: Math.floor(Date.now() / 1000) }).slice(-this.MAX_OFFEN);
     try { localStorage.setItem(this.OFFEN_KEY, JSON.stringify(liste)); } catch { /* egal */ }
+    this.nachsenden();
+  },
+
+  /* Alles Wartende schicken: die eigenen Runden und die geparkten anderer (abgemeldeter) Kinder */
+  nachsenden() {
     this.senden();
+    this.geparktSenden();
+  },
+
+  /* Beim Start, wenn das Netz zurückkommt und wenn die Seite wieder sichtbar wird */
+  nachsendenBinden() {
+    window.addEventListener('online', () => this.nachsenden());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.nachsenden(); });
+    this.geparktSenden();
   },
 
   async senden() {
-    const liste = this.offene();
-    if (!liste.length || !this.angemeldet() || this.sendet) return;
+    if (!this.angemeldet() || this.sendet) return;
     this.sendet = true;
+    const token = this.daten.token;
     try {
-      await this.api('/api/ergebnisse', { methode: 'POST', body: { ergebnisse: liste } });
-      // Nur die gesendeten entfernen – während des Sendens kann eins dazugekommen sein
-      try { localStorage.setItem(this.OFFEN_KEY, JSON.stringify(this.offene().slice(liste.length))); } catch { /* egal */ }
+      // in Päckchen zu JE_SENDUNG, ältere zuerst
+      for (let liste = this.offene(); liste.length && this.daten?.token === token; liste = this.offene()) {
+        const teil = liste.slice(0, this.JE_SENDUNG);
+        await this.api('/api/ergebnisse', { methode: 'POST', body: { ergebnisse: teil } });
+        // Nur die gesendeten entfernen – während des Sendens kann eins dazugekommen sein
+        if (this.daten?.token === token)
+          try { localStorage.setItem(this.OFFEN_KEY, JSON.stringify(this.offene().slice(teil.length))); } catch { /* egal */ }
+      }
     } catch (e) {
-      if (e.status === 401) { this.abmelden(); App.abgemeldet(e.message); }
+      if (e.status === 401 && this.daten?.token === token) { this.abmelden({ verwerfen: true }); App.abgemeldet(e.message); }
     } finally {
       this.sendet = false;
+    }
+  },
+
+  async geparktSenden() {
+    if (!this.verfuegbar() || this.parkSendet || !this.geparkt().length) return;
+    this.parkSendet = true;
+    try {
+      for (const p of this.geparkt()) {
+        let erledigt = true;
+        for (let i = 0; i < p.liste.length; i += this.JE_SENDUNG) {
+          try {
+            await this.api('/api/ergebnisse', { methode: 'POST', body: { ergebnisse: p.liste.slice(i, i + this.JE_SENDUNG) }, token: p.token });
+          } catch (e) {
+            // 401: Konto gelöscht oder Marke abgelaufen – dann nimmt sie niemand mehr an. Sonst (kein Netz,
+            // Serverfehler) später nochmal – nur das noch nicht Gesendete.
+            if (e.status !== 401) { erledigt = false; p.liste = p.liste.slice(i); }
+            break;
+          }
+        }
+        const rest = this.geparkt().filter(q => q.token !== p.token);
+        this.geparktMerken(erledigt ? rest : rest.concat(p));
+        if (!erledigt) break;
+      }
+    } finally {
+      this.parkSendet = false;
     }
   },
 
@@ -125,7 +193,7 @@ const Konto = {
         this.merken();
       }
     } catch (e) {
-      if (e.status === 401) { this.abmelden(); App.abgemeldet(e.message); }
+      if (e.status === 401) { this.abmelden({ verwerfen: true }); App.abgemeldet(e.message); }
     }
   },
 };

@@ -323,6 +323,7 @@ const App = {
     kopfHoehe();
     window.addEventListener('resize', ro);
     if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
+    if (Konto.verfuegbar()) Konto.nachsendenBinden();   // Runden ohne Netz und abgemeldeter Kinder nachschicken
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
     /* Eine Runde läuft unter derselben Adresse wie die Seite, von der sie gestartet wurde (#/pfad/…, #/spiel/…).
@@ -497,7 +498,7 @@ const App = {
     if (linkName) history.replaceState(null, '', location.pathname + location.search + '#/anmelden');
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const knopf = form.querySelector('button');
+      const knopf = form.querySelector('button[type=submit]');   // nicht das Auge, das steht davor
       knopf.disabled = true;
       fehler.textContent = '';
       try {

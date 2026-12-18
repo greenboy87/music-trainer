@@ -280,3 +280,17 @@ Im School-Tool steht das Spiel in `MT_SPIELE` (Bereich Drums). Keine Song-Aufnah
 Begleitung (Noten-Knopf `#dg-band`, Merker `musiktrainer-dg-band`): Bass, Synth, Ukulele, Gesang aus Toms MuseScore-Datei,
 geschützt in `STUECKE` unter `end-of-beginning` (`stimmen: { bass, synth, ukulele, gesang }`, kompakt „Midi/Dauer*Anzahl“, Pause „-/Dauer“ – Secrets max. 5,1 kB).
 Klänge `DG.BAND_KLANG` über `Ton.anschlag(midi, klang, zeit, laut)`. Die Band spielt den Songtakt des Durchgangs (Takt 1 = nur Drums).
+
+## Offline-Speicher (`sw.js`, seit v250)
+Service Worker, eingebunden in `index.html` als `sw.js?v=N` (N aus dem `?v=` der Seite – beim Hochzählen ist nichts extra
+zu tun). Seiten immer zuerst aus dem Netz (4 s, dann Speicher), `?v=`-Dateien je Version in `mt-app-N`, Klänge/Bilder/
+Schrift/QR-Bibliothek dauerhaft in `mt-dateien` (Liste `DATEIEN` in `sw.js` – **neue Klänge und Bilder dort eintragen**;
+was fehlt, wird beim ersten Abspielen mit Netz gespeichert). Anfragen an den Worker fasst er nie an. Safari holt Audio
+per Range-Anfrage: `bereich()` schneidet das Stück aus der gespeicherten Datei (206), sonst wären die Hörbeispiele offline
+stumm. Beim lokalen Testen auf Port 8765 (auch Minispiele!) den Service Worker danach wieder abmelden.
+
+## Runden ohne Netz gehen nicht verloren (v250)
+`Konto.melden` sammelt in `musiktrainer-offen` (bis 300, gesendet in Päckchen zu 50). Abmelden oder die Anmeldung des
+nächsten Kindes **parkt** Ungesendetes mit der Marke des Kindes in `musiktrainer-offen-geparkt` (`Konto.parken`);
+`Konto.nachsenden()` schickt es beim Start, bei `online` und beim Zurückkehren zur Seite – egal, wer gerade angemeldet
+ist. Verworfen wird nur bei 401 (`abmelden({ verwerfen: true })`: Konto gelöscht, Marke abgelaufen).

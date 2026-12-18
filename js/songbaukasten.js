@@ -881,7 +881,7 @@ const Songbaukasten = {
       this.speicherZeichnen(`<div class="sb-nummer"><span>Gespeichert! Deine Nummer:</span><b>${this.nummer}</b>
         <span class="hint">Schreib sie dir auf – damit öffnest du den Song wieder, auch auf einem anderen Gerät.</span></div>`);
     } catch (e) {
-      if (e.status === 401) { Konto.abmelden(); App.abgemeldet(e.message); return; }
+      if (e.status === 401) { Konto.abmelden({ verwerfen: true }); App.abgemeldet(e.message); return; }
       this.meldung(esc(e.message || 'Speichern hat nicht geklappt – ist das Internet da?'), true);
     }
   },
@@ -905,7 +905,7 @@ const Songbaukasten = {
         : `Song ${n} ist offen. Wenn du etwas änderst, speichere ihn als deinen eigenen Song.`);
       if (location.hash !== '#/songbaukasten') history.replaceState(null, '', '#/songbaukasten');
     } catch (e) {
-      if (e.status === 401) { Konto.abmelden(); App.abgemeldet(e.message); return; }
+      if (e.status === 401) { Konto.abmelden({ verwerfen: true }); App.abgemeldet(e.message); return; }
       this.meldung(esc(e.message || 'Öffnen hat nicht geklappt – ist das Internet da?'), true);
     }
   },
