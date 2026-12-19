@@ -1059,6 +1059,8 @@ const App = {
     if (!ok && a.bild && (a.bildLoesung || a.ton)) document.getElementById('r-bild').insertAdjacentHTML('beforeend', `<div class="bild-loesung">${a.bildLoesung || Tonname.vonTon(a.ton)}</div>`);
 
     if (ok) {
+      // Notenspiele: eine schwache Note richtig gelesen – kommt künftig wieder seltener
+      if (a.ton) Schwaechen.richtig(r.st, a.ton);
       r.richtig++;
       r.serie++;
       r.punkte += 10 + (r.spiel.zeit ? 0 : Math.min(r.serie - 1, 5) * 2);
@@ -1135,7 +1137,7 @@ const App = {
           <p class="ergebnis-zahl">${spiel.zeit ? `${r.richtig} Noten richtig` : `${r.richtig} von ${Bewertung.anzahl(spiel)} richtig`} · ${r.punkte} Punkte</p>
           ${rekord && vorher.punkte ? '<p class="rekord">Neuer Bestwert!</p>' : ''}
           ${daneben.length ? `<p class="daneben">Daneben: ${daneben.map(([n, k]) => `<strong>${n}</strong>${k > 1 ? ` ${k}×` : ''}`).join(', ')}
-            <span class="hint">– ${daneben.length === 1 ? 'diese Note kommt' : 'diese Noten kommen'} beim Üben jetzt öfter dran.</span></p>` : ''}
+            <span class="hint">– ${daneben.length === 1 ? 'diese Note kommt' : 'diese Noten kommen'} jetzt öfter dran, auch beim nächsten Mal.</span></p>` : ''}
           ${schwellen && sterne < Bewertung.MAX ? `<p class="hint">Für ${sterne + 1} Sterne brauchst du ${schwellen[sterne - 1]} richtige Noten.</p>` : ''}
           ${pf ? `${pf.satz ? `<p class="pfad-satz">${pf.satz}</p>` : ''}
           <div class="btn-row mitte">

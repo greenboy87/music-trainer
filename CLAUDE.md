@@ -309,3 +309,10 @@ im School-Tool eingetragen.
 ## Zielgruppe
 Alle Spiele sind für die Schule (Anfänger und Fortgeschrittene). „Profi“ heißt Profi im Schulsinn. Eine Fassung für
 Musiker wäre eine eigene Plattform (Arbeitstitel „music-trainer for musicians“), kein Ausbau dieser Seite.
+
+## Schwache Noten öfter (`Schwaechen` in `js/notenspiele.js`, seit v253)
+Falsch gelesene Noten merkt sich das Gerät je Kind (localStorage `musiktrainer-schwach`, angemeldet `…-schwach-k<id>`,
+wie der Fortschritt) und je Bereich (`st.merk` = Schlüssel in `NOTEN_STUFEN`; alle fünf Spiele eines Bereichs teilen sich
+die Stufen-Objekte). Fehler +1 (`nochmalUeben`), richtige Antwort −1 (`App.beantworte` bei `a.ton`), Gewicht 0–3. Ein
+neuer Beutel bekommt jede schwache Note so oft extra, wie ihr Gewicht ist (bis dreimal so häufig). Nichts geht an den
+Server. Wechselt das Kind, wird `TON_BEUTEL` geleert.

@@ -160,6 +160,10 @@ const NOTEN_STUFEN = {
   ],
 };
 
+/* Bereich je Stufe – unter diesem Namen merkt sich Schwaechen die schwachen Noten
+   (die Stufen-Objekte teilen sich alle Spiele eines Bereichs) */
+Object.entries(NOTEN_STUFEN).forEach(([art, stufen]) => stufen.forEach(st => { st.merk = art; }));
+
 /* Die vier Bereiche mit denselben fünf Spielen */
 const NOTEN_ARTEN = {
   stamm: { bereich: 'Stammtöne', schluessel: 'violin', farben: ['#5eead4', '#67e8f9', '#93c5fd', '#86efac', '#fcd34d'] },
@@ -198,26 +202,76 @@ function tonVorrat(st) {
     Array.from({ length: Math.min(3, Math.floor(groesste / l.length)) }, () => l.map(t => ({ ...t }))).flat());
 }
 
+/* Schwache Noten (Tom, 19.12.2026: „Fehler gezielt wiederholen“): Was ein Kind falsch
+   liest, merkt sich das Gerät – je Kind (auf geteilten iPads getrennt, wie der
+   Fortschritt) und je Bereich (st.merk: stamm, vz, bass, bassvz, ksys, okt), also für
+   alle fünf Spiele des Bereichs und über die Runde hinaus. Jeder Fehler +1 (höchstens 3),
+   jede richtige Antwort auf diese Note −1. Beim Mischen eines neuen Beutels kommt eine
+   schwache Note so oft zusätzlich hinein, wie ihr Gewicht ist (höchstens dreimal so
+   häufig wie die anderen). Nur auf dem Gerät, nichts geht an den Server. */
+const Schwaechen = {
+  MAX: 3,
+  key() { return Konto.speicherKey().replace('fortschritt6', 'schwach'); },
+  laden() { try { return JSON.parse(localStorage.getItem(this.key())) || {}; } catch { return {}; } },
+  sichern(d) { try { localStorage.setItem(this.key(), JSON.stringify(d)); } catch { /* privates Fenster */ } },
+  // Im Klaviersystem gehört das System dazu (c¹ oben ist etwas anderes als c¹ unten)
+  ton(st, t) { return `${t.stufe}|${t.vz || 0}${st.systeme ? '|' + t.schluessel : ''}`; },
+
+  aendern(st, t, um) {
+    if (!st?.merk || !t) return;
+    const d = this.laden(), b = d[st.merk] ||= {}, k = this.ton(st, t);
+    const neu = Math.max(0, Math.min(this.MAX, (b[k] || 0) + um));
+    if (neu) b[k] = neu; else delete b[k];
+    if (!Object.keys(b).length) delete d[st.merk];
+    this.sichern(d);
+  },
+  falsch(st, t) { this.aendern(st, t, 1); },
+  richtig(st, t) { this.aendern(st, t, -1); },
+
+  /* Zusätzliche Töne für einen neuen Beutel: nur, was in dieser Stufe vorkommt */
+  extra(st, vorrat) {
+    const b = st?.merk && this.laden()[st.merk];
+    if (!b) return [];
+    const gesehen = new Set();
+    return vorrat.filter(t => {
+      const k = this.ton(st, t);
+      if (!b[k] || gesehen.has(k)) return false;
+      gesehen.add(k);
+      return true;
+    }).flatMap(t => Array.from({ length: b[this.ton(st, t)] }, () => ({ ...t })));
+  },
+};
+
 /* Töne werden ohne Zurücklegen aus einem gemischten Beutel je Stufe gezogen:
    Erst wenn alle Töne einmal dran waren, wird neu gemischt. So kommen alle
-   gleich oft dran, und derselbe Ton nie zweimal direkt hintereinander. */
+   gleich oft dran (schwache Noten öfter, siehe Schwaechen), und derselbe Ton
+   nie zweimal direkt hintereinander. Meldet sich ein anderes Kind an, fängt
+   alles neu an. */
 const TON_BEUTEL = new Map();
 
+function neuerBeutel(st) {
+  const vorrat = tonVorrat(st);
+  return mische([...vorrat, ...Schwaechen.extra(st, vorrat)]);
+}
+
 function neuerTon(st, vorher) {
+  if (TON_BEUTEL.konto !== Konto.speicherKey()) { TON_BEUTEL.clear(); TON_BEUTEL.konto = Konto.speicherKey(); }
   const gleich = t => vorher && t.stufe === vorher.stufe && t.vz === vorher.vz && t.schluessel === vorher.schluessel;
   let beutel = TON_BEUTEL.get(st);
-  if (!beutel?.length) TON_BEUTEL.set(st, beutel = mische(tonVorrat(st)));
+  if (!beutel?.length) TON_BEUTEL.set(st, beutel = neuerBeutel(st));
   let i = beutel.findIndex(t => !gleich(t));
-  if (i < 0) { beutel.push(...mische(tonVorrat(st))); i = Math.max(0, beutel.findIndex(t => !gleich(t))); }
+  if (i < 0) { beutel.push(...neuerBeutel(st)); i = Math.max(0, beutel.findIndex(t => !gleich(t))); }
   return beutel.splice(i, 1)[0];
 }
 
 /* Falsch gelesener Ton: zweimal zurück in den Beutel, bald wieder dran (nicht
-   sofort, sondern nach ein bis drei und nach vier bis sieben anderen Tönen) */
+   sofort, sondern nach ein bis drei und nach vier bis sieben anderen Tönen),
+   und für später als schwache Note merken */
 function nochmalUeben(st, t) {
   let beutel = TON_BEUTEL.get(st);
   if (!beutel) TON_BEUTEL.set(st, beutel = []);
   [zahl(1, 3), zahl(4, 7)].forEach(pos => beutel.splice(Math.min(pos, beutel.length), 0, { ...t }));
+  Schwaechen.falsch(st, t);
 }
 
 /* Klaviatur passend zur Stufe, damit die Lage nicht verrät: im Violinschlüssel
