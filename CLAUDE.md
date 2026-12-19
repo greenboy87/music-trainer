@@ -324,3 +324,12 @@ unter den Knöpfen des Ergebnisses als aufklappbares `<details class="rueckblick
 den Knöpfen, damit beim Aufklappen oben nichts springt. Anhören spielt die Aufgabe (`hoeren`) oder die Note. Lösungssätze, die
 sich auf die Markierung in der Aufgabe beziehen („grün daneben“, „markiert“), glättet `App.rueckblickSatz`. Klassen `rk-…`
 (nicht `rb-…`: das sind die Rhythmusbilder, z. B. `.rb-frage` = Fragezeichen in der Lücke).
+
+## Aufgaben mit Frist (seit v260, Worker vom 19.12.2026)
+Die Lehrkraft stellt sie im School-Tool (`cls.musiktrainer.aufgaben`, `aufgabenHtml`/`aufgabenSenden` in
+school-tool/js/musiktrainer.js), der Worker speichert sie in `klassen.aufgaben` (`pruefeAufgaben`, höchstens 12) und
+rechnet „erledigt“ aus dem Verlauf (`aufgabenStand`: Runde gleiches Spiel und gleiche Stufe, sterne >= ziel, zeit >= seit).
+`/api/fortschritt` schickt sie mit (`aufgaben` mit `erledigt`), `Konto.abgleichen` merkt sie in `Konto.daten.aufgaben`;
+`Konto.aufgabeAbhaken` hakt nach einer Runde gleich auf dem Gerät ab (auch ohne Netz). Startseite: `App.meineAufgaben`
+(„Deine Aufgaben“, Antippen startet die Stufe über `#/spiel/<id>`). Nur Spiele aus `SPIELE` – keine Prüfungen, Piano,
+Drums (Drums werden grundsätzlich nicht bewertet, Tom 19.12.2026).

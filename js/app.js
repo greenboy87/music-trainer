@@ -510,6 +510,8 @@ const App = {
         this.willkommen = Object.keys(d.fortschritt).length ? 'zurueck' : 'neu';
         if (location.hash === '#/') this.route();
         else location.hash = '#/';
+        // Aufgaben mit Frist holen; die Startseite zeigt sie dann (die Anmeldung schickt sie nicht mit)
+        Konto.abgleichen().then(() => { if (!this.runde && this.art !== 'anmelden' && (location.hash || '#/') === '#/') this.zeigeStart(); });
       } catch (err) {
         fehler.textContent = err.status ? err.message : 'Keine Verbindung zum Server. Bist du im Internet?';
         knopf.disabled = false;
@@ -701,7 +703,7 @@ const App = {
           <div class="bahn"><div class="balken" style="width:${gesamt / moeglich * 100}%"></div></div>
         </div>
       </section>
-      ${konto ? this.meineNote() : ''}
+      ${konto ? this.meineAufgaben() + this.meineNote() : ''}
       <div class="spiele-kopf">
         ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="false" title="Sterne zeigen" aria-label="Sterne zeigen">${Icons.raw('star')}</button>
         <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>`}
@@ -741,6 +743,7 @@ const App = {
       if (pfadAn !== Lernpfad.an()) { Lernpfad.setzen(pfadAn); this.zeigeStart(); }
     }));
     document.getElementById('btn-beamer-qr')?.addEventListener('click', () => this.beamerQr());
+    this.aufgabenBinden();
   },
 
   /* Leiste mit allen Kategorien über den Spielen (Lernpfad und Katalog): Antippen scrollt zur Kategorie
@@ -865,6 +868,55 @@ const App = {
     } catch {
       ebene.querySelector('.beamer-qr-bild').textContent = 'Der QR-Code konnte nicht geladen werden – die Adresse unten geht trotzdem.';
     }
+  },
+
+  /* „Deine Aufgaben“ (Tom, 12.2026): Aufgaben mit Frist, die die Lehrkraft im School-Tool stellt – Spiel, Stufe,
+     wie viele Sterne, bis wann. Antippen startet genau diese Stufe. Offene zuerst (nach Frist), dann erledigte.
+     Aufgaben, deren Frist mehr als 14 Tage vorbei ist, verschwinden. */
+  meineAufgaben() {
+    const heute = new Date(); heute.setHours(0, 0, 0, 0);
+    const tagAus = bis => { const [j, m, t] = bis.split('-').map(Number); return new Date(j, m - 1, t); };
+    const liste = (Konto.daten?.aufgaben || []).map(a => {
+      const spiel = this.spiele().find(s => s.id === a.spiel);
+      if (!spiel?.stufen[a.stufe]) return null;
+      const tage = Math.round((tagAus(a.bis) - heute) / 86400000);
+      return { ...a, spiel, tage };
+    }).filter(a => a && a.tage >= -14)
+      .sort((x, y) => !!x.erledigt - !!y.erledigt || x.tage - y.tage);
+    if (!liste.length) return '';
+    this.aufgabenListe = liste;
+    const offen = liste.filter(a => !a.erledigt).length;
+    const datum = a => tagAus(a.bis).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+    const frist = a => (a.erledigt ? 'erledigt'
+      : a.tage < 0 ? `Frist vorbei<br>${datum(a)}`
+        : a.tage === 0 ? 'bis heute' : a.tage === 1 ? 'bis morgen' : `bis ${datum(a)}`);
+    const art = a => (a.erledigt ? ' erledigt' : a.tage < 0 ? ' vorbei' : a.tage <= 2 ? ' bald' : '');
+    return `
+      <section class="card meine-aufgaben">
+        <h2>${Icons.raw('target')}Deine Aufgaben</h2>
+        <p class="hint">${offen ? `Noch ${offen === 1 ? 'eine Aufgabe' : `${offen} Aufgaben`} offen. Tipp drauf und spiel los!` : 'Alles erledigt – stark!'}</p>
+        <ul class="aufgaben-liste">
+          ${liste.map((a, i) => `<li>
+            <button type="button" class="aufgabe${art(a)}" data-aufgabe="${i}">
+              <span class="aufgabe-haken">${a.erledigt ? Icons.raw('check') : ''}</span>
+              <span class="note-aufgabe">${esc(a.spiel.titel)}<span class="hint">${esc(a.spiel.bereich)} · ${esc(a.spiel.stufen[a.stufe].name)} · ${a.ziel ? `mindestens ${a.ziel} ${a.ziel === 1 ? 'Stern' : 'Sterne'}` : 'einmal spielen'}</span></span>
+              <span class="aufgabe-frist">${frist(a)}</span>
+            </button></li>`).join('')}
+        </ul>
+      </section>`;
+  },
+
+  /* Antippen: zur Seite des Spiels (für „Stufen“ und „Nochmal“ im Ergebnis) und gleich die Stufe starten */
+  aufgabenBinden() {
+    this.el.querySelectorAll('[data-aufgabe]').forEach(k => k.addEventListener('click', () => {
+      const a = this.aufgabenListe?.[+k.dataset.aufgabe];
+      if (!a) return;
+      Ton.audio();
+      const ziel = '#/spiel/' + a.spiel.id;
+      if (location.hash === ziel) return this.starteRunde(a.spiel, a.stufe);
+      window.addEventListener('hashchange', () => this.starteRunde(a.spiel, a.stufe), { once: true });
+      location.hash = ziel;
+    }));
   },
 
   /* „Meine Note“: die Aufgaben, die die Lehrkraft für die Note ausgewählt hat.

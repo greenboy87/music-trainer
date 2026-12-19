@@ -106,6 +106,15 @@ Beispiel der Bayerische Landesbeauftragte für den Datenschutz.
 - **Meine Note**: Was die Kinder im music-trainer sehen, legt das Übertragen
   fest (oder der Knopf „Auswahl oben für ‚Meine Note‘ übernehmen“). Bloßes
   Umschalten der Kategorien, etwa fürs Scoreboard, ändert es nicht.
+- **Aufgaben mit Frist** (seit 12.2026, braucht den Worker-Stand vom 19.12.2026):
+  über der Tabelle „Aufgaben mit Frist“ aufklappen, Spiel, Stufe, Ziel (einmal
+  spielen oder mindestens 3–6 Sterne) und Datum wählen, „Aufgabe stellen“. Die
+  Kinder sehen sie im music-trainer auf der Startseite unter „Deine Aufgaben“
+  und starten sie mit einem Tipp. Erledigt = eine Runde dieser Stufe mit genug
+  Sternen, gespielt nachdem die Aufgabe gestellt wurde (Verspätetes zählt auch,
+  ist im School-Tool aber als „verspätet“ markiert). Höchstens 12 je Klasse;
+  Prüfungen, Piano und Drums gehen nicht. Die neue Spalte `klassen.aufgaben`
+  legt der Worker selbst an.
 - Tage = an wie vielen Tagen ein Kind angemeldet im music-trainer war (auch
   ohne zu spielen). Logins selbst zu zählen bringt wenig: Die Kinder bleiben
   bis zu 180 Tage angemeldet.

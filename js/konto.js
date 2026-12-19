@@ -115,10 +115,22 @@ const Konto = {
 
   melden(ergebnis) {
     if (!this.angemeldet()) return;
+    this.aufgabeAbhaken(ergebnis);
     // Zeitpunkt mitschicken: Runden ohne Netz zählen dann am richtigen Tag
     const liste = this.offene().concat({ ...ergebnis, zeit: Math.floor(Date.now() / 1000) }).slice(-this.MAX_OFFEN);
     try { localStorage.setItem(this.OFFEN_KEY, JSON.stringify(liste)); } catch { /* egal */ }
     this.nachsenden();
+  },
+
+  /* Eine Runde erfüllt eine Aufgabe (gleiches Spiel, gleiche Stufe, genug Sterne, seit die Aufgabe gestellt
+     wurde): gleich auf dem Gerät abhaken, auch ohne Netz. Der Server rechnet beim nächsten Abgleich genauso. */
+  aufgabeAbhaken({ spiel, stufe, sterne }) {
+    const jetzt = Math.floor(Date.now() / 1000);
+    let neu = false;
+    (this.daten.aufgaben || []).forEach(a => {
+      if (!a.erledigt && a.spiel === spiel && a.stufe === stufe && sterne >= a.ziel && jetzt >= a.seit) { a.erledigt = jetzt; neu = true; }
+    });
+    if (neu) this.merken();
   },
 
   /* Alles Wartende schicken: die eigenen Runden und die geparkten anderer (abgemeldeter) Kinder */
@@ -185,11 +197,18 @@ const Konto = {
     try {
       // Erst Wartendes senden, damit die besten Runden vom Server vollständig sind
       await this.senden();
-      const { fortschritt, benotung, beste3 } = await this.api('/api/fortschritt');
+      const { fortschritt, benotung, beste3, aufgaben } = await this.api('/api/fortschritt');
       Fortschritt.zusammenfuehren(fortschritt);
       Fortschritt.besteSetzen(beste3);
       if (benotung !== undefined && this.angemeldet()) {
         this.daten.benotung = benotung;
+        this.merken();
+      }
+      // Aufgaben mit Frist (ältere Worker schicken keine): auf dem Gerät gemerkt, damit die Startseite sie gleich zeigt
+      if (aufgaben !== undefined && this.angemeldet()) {
+        const hier = Object.fromEntries((this.daten.aufgaben || []).filter(a => a.erledigt).map(a => [a.id, a.erledigt]));
+        // Was auf dem Gerät schon erledigt ist, aber noch wartet (ohne Netz), bleibt erledigt
+        this.daten.aufgaben = aufgaben.map(a => ({ ...a, erledigt: a.erledigt ?? hier[a.id] ?? null }));
         this.merken();
       }
     } catch (e) {

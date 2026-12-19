@@ -160,6 +160,7 @@ async function fehlversuch(env, schluessel) {
    dass sie da sind. In der D1-Konsole ist dafür nichts zu tun. */
 const NEUE_SPALTEN = [
   ['klassen', 'benotung', 'TEXT'],         // Auswahl für die Note: { liste: ['stamm-lesen|0', …], fehltAls6 }
+  ['klassen', 'aufgaben', 'TEXT'],         // Aufgaben mit Frist (12.2026): [{ id, spiel, stufe, ziel, bis, seit }]
   ['fortschritt', 'richtig', 'INTEGER'],   // richtige Antworten der Runde mit dem besten Anteil …
   ['fortschritt', 'von', 'INTEGER'],       // … von so vielen (Blitzlesen: Ziel für die Note 1)
   ['verlauf', 'richtig', 'INTEGER'],
@@ -200,6 +201,49 @@ function leseBenotung(json) {
     const b = JSON.parse(json);
     return b && Array.isArray(b.liste) ? b : null;
   } catch { return null; }
+}
+
+/* Aufgaben mit Frist (Tom, 12.2026): Die Lehrkraft gibt einer Klasse Aufgaben wie „Stammtöne Noten lesen,
+   Anfänger 1, mindestens 4 Sterne, bis 16.01.“. Erledigt ist sie mit einer Runde dieses Spiels und dieser Stufe
+   mit mindestens „ziel“ Sternen, gespielt seit „seit“ (Sekunden, als die Aufgabe gestellt wurde); ziel 0 = einmal
+   gespielt. „bis“ ist ein Tag (JJJJ-MM-TT) und nur zur Anzeige – auch Verspätetes zählt als erledigt. */
+const MAX_AUFGABEN = 12;
+function pruefeAufgaben(liste) {
+  if (!Array.isArray(liste)) throw new Fehler(400, 'Aufgaben: Liste fehlt');
+  return liste.slice(0, MAX_AUFGABEN).map(a => ({
+    id: String(a?.id ?? ''), spiel: String(a?.spiel ?? ''), stufe: a?.stufe, ziel: a?.ziel, bis: String(a?.bis ?? ''), seit: a?.seit,
+  })).filter(a => /^[a-z0-9]{1,12}$/.test(a.id) && /^[a-z-]{1,30}$/.test(a.spiel)
+    && Number.isInteger(a.stufe) && a.stufe >= 0 && a.stufe <= 29 && Number.isInteger(a.ziel) && a.ziel >= 0 && a.ziel <= 6
+    && /^\d{4}-\d{2}-\d{2}$/.test(a.bis) && Number.isInteger(a.seit) && a.seit > 0);
+}
+
+function leseAufgaben(json) {
+  try {
+    const l = JSON.parse(json);
+    return Array.isArray(l) ? l : [];
+  } catch { return []; }
+}
+
+/* Wer hat welche Aufgabe wann (erste passende Runde) erledigt: { aufgabenId: { schuelerId: zeit } }.
+   Mit schuelerId nur für dieses Kind. Eine Abfrage je Aufgabe, zusammen in einem Durchgang. */
+async function aufgabenStand(env, aufgaben, { klasseId, schuelerId }) {
+  if (!aufgaben.length) return {};
+  const wo = schuelerId ? 'v.schueler_id = ?1' : 'v.schueler_id IN (SELECT id FROM schueler WHERE klasse_id = ?1)';
+  const antworten = await env.DB.batch(aufgaben.map(a => env.DB.prepare(
+    `SELECT v.schueler_id AS id, MIN(v.zeit) AS zeit FROM verlauf v
+     WHERE ${wo} AND v.spiel = ?2 AND v.stufe = ?3 AND v.sterne >= ?4 AND v.zeit >= ?5 GROUP BY v.schueler_id`
+  ).bind(schuelerId || klasseId, a.spiel, a.stufe, a.ziel, a.seit)));
+  return Object.fromEntries(aufgaben.map((a, i) => [a.id, Object.fromEntries(antworten[i].results.map(r => [r.id, r.zeit]))]));
+}
+
+/* Die Aufgaben der Klasse eines Kindes, jede mit „erledigt“ (Zeit der ersten passenden Runde oder null) */
+async function aufgabenVonKind(env, schuelerId) {
+  const k = await env.DB.prepare(
+    'SELECT k.aufgaben FROM klassen k JOIN schueler s ON s.klasse_id = k.id WHERE s.id = ?'
+  ).bind(schuelerId).first();
+  const aufgaben = leseAufgaben(k?.aufgaben);
+  const stand = await aufgabenStand(env, aufgaben, { schuelerId });
+  return aufgaben.map(a => ({ ...a, erledigt: stand[a.id]?.[schuelerId] ?? null }));
 }
 
 async function benotungVonKind(env, schuelerId) {
@@ -453,9 +497,10 @@ async function klasseAendern(env, id, body) {
   const name = body.name === undefined ? k.name : pruefeText(body.name, 40, 'Klassenname');
   const passwort = body.passwort === undefined ? k.passwort : pruefePasswort(body.passwort);
   const benotung = body.benotung === undefined ? k.benotung : JSON.stringify(pruefeBenotung(body.benotung));
-  await env.DB.prepare('UPDATE klassen SET name = ?, passwort = ?, benotung = ? WHERE id = ?')
-    .bind(name, passwort, benotung, id).run();
-  return { id, name, passwort, benotung: leseBenotung(benotung) };
+  const aufgaben = body.aufgaben === undefined ? k.aufgaben : JSON.stringify(pruefeAufgaben(body.aufgaben));
+  await env.DB.prepare('UPDATE klassen SET name = ?, passwort = ?, benotung = ?, aufgaben = ? WHERE id = ?')
+    .bind(name, passwort, benotung, aufgaben, id).run();
+  return { id, name, passwort, benotung: leseBenotung(benotung), aufgaben: leseAufgaben(aufgaben) };
 }
 
 async function klasseLoeschen(env, id) {
@@ -476,9 +521,11 @@ async function klasseLoeschen(env, id) {
    an denen die Kinder seitdem angemeldet waren */
 async function klassenUebersicht(env, id, seit) {
   await spaltenSichern(env);
-  const klasse = await env.DB.prepare('SELECT id, name, passwort, benotung FROM klassen WHERE id = ?').bind(id).first();
+  const klasse = await env.DB.prepare('SELECT id, name, passwort, benotung, aufgaben FROM klassen WHERE id = ?').bind(id).first();
   if (!klasse) throw new Fehler(404, 'Klasse nicht gefunden');
   klasse.benotung = leseBenotung(klasse.benotung);
+  klasse.aufgaben = leseAufgaben(klasse.aufgaben);
+  klasse.aufgabenStand = await aufgabenStand(env, klasse.aufgaben, { klasseId: id });
   const { results: kinder } = await env.DB.prepare(
     'SELECT id, anzeige AS benutzername, zuletzt FROM schueler WHERE klasse_id = ? ORDER BY anzeige'
   ).bind(id).all();
@@ -548,7 +595,8 @@ async function verteilen(request, env) {
     const wer = await markePruefen(env, request, 'schueler');
     const benotung = await benotungVonKind(env, wer.id);     // legt auch fehlende Spalten und Tabellen an
     await besuch(env, wer.id).run();
-    return { fortschritt: await fortschrittVon(env, wer.id), beste3: await bestenVon(env, wer.id), benotung };
+    return { fortschritt: await fortschrittVon(env, wer.id), beste3: await bestenVon(env, wer.id), benotung,
+      aufgaben: await aufgabenVonKind(env, wer.id) };
   }
   if (m === 'GET' && pfad === '/api/meinverlauf')
     return eigenerVerlauf(env, await markePruefen(env, request, 'schueler'), url.searchParams.get('praefix'));

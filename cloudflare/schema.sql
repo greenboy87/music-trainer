@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS klassen (
   name     TEXT    NOT NULL,              -- z. B. „5a“, ohne Namen von Personen
   passwort TEXT    NOT NULL,              -- ein Passwort für die ganze Klasse
   erstellt INTEGER NOT NULL,
-  benotung TEXT                           -- was für die Note zählt: {"liste":["stamm-lesen|0",…],"fehltAls6":false}
+  benotung TEXT,                          -- was für die Note zählt: {"liste":["stamm-lesen|0",…],"fehltAls6":false}
+  aufgaben TEXT                           -- Aufgaben mit Frist: [{"id","spiel","stufe","ziel","bis":"JJJJ-MM-TT","seit"}]
 );
 
 CREATE TABLE IF NOT EXISTS schueler (
