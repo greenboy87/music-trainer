@@ -311,6 +311,11 @@ input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-of
 .optionen.drei .option { hyphens: manual; overflow-wrap: anywhere; padding-left: 1.7rem; padding-right: 1.7rem; }
 @media (max-width: 520px) { .optionen.drei { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .optionen.notenwahl .notenbild { width: 100%; }
+/* Welche Melodie?: drei Notenzeilen untereinander, damit auch sechs Noten groß genug bleiben */
+.optionen.melodiewahl { grid-template-columns: 1fr; max-width: 560px; }
+.optionen.melodiewahl .option { padding: .3rem 2.4rem .3rem .6rem; }
+.optionen.melodiewahl { gap: .45rem; }
+.optionen.melodiewahl .notenbild { width: 100%; max-width: none; height: clamp(70px, 15vh, 120px); }
 @media (max-width: 520px) { .optionen.notenwahl { grid-template-columns: 1fr; } }
 .nl { stroke: currentColor; stroke-width: 1.2; opacity: .75; }
 .nh { stroke: currentColor; stroke-width: 1.6; }

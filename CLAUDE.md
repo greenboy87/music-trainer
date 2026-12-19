@@ -294,3 +294,18 @@ stumm. Beim lokalen Testen auf Port 8765 (auch Minispiele!) den Service Worker d
 nächsten Kindes **parkt** Ungesendetes mit der Marke des Kindes in `musiktrainer-offen-geparkt` (`Konto.parken`);
 `Konto.nachsenden()` schickt es beim Start, bei `online` und beim Zurückkehren zur Seite – egal, wer gerade angemeldet
 ist. Verworfen wird nur bei 401 (`abmelden({ verwerfen: true })`: Konto gelöscht, Marke abgelaufen).
+Beim Entwickeln: Der Service Worker hält `?v=N`-Dateien fest. Wer lokal ohne Hochzählen ändert und neu lädt, sieht die
+alte Fassung – vorher im Browser abmelden (`navigator.serviceWorker.getRegistrations()` → `unregister()`, `caches` leeren)
+oder die Version hochzählen.
+
+## Welche Melodie? (`melodie-wahl`, Bereich Hören, seit v252)
+Melodie hören, aus drei Notenzeilen (untereinander, `.optionen.melodiewahl`) die passende wählen. Die falschen Zeilen
+baut `MelodieWahl` in `js/spiele.js` aus der richtigen – Tom will, dass man sie nicht am Bild erkennt: gleiche Länge,
+gleicher erster Ton, nur die Abstände der Stufe, kein Ton außerhalb des Tonraums der richtigen Melodie, nicht mehr
+Tonwiederholungen. Stufen: Junior zwei Töne anders mit Richtungswechsel, Anfänger ein Ton in die andere Richtung,
+Fortgeschritten ein Ton einen Schritt daneben, Profi zwei Nachbartöne vertauscht oder ein Schritt daneben. In `MT_SPIELE`
+im School-Tool eingetragen.
+
+## Zielgruppe
+Alle Spiele sind für die Schule (Anfänger und Fortgeschrittene). „Profi“ heißt Profi im Schulsinn. Eine Fassung für
+Musiker wäre eine eigene Plattform (Arbeitstitel „music-trainer for musicians“), kein Ausbau dieser Seite.

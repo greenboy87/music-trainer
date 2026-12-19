@@ -69,6 +69,120 @@ function intervallInNoten(st) {
   };
 }
 
+/* ---------------- Welche Melodie? ----------------
+   Eine kurze Melodie erklingt, darunter stehen drei Notenzeilen; eine passt.
+   Die beiden falschen entstehen aus der richtigen (Tom, 19.12.2026: „nicht
+   offensichtlich – nicht c-d-e gegen c-h und c-c²“). Deshalb gilt für alle drei:
+   gleich viele Töne, alle Viertel, gleicher erster Ton, nur die Abstände, die
+   die Stufe erlaubt (nur Schritte → auch die falschen nur Schritte), kein
+   Ton höher oder tiefer als in der richtigen Melodie und nicht mehr
+   Tonwiederholungen (höchstens eine, wenn die richtige keine hat). Was sich ändert, wird mit
+   jeder Stufe kleiner (art):
+     zwei      zwei Töne anders, die Melodie dreht dabei mindestens einmal die Richtung
+     richtung  ein Ton anders, an der Stelle geht es in die andere Richtung
+     schritt   ein Ton genau einen Schritt höher oder tiefer
+     profi     zwei Nachbartöne vertauscht oder ein Ton einen Schritt anders
+   Töne als Stufen (c¹ = 0, c² = 7), nur Stammtöne. */
+const MelodieWahl = {
+  ABSTAND: 0.62,        // Sekunden zwischen zwei Tönen
+
+  richtung: d => Math.sign(d),
+  schritte: m => m.slice(1).map((t, i) => t - m[i]),
+
+  /* Passt die Tonfolge zu den Regeln der Stufe? (raum = [tiefster, höchster] erlaubter Ton) */
+  gueltig(m, st, raum) {
+    if (m.some(t => t < raum[0] || t > raum[1])) return false;
+    return this.schritte(m).every(d => st.abstaende.includes(Math.abs(d)));
+  },
+
+  melodie(st) {
+    for (let v = 0; v < 500; v++) {
+      const m = [zahl(st.von, st.bis)];
+      while (m.length < st.laenge) {
+        const moeglich = [];
+        st.abstaende.forEach(a => [a, -a].forEach(d => {
+          const n = m[m.length - 1] + d;
+          if (n >= st.von && n <= st.bis && !moeglich.includes(n)) moeglich.push(n);
+        }));
+        m.push(zufall(moeglich));
+      }
+      // mindestens drei verschiedene Töne, ab fünf Tönen auch einmal hoch UND runter
+      const r = new Set(this.schritte(m).map(this.richtung).filter(Boolean));
+      if (new Set(m).size >= Math.min(3, st.laenge) && (st.laenge < 5 || r.size === 2)) return m;
+    }
+    return null;
+  },
+
+  /* Eine falsche Melodie nach der Art der Stufe – oder null, wenn der Versuch nicht passt */
+  ablenker(m, art) {
+    const neu = [...m];
+    const stelle = () => zahl(1, m.length - 1);          // der erste Ton bleibt immer
+    const verschieben = (i, weit) => { neu[i] += zufall(weit ? [-2, -1, 1, 2] : [-1, 1]); };
+    if (art === 'zwei') {
+      const i = stelle();
+      let j = stelle();
+      if (i === j) return null;
+      verschieben(i, true); verschieben(j, true);
+      const alt = this.schritte(m).map(this.richtung), jetzt = this.schritte(neu).map(this.richtung);
+      if (!alt.some((r, k) => r && jetzt[k] && r !== jetzt[k])) return null;
+    } else if (art === 'richtung') {
+      const i = stelle();
+      verschieben(i, true);
+      const alt = this.schritte(m).map(this.richtung), jetzt = this.schritte(neu).map(this.richtung);
+      if (!alt.some((r, k) => r && jetzt[k] && r !== jetzt[k])) return null;
+    } else if (art === 'schritt') {
+      verschieben(stelle(), false);
+    } else {                                              // profi
+      if (Math.random() < 0.5) {
+        const i = stelle();
+        if (i === m.length - 1 || m[i] === m[i + 1]) return null;
+        [neu[i], neu[i + 1]] = [neu[i + 1], neu[i]];
+      } else verschieben(stelle(), false);
+    }
+    return neu;
+  },
+
+  /* Richtige Melodie und zwei falsche; null, wenn sich keine zwei guten finden */
+  satz(st) {
+    const m = this.melodie(st);
+    if (!m) return null;
+    const raum = [Math.min(...m), Math.max(...m)];
+    const kennung = x => x.join(',');
+    const gesehen = new Set([kennung(m)]);
+    const falsche = [];
+    for (let v = 0; v < 800 && falsche.length < 2; v++) {
+      const f = this.ablenker(m, st.art);
+      if (!f || gesehen.has(kennung(f)) || !this.gueltig(f, st, raum)) continue;
+      if (st.laenge >= 3 && new Set(f).size < 2) continue;
+      // nicht mehr Tonwiederholungen als die richtige (sonst sieht man „f f f“ sofort)
+      const gleiche = x => this.schritte(x).filter(d => d === 0).length;
+      if (gleiche(f) > Math.max(gleiche(m), 1)) continue;
+      gesehen.add(kennung(f));
+      falsche.push(f);
+    }
+    return falsche.length === 2 ? { m, falsche } : null;
+  },
+
+  aufgabe(st) {
+    let s = null;
+    for (let v = 0; v < 50 && !s; v++) s = this.satz(st);
+    const { m, falsche } = s;
+    const reihe = mische([m, ...falsche]);
+    const abstand = st.langsam ? this.ABSTAND * 1.2 : this.ABSTAND;
+    return {
+      frage: 'Welche Notenzeile passt zur Melodie, die du hörst?',
+      hoeren() {
+        m.forEach((t, i) => Ton.klavier(Stufe.midi(t), i * abstand, abstand * 0.95, 0.28));
+        return m.length * abstand + 0.3;
+      },
+      optionen: reihe.map(x => Notenbild.noten(x)),
+      melodiewahl: true,
+      richtig: reihe.indexOf(m),
+      loesung: `Richtig war die markierte Zeile: ${m.map(t => Stufe.vollerName(t)).join(' – ')}.`,
+    };
+  },
+};
+
 /* Akkorde: Aufbau in Halbtönen über dem Grundton */
 const AKKORDE = {
   dur: { name: 'Dur', satz: 'Dur', h: [0, 4, 7], bau: 'große Terz + kleine Terz' },
@@ -437,6 +551,23 @@ const SPIELE = [
         eigen(el, antwort, aufgabe) { Diktat.starte(el, toene, antwort, aufgabe, st); },
       };
     },
+  },
+
+  {
+    id: 'melodie-wahl',
+    bereich: 'Hören',
+    titel: 'Welche Melodie?',
+    text: 'Eine kurze Melodie erklingt. Welche der drei Notenzeilen passt dazu?',
+    icon: 'ear',
+    farbe: '#93c5fd',
+    /* Regeln für die falschen Zeilen: siehe MelodieWahl. Stufen nur hinten anhängen. */
+    stufen: [
+      { name: 'Junior', info: 'Vier Töne – zwei davon sind anders', laenge: 4, abstaende: [0, 1, 2], von: 0, bis: 7, art: 'zwei', langsam: true },
+      { name: 'Anfänger', info: 'Vier Töne – ein Ton geht in die andere Richtung', laenge: 4, abstaende: [0, 1, 2], von: 0, bis: 7, art: 'richtung' },
+      { name: 'Fortgeschritten', info: 'Fünf Töne – ein Ton nur einen Schritt daneben', laenge: 5, abstaende: [0, 1, 2, 3, 4], von: -1, bis: 9, art: 'schritt' },
+      { name: 'Profi', info: 'Sechs Töne – vertauscht oder einen Schritt daneben', laenge: 6, abstaende: [0, 1, 2, 3, 4], von: -1, bis: 9, art: 'profi' },
+    ],
+    aufgabe: st => MelodieWahl.aufgabe(st),
   },
 
   /* ---------------- Rhythmus ---------------- */
