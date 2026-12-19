@@ -972,7 +972,7 @@ const App = {
           <button type="button" class="primary weiter-btn" id="r-weiter" hidden>Weiter${Icons.raw('next')}</button>
         </section>
       </div>`;
-    this.runde = { spiel, stufeIdx, st, nr: 0, richtig: 0, punkte: 0, serie: 0, aufgabe: null, offen: false, daneben: {}, start: Date.now() };
+    this.runde = { spiel, stufeIdx, st, nr: 0, richtig: 0, punkte: 0, serie: 0, aufgabe: null, offen: false, daneben: {}, fehler: [], start: Date.now() };
     document.getElementById('r-abbruch').addEventListener('click', () => this.route());
     document.getElementById('r-hoeren').addEventListener('click', () => this.hoeren());
     document.getElementById('r-weiter').addEventListener('click', () => this.naechste());
@@ -1066,6 +1066,11 @@ const App = {
       r.punkte += 10 + (r.spiel.zeit ? 0 : Math.min(r.serie - 1, 5) * 2);
     } else {
       r.serie = 0;
+      // Für den Rückblick im Ergebnis: Aufgabe, richtige Antwort, Lösungssatz, zum Anhören
+      r.fehler.push({ nr: r.nr, frage: a.frage, bild: a.bild || '', richtig: a.optionen ? a.optionen[a.richtig] : '',
+        loesung: a.loesung || '', hoeren: a.hoeren || null, ton: a.ton || null,
+        // Noten schreiben, Note → Taste: kein Bild in der Aufgabe – dann die richtige Note zeigen
+        notenbild: !a.bild && a.ton ? this.rueckblickNote(r.st, a.ton) : '' });
       // Notenspiele: falsche Töne kommen öfter wieder und stehen am Ende in der Übersicht
       (a.beiFehler?.() || []).forEach(n => { r.daneben[n] = (r.daneben[n] || 0) + 1; });
     }
@@ -1107,6 +1112,50 @@ const App = {
   /* ---------- Ergebnis ---------- */
   /* Sechs leere Sterne füllen sich nacheinander bis zur erreichten Zahl, mit
      einem aufsteigenden Ton je Stern; danach erscheint die Note. */
+  /* Rückblick (Tom, 19.12.2026): die falsch beantworteten Aufgaben unter dem Ergebnis, aufklappbar
+     (unter den Knöpfen – beim Aufklappen verschiebt sich oben nichts). Je Aufgabe Bild, richtige
+     Antwort und Lösungssatz, dazu Anhören (die Aufgabe selbst oder die Note). Höchstens RUECKBLICK_MAX. */
+  RUECKBLICK_MAX: 10,
+  rueckblick(r) {
+    if (!r.fehler.length) return '';
+    const liste = r.fehler.slice(0, this.RUECKBLICK_MAX);
+    const rest = r.fehler.length - liste.length;
+    return `<details class="rueckblick">
+      <summary>${Icons.raw('lupe')}Deine Fehler ansehen (${r.fehler.length})</summary>
+      <ol>${liste.map((f, i) => `
+        <li>
+          <div class="rk-kopf"><span class="rk-nr">${f.nr}</span><span class="rk-frage">${esc(f.frage || '')}</span>
+            ${f.hoeren || f.ton ? `<button type="button" class="small rk-hoeren" data-i="${i}" title="Anhören" aria-label="Anhören">${Icons.raw('volume')}</button>` : ''}</div>
+          ${f.bild || f.notenbild ? `<div class="rk-bild">${f.bild || f.notenbild}</div>` : ''}
+          ${f.richtig ? `<div class="rk-richtig"><span>Richtig:</span><span class="rk-antwort">${f.richtig}</span></div>` : ''}
+          ${this.rueckblickSatz(f.loesung) ? `<p class="rk-loesung">${this.rueckblickSatz(f.loesung)}</p>` : ''}
+        </li>`).join('')}</ol>
+      ${rest > 0 ? `<p class="hint">… und ${rest} ${rest === 1 ? 'weiterer' : 'weitere'}.</p>` : ''}
+    </details>`;
+  },
+  /* Die richtige Note als Bild, im Schlüssel des Bereichs */
+  rueckblickNote(st, ton) {
+    const schluessel = st.schluessel || (typeof NOTEN_ARTEN !== 'undefined' && NOTEN_ARTEN[st.merk]?.schluessel) || 'violin';
+    if (schluessel === 'klavier')
+      return Notenbild.klaviersystem([{ ...ton, schluessel: ton.schluessel || (ton.stufe >= 0 ? 'violin' : 'bass') }]);
+    return Notenbild.noten([ton], schluessel);
+  },
+  /* Sätze, die sich auf die Markierung in der Aufgabe beziehen, passen im Rückblick nicht */
+  rueckblickSatz(t) {
+    return String(t).replace(/ – grün daneben\.?/, '.').replace(/ – jetzt grün markiert\.?/, '.')
+      .replace('die markierte Zeile', 'diese Zeile').replace(', wo er sich von deinem unterscheidet', '')
+      .replace(/[^.]*(markiert|grün)[^.]*\.\s*/g, '').trim();
+  },
+  rueckblickBinden(r) {
+    this.el.querySelectorAll('.rueckblick .rk-hoeren').forEach(k => k.addEventListener('click', () => {
+      const f = r.fehler[+k.dataset.i];
+      Ton.audio();
+      Ton.stopp();
+      if (f.hoeren) f.hoeren();
+      else Ton.klavier(Stufe.midi(f.ton.stufe) + (f.ton.vz || 0), 0, 0.6, 0.2);
+    }));
+  },
+
   zeigeErgebnis() {
     const r = this.runde;
     if (!r) return;
@@ -1151,8 +1200,10 @@ const App = {
             <a class="knopf" href="#/spiel/${spiel.id}">Stufen</a>
             <a class="knopf" href="#/">Alle Spiele</a>
           </div>`}
+          ${this.rueckblick(r)}
         </div>
       </section>`;
+    this.rueckblickBinden(r);
     document.getElementById('e-nochmal').addEventListener('click', () => this.starteRunde(spiel, stufeIdx));
     document.getElementById('e-weiter')?.addEventListener('click', () => this.starteRunde(spiel, weiter));
     document.getElementById('e-pfad-weiter')?.addEventListener('click', () => Lernpfad.starten(pfad.bereich, pf.weiter.nr));

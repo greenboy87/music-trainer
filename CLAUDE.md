@@ -316,3 +316,11 @@ wie der Fortschritt) und je Bereich (`st.merk` = Schlüssel in `NOTEN_STUFEN`; a
 die Stufen-Objekte). Fehler +1 (`nochmalUeben`), richtige Antwort −1 (`App.beantworte` bei `a.ton`), Gewicht 0–3. Ein
 neuer Beutel bekommt jede schwache Note so oft extra, wie ihr Gewicht ist (bis dreimal so häufig). Nichts geht an den
 Server. Wechselt das Kind, wird `TON_BEUTEL` geleert.
+
+## Rückblick im Ergebnis (seit v259)
+Jede falsche Antwort landet in `runde.fehler` (`App.beantworte`: Frage, Bild, richtige Option, Lösungssatz, `hoeren`, `ton`;
+ohne Bild aber mit `ton` zeichnet `App.rueckblickNote` die richtige Note im Schlüssel des Bereichs). `App.rueckblick` zeigt sie
+unter den Knöpfen des Ergebnisses als aufklappbares `<details class="rueckblick">` (höchstens `RUECKBLICK_MAX` = 10) – unter
+den Knöpfen, damit beim Aufklappen oben nichts springt. Anhören spielt die Aufgabe (`hoeren`) oder die Note. Lösungssätze, die
+sich auf die Markierung in der Aufgabe beziehen („grün daneben“, „markiert“), glättet `App.rueckblickSatz`. Klassen `rk-…`
+(nicht `rb-…`: das sind die Rhythmusbilder, z. B. `.rb-frage` = Fragezeichen in der Lücke).
