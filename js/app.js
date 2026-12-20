@@ -322,8 +322,8 @@ const App = {
     if (window.ResizeObserver) { new ResizeObserver(ro).observe(leiste); new ResizeObserver(kopfHoehe).observe(kopf); new ResizeObserver(markePruefen).observe(schriftzug); }
     kopfHoehe();
     window.addEventListener('resize', ro);
-    if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet()) this.route(); });
-    if (Konto.verfuegbar()) Konto.nachsendenBinden();   // Runden ohne Netz und abgemeldeter Kinder nachschicken
+    if (Konto.angemeldet()) Konto.abgleichen().then(() => { if (!this.runde && Konto.angemeldet() && this.art !== 'pruefen') this.route(); });
+    if (Konto.verfuegbar()) { Konto.nachsendenBinden(); Pruefen.binden(); }   // Runden ohne Netz und abgemeldeter Kinder nachschicken
     document.addEventListener('keydown', e => this.taste(e));
     window.addEventListener('hashchange', () => this.route());
     /* Eine Runde läuft unter derselben Adresse wie die Seite, von der sie gestartet wurde (#/pfad/…, #/spiel/…).
@@ -383,6 +383,7 @@ const App = {
     else if (art === 'schlagzeug') Schlagzeugseite.zeigen(this.el, id);
     else if (art === 'songbaukasten') Songbaukasten.zeigen(this.el, id);
     else if (art === 'pruefung') Pruefungsseite.zeigen(this.el, id);
+    else if (art === 'pruefen') Pruefen.zeigen(this.el);
     else if (art === 'klavierpruefung') Klavierpruefung.zeigen(this.el, id);
     else if (art === 'drumgrooves') Drumgrooves.zeigen(this.el);
     else if (art === 'groovefill') Drumgrooves.zeigen(this.el, 'fill');
@@ -405,7 +406,7 @@ const App = {
      Scrollen das Vollbild sowieso. Klavier, Schlagzeug, Songbaukasten haben ihren eigenen Knopf.
      Ist das Vollbild an, bleibt der Knopf überall sichtbar, damit man es wieder beenden kann.
      Er steht links in der Gruppe – ein-/ausblenden verschiebt nichts. */
-  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning']),
+  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'pruefen', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning']),
   vollbildKnopf() {
     const k = document.getElementById('btn-vollbild');
     if (!k || !Vollbild.moeglich()) return;
@@ -703,7 +704,7 @@ const App = {
           <div class="bahn"><div class="balken" style="width:${gesamt / moeglich * 100}%"></div></div>
         </div>
       </section>
-      ${konto ? this.meineAufgaben() + this.meineNote() : ''}
+      ${konto ? Pruefen.startKarte() + this.meineAufgaben() + this.meineNote() : ''}
       <div class="spiele-kopf">
         ${pfad ? '' : `<button type="button" class="kp-i sterne-knopf" id="btn-sterne" aria-pressed="false" title="Sterne zeigen" aria-label="Sterne zeigen">${Icons.raw('star')}</button>
         <button type="button" class="kp-i" id="btn-beschreibungen" aria-pressed="false" title="Beschreibungen der Spiele zeigen" aria-label="Beschreibungen der Spiele zeigen">i</button>`}
@@ -877,9 +878,17 @@ const App = {
     const heute = new Date(); heute.setHours(0, 0, 0, 0);
     const tagAus = bis => { const [j, m, t] = bis.split('-').map(Number); return new Date(j, m - 1, t); };
     const liste = (Konto.daten?.aufgaben || []).map(a => {
+      const tage = Math.round((tagAus(a.bis) - heute) / 86400000);
+      // Auswahl aus mehreren Stufen: die Stufen, die es gibt; Antippen startet die erste noch nicht geschaffte
+      if (a.liste) {
+        const teile = a.liste.map(w => { const [id, st] = w.split('|'); const sp = this.spiele().find(s => s.id === id); return sp?.stufen[+st] ? { w, spiel: sp, stufe: +st } : null; }).filter(Boolean);
+        if (!teile.length) return null;
+        const geschafft = teile.filter(t => (a.geschafft || []).includes(t.w)).length;
+        const naechste = teile.find(t => !(a.geschafft || []).includes(t.w)) || teile[0];
+        return { ...a, teile, geschafftN: geschafft, spiel: naechste.spiel, stufe: naechste.stufe, tage };
+      }
       const spiel = this.spiele().find(s => s.id === a.spiel);
       if (!spiel?.stufen[a.stufe]) return null;
-      const tage = Math.round((tagAus(a.bis) - heute) / 86400000);
       return { ...a, spiel, tage };
     }).filter(a => a && a.tage >= -14)
       .sort((x, y) => !!x.erledigt - !!y.erledigt || x.tage - y.tage);
@@ -899,7 +908,8 @@ const App = {
           ${liste.map((a, i) => `<li>
             <button type="button" class="aufgabe${art(a)}" data-aufgabe="${i}">
               <span class="aufgabe-haken">${a.erledigt ? Icons.raw('check') : ''}</span>
-              <span class="note-aufgabe">${esc(a.spiel.titel)}<span class="hint">${esc(a.spiel.bereich)} · ${esc(a.spiel.stufen[a.stufe].name)} · ${a.ziel ? `mindestens ${a.ziel} ${a.ziel === 1 ? 'Stern' : 'Sterne'}` : 'einmal spielen'}</span></span>
+              <span class="note-aufgabe">${a.teile ? `${esc(a.titel || 'Aufgabe')}<span class="hint">${a.geschafftN} von ${a.teile.length} Stufen geschafft · ${a.ziel ? `je mindestens ${a.ziel} ${a.ziel === 1 ? 'Stern' : 'Sterne'}` : 'je einmal spielen'}${a.erledigt ? '' : ` · weiter mit ${esc(a.spiel.titel)}, ${esc(a.spiel.stufen[a.stufe].name)}`}</span>`
+                : `${esc(a.spiel.titel)}<span class="hint">${esc(a.spiel.bereich)} · ${esc(a.spiel.stufen[a.stufe].name)} · ${a.ziel ? `mindestens ${a.ziel} ${a.ziel === 1 ? 'Stern' : 'Sterne'}` : 'einmal spielen'}</span>`}</span>
               <span class="aufgabe-frist">${frist(a)}</span>
             </button></li>`).join('')}
         </ul>

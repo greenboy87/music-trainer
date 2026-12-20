@@ -333,3 +333,20 @@ rechnet „erledigt“ aus dem Verlauf (`aufgabenStand`: Runde gleiches Spiel un
 `Konto.aufgabeAbhaken` hakt nach einer Runde gleich auf dem Gerät ab (auch ohne Netz). Startseite: `App.meineAufgaben`
 („Deine Aufgaben“, Antippen startet die Stufe über `#/spiel/<id>`). Nur Spiele aus `SPIELE` – keine Prüfungen, Piano,
 Drums (Drums werden grundsätzlich nicht bewertet, Tom 19.12.2026).
+
+Seit v261 (20.12.2026) kann eine Aufgabe eine Liste von Stufen haben: `{id, titel, liste: ['spiel|stufe', …], ziel, bis, seit}`
+(alte Aufgaben `{spiel, stufe}` gehen weiter). Das School-Tool baut sie aus der Auswahl oben (Lernpfad oder Einzeln,
+`auswahlTeile`). Erledigt erst, wenn jede Stufe der Liste geschafft ist; der Worker schickt dem Kind `geschafft` und dem
+School-Tool `klasse.aufgabenTeile[aufgabeId][kindId]` (Zwischenstand „3/22“).
+
+## Prüfungen (`js/pruefen.js`, seit v261, Tom 20.12.2026)
+Unabhängig von Fristen. Die Lehrkraft legt im School-Tool (Bereich „Prüfungen“ unter der Tabelle, `pruefHtml`) aus der
+Auswahl oben eine Prüfung an: je Stufe `je` Aufgaben (1–6), alle gleich viel wert. Ohne Piano, Drums und Rhythmus-Echo
+(Rhythmus nur erkennen). Warnung, wenn eine Stufe noch niemand in der Klasse gespielt hat.
+- Öffnen für N Minuten (`offen_bis`), Schließen, „Ergebnis freigeben“ (`frei`), „Neu schreiben lassen“ (Abgabe löschen).
+- Kind: Karte „Prüfung“ auf der Startseite → `#/pruefen`. Ein Versuch (Server merkt `start`), kein Richtig/Falsch,
+  Hörbeispiele höchstens zweimal, „Weiß ich nicht“, Uhr gibt automatisch ab. Antworten als Kette aus 0/1, Punkte rechnet
+  der Server. Abgaben ohne Netz bleiben in `musiktrainer-pruef-abgaben` und gehen später raus (6 h Nachfrist).
+- Note: ab 92/81/67/50/30 % → 1–5, sonst 6 (`Pruefen.GRENZEN` und `PRUEF_NOTEN` im School-Tool gleich halten).
+- Worker: Tabellen `pruefungen`, `pruefung_abgaben`; `/api/pruefung`, `/api/pruefung/:id/start|abgabe`,
+  `/api/lehrer/klassen/:id/pruefungen`, `/api/lehrer/pruefungen/:id` (PATCH/DELETE), `…/abgaben/:sid` (DELETE).

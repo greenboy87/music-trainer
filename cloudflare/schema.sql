@@ -82,3 +82,28 @@ CREATE TABLE IF NOT EXISTS sperren (
   versuche   INTEGER NOT NULL,
   bis        INTEGER NOT NULL
 );
+
+-- Prüfungen (seit 20.12.2026). aufgaben: JSON-Liste aus „spiel|stufe“, je: Aufgaben je Stufe.
+CREATE TABLE IF NOT EXISTS pruefungen (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  klasse_id INTEGER NOT NULL,
+  titel     TEXT    NOT NULL,
+  aufgaben  TEXT    NOT NULL,
+  je        INTEGER NOT NULL,
+  offen_bis INTEGER NOT NULL DEFAULT 0,
+  frei      INTEGER NOT NULL DEFAULT 0,
+  erstellt  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pruefungen_klasse ON pruefungen (klasse_id);
+
+-- Abgaben: antworten ist eine Kette aus 0/1 (falsch/richtig), eine Stelle je Prüfungsaufgabe.
+CREATE TABLE IF NOT EXISTS pruefung_abgaben (
+  pruefung_id INTEGER NOT NULL,
+  schueler_id INTEGER NOT NULL,
+  start       INTEGER NOT NULL,
+  ende        INTEGER,
+  punkte      INTEGER,
+  von         INTEGER,
+  antworten   TEXT,
+  PRIMARY KEY (pruefung_id, schueler_id)
+);

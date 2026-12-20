@@ -128,7 +128,15 @@ const Konto = {
     const jetzt = Math.floor(Date.now() / 1000);
     let neu = false;
     (this.daten.aufgaben || []).forEach(a => {
-      if (!a.erledigt && a.spiel === spiel && a.stufe === stufe && sterne >= a.ziel && jetzt >= a.seit) { a.erledigt = jetzt; neu = true; }
+      if (a.erledigt || sterne < a.ziel || jetzt < a.seit) return;
+      // Auswahl aus mehreren Stufen (seit v261): diese Stufe als geschafft merken, erledigt, wenn alle geschafft sind
+      if (a.liste) {
+        const teil = `${spiel}|${stufe}`;
+        if (!a.liste.includes(teil) || (a.geschafft ||= []).includes(teil)) return;
+        a.geschafft.push(teil);
+        if (a.liste.every(t => a.geschafft.includes(t))) a.erledigt = jetzt;
+        neu = true;
+      } else if (a.spiel === spiel && a.stufe === stufe) { a.erledigt = jetzt; neu = true; }
     });
     if (neu) this.merken();
   },
@@ -197,7 +205,7 @@ const Konto = {
     try {
       // Erst Wartendes senden, damit die besten Runden vom Server vollständig sind
       await this.senden();
-      const { fortschritt, benotung, beste3, aufgaben } = await this.api('/api/fortschritt');
+      const [{ fortschritt, benotung, beste3, aufgaben }] = await Promise.all([this.api('/api/fortschritt'), Pruefen.holen()]);
       Fortschritt.zusammenfuehren(fortschritt);
       Fortschritt.besteSetzen(beste3);
       if (benotung !== undefined && this.angemeldet()) {
@@ -208,7 +216,9 @@ const Konto = {
       if (aufgaben !== undefined && this.angemeldet()) {
         const hier = Object.fromEntries((this.daten.aufgaben || []).filter(a => a.erledigt).map(a => [a.id, a.erledigt]));
         // Was auf dem Gerät schon erledigt ist, aber noch wartet (ohne Netz), bleibt erledigt
-        this.daten.aufgaben = aufgaben.map(a => ({ ...a, erledigt: a.erledigt ?? hier[a.id] ?? null }));
+        const teileHier = Object.fromEntries((this.daten.aufgaben || []).filter(a => a.geschafft).map(a => [a.id, a.geschafft]));
+        this.daten.aufgaben = aufgaben.map(a => ({ ...a, erledigt: a.erledigt ?? hier[a.id] ?? null,
+          ...(a.liste ? { geschafft: [...new Set([...(a.geschafft || []), ...(teileHier[a.id] || [])])] } : {}) }));
         this.merken();
       }
     } catch (e) {

@@ -55,7 +55,8 @@ function d1(db, sichern) {
     async batch(liste) {
       db.exec('BEGIN');
       try {
-        const r = liste.map(a => ausfuehren(a.sql, a.werte, 'run', false));
+        // wie D1: Abfragen im Stapel liefern { results }, Änderungen { meta }
+        const r = liste.map(a => (/^\s*SELECT/i.test(a.sql) ? ausfuehren(a.sql, a.werte, 'all') : ausfuehren(a.sql, a.werte, 'run', false)));
         db.exec('COMMIT');
         sichern();
         return r;

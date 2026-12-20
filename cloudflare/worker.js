@@ -9,6 +9,8 @@
 // nach VERLAUF_TAGE gelöscht). Je
 // Klasse dazu die Auswahl der Lehrkraft, welche Spiele und Stufen für die Note
 // zählen – daraus zeigt der music-trainer jedem Kind seine eigene Note.
+// Dazu Prüfungen, die die Lehrkraft anlegt, und je Kind die Abgabe (Start, Ende, je Aufgabe richtig/falsch,
+// Punkte), gelöscht nach VERLAUF_TAGE oder mit Kind bzw. Klasse.
 // Dazu Songs aus dem Songbaukasten (nur Noten und Einstellungen, unter einer
 // fünfstelligen Nummer, die das Kind sich aufschreibt), gelöscht ein Jahr nach
 // dem letzten Öffnen oder mit dem Kind.
@@ -179,6 +181,13 @@ async function spaltenSichern(env) {
     nummer INTEGER PRIMARY KEY, schueler_id INTEGER NOT NULL, daten TEXT NOT NULL,
     erstellt INTEGER NOT NULL, geoeffnet INTEGER NOT NULL)`).run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS songs_kind ON songs (schueler_id, geoeffnet)').run();
+  // Prüfungen (seit 20.12.2026): je Klasse, und die Abgaben der Kinder
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS pruefungen (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, klasse_id INTEGER NOT NULL, titel TEXT NOT NULL, aufgaben TEXT NOT NULL,
+    je INTEGER NOT NULL, offen_bis INTEGER NOT NULL DEFAULT 0, frei INTEGER NOT NULL DEFAULT 0, erstellt INTEGER NOT NULL)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS pruefung_abgaben (
+    pruefung_id INTEGER NOT NULL, schueler_id INTEGER NOT NULL, start INTEGER NOT NULL, ende INTEGER,
+    punkte INTEGER, von INTEGER, antworten TEXT, PRIMARY KEY (pruefung_id, schueler_id))`).run();
   for (const [tabelle, spalte, typ] of NEUE_SPALTEN) {
     try {
       await env.DB.prepare(`SELECT ${spalte} FROM ${tabelle} LIMIT 0`).all();
@@ -208,14 +217,23 @@ function leseBenotung(json) {
    mit mindestens „ziel“ Sternen, gespielt seit „seit“ (Sekunden, als die Aufgabe gestellt wurde); ziel 0 = einmal
    gespielt. „bis“ ist ein Tag (JJJJ-MM-TT) und nur zur Anzeige – auch Verspätetes zählt als erledigt. */
 const MAX_AUFGABEN = 12;
+/* Seit 20.12.2026 kann eine Aufgabe statt eines Spiels eine ganze Auswahl sein: „liste“ mit „spiel|stufe“
+   (aus der Tabelle im School-Tool) und ein Titel. Erledigt ist sie, wenn jede Stufe der Liste geschafft ist. */
+const AUFGABE_MAX_LISTE = 150;
 function pruefeAufgaben(liste) {
   if (!Array.isArray(liste)) throw new Fehler(400, 'Aufgaben: Liste fehlt');
-  return liste.slice(0, MAX_AUFGABEN).map(a => ({
-    id: String(a?.id ?? ''), spiel: String(a?.spiel ?? ''), stufe: a?.stufe, ziel: a?.ziel, bis: String(a?.bis ?? ''), seit: a?.seit,
-  })).filter(a => /^[a-z0-9]{1,12}$/.test(a.id) && /^[a-z-]{1,30}$/.test(a.spiel)
-    && Number.isInteger(a.stufe) && a.stufe >= 0 && a.stufe <= 29 && Number.isInteger(a.ziel) && a.ziel >= 0 && a.ziel <= 6
+  return liste.slice(0, MAX_AUFGABEN).map(a => {
+    const gemeinsam = { id: String(a?.id ?? ''), ziel: a?.ziel, bis: String(a?.bis ?? ''), seit: a?.seit };
+    if (Array.isArray(a?.liste)) {
+      const l = [...new Set(a.liste.map(String))].filter(w => /^[a-z-]{1,30}\|\d{1,2}$/.test(w)).slice(0, AUFGABE_MAX_LISTE);
+      return l.length ? { ...gemeinsam, titel: String(a.titel ?? '').slice(0, 60), liste: l } : null;
+    }
+    return { ...gemeinsam, spiel: String(a?.spiel ?? ''), stufe: a?.stufe };
+  }).filter(a => a && /^[a-z0-9]{1,12}$/.test(a.id) && (a.liste || (/^[a-z-]{1,30}$/.test(a.spiel) && Number.isInteger(a.stufe) && a.stufe >= 0 && a.stufe <= 29))
+    && Number.isInteger(a.ziel) && a.ziel >= 0 && a.ziel <= 6
     && /^\d{4}-\d{2}-\d{2}$/.test(a.bis) && Number.isInteger(a.seit) && a.seit > 0);
 }
+const aufgabeTeile = a => a.liste || [`${a.spiel}|${a.stufe}`];
 
 function leseAufgaben(json) {
   try {
@@ -226,14 +244,145 @@ function leseAufgaben(json) {
 
 /* Wer hat welche Aufgabe wann (erste passende Runde) erledigt: { aufgabenId: { schuelerId: zeit } }.
    Mit schuelerId nur für dieses Kind. Eine Abfrage je Aufgabe, zusammen in einem Durchgang. */
-async function aufgabenStand(env, aufgaben, { klasseId, schuelerId }) {
+async function aufgabenStand(env, aufgaben, { klasseId, schuelerId, teile = null }) {
   if (!aufgaben.length) return {};
   const wo = schuelerId ? 'v.schueler_id = ?1' : 'v.schueler_id IN (SELECT id FROM schueler WHERE klasse_id = ?1)';
+  // je Kind und Stufe der Liste die erste passende Runde; erledigt = alle Stufen, Zeit = die letzte davon
   const antworten = await env.DB.batch(aufgaben.map(a => env.DB.prepare(
-    `SELECT v.schueler_id AS id, MIN(v.zeit) AS zeit FROM verlauf v
-     WHERE ${wo} AND v.spiel = ?2 AND v.stufe = ?3 AND v.sterne >= ?4 AND v.zeit >= ?5 GROUP BY v.schueler_id`
-  ).bind(schuelerId || klasseId, a.spiel, a.stufe, a.ziel, a.seit)));
-  return Object.fromEntries(aufgaben.map((a, i) => [a.id, Object.fromEntries(antworten[i].results.map(r => [r.id, r.zeit]))]));
+    `SELECT v.schueler_id AS id, v.spiel || '|' || v.stufe AS teil, MIN(v.zeit) AS zeit FROM verlauf v
+     WHERE ${wo} AND v.sterne >= ?2 AND v.zeit >= ?3 AND (v.spiel || '|' || v.stufe) IN (SELECT value FROM json_each(?4))
+     GROUP BY v.schueler_id, v.spiel, v.stufe`
+  ).bind(schuelerId || klasseId, a.ziel, a.seit, JSON.stringify(aufgabeTeile(a)))));
+  return Object.fromEntries(aufgaben.map((a, i) => {
+    const je = {};
+    antworten[i].results.forEach(r => { (je[r.id] ||= []).push(r); });
+    const n = aufgabeTeile(a).length;
+    if (teile) teile[a.id] = Object.fromEntries(Object.entries(je).map(([k, l]) => [k, l.map(r => r.teil)]));
+    return [a.id, Object.fromEntries(Object.entries(je).filter(([, l]) => l.length >= n).map(([k, l]) => [k, Math.max(...l.map(r => r.zeit))]))];
+  }));
+}
+
+/* ---------- Prüfungen (Tom, 20.12.2026) ----------
+   Die Lehrkraft stellt im School-Tool eine Prüfung aus Spielen und Stufen zusammen („spiel|stufe“, je Stufe „je“
+   Aufgaben) und öffnet sie in der Stunde bis „offen_bis“. Angemeldete Kinder der Klasse sehen dann im music-trainer
+   den Knopf „Prüfung“, machen sie genau einmal (Start wird gemerkt) und geben ab: je Aufgabe richtig/falsch als
+   Folge aus 0 und 1 in der Reihenfolge der Liste. Ihr Ergebnis sehen sie erst, wenn die Lehrkraft es freigibt
+   („frei“). Wer nachschreiben soll: Abgabe löschen und die Prüfung nochmal öffnen. */
+const PRUEF_MAX_STUFEN = 150;
+const PRUEF_MAX_JE = 10;
+const PRUEF_NACHFRIST = 6 * 3600;   // ohne Netz Abgegebenes kommt später – solange nach Ende noch angenommen
+
+function pruefePruefung(b, alt = {}) {
+  const titel = b.titel === undefined ? alt.titel : pruefeText(b.titel, 60, 'Titel');
+  const aufgaben = b.aufgaben === undefined ? alt.aufgaben
+    : [...new Set((Array.isArray(b.aufgaben) ? b.aufgaben : []).map(String))].filter(w => /^[a-z-]{1,30}\|\d{1,2}$/.test(w)).slice(0, PRUEF_MAX_STUFEN);
+  const je = b.je === undefined ? alt.je : Number(b.je);
+  if (!aufgaben?.length) throw new Fehler(400, 'Prüfung: keine Aufgaben gewählt');
+  if (!Number.isInteger(je) || je < 1 || je > PRUEF_MAX_JE) throw new Fehler(400, `Prüfung: 1 bis ${PRUEF_MAX_JE} Aufgaben je Stufe`);
+  return { titel, aufgaben, je };
+}
+
+const leseListe = json => { try { const l = JSON.parse(json); return Array.isArray(l) ? l : []; } catch { return []; } };
+const pruefungAus = z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, offenBis: z.offen_bis, frei: !!z.frei, erstellt: z.erstellt });
+
+async function pruefungenDerKlasse(env, klasseId) {
+  await spaltenSichern(env);
+  const { results: liste } = await env.DB.prepare('SELECT * FROM pruefungen WHERE klasse_id = ? ORDER BY erstellt DESC').bind(klasseId).all();
+  const { results: abgaben } = await env.DB.prepare(
+    `SELECT a.* FROM pruefung_abgaben a JOIN pruefungen p ON p.id = a.pruefung_id WHERE p.klasse_id = ?`).bind(klasseId).all();
+  return { jetzt: jetzt(), pruefungen: liste.map(z => ({ ...pruefungAus(z),
+    abgaben: abgaben.filter(a => a.pruefung_id === z.id).map(a => ({ schueler_id: a.schueler_id, start: a.start, ende: a.ende, punkte: a.punkte, von: a.von, antworten: a.antworten })) })) };
+}
+
+async function pruefungAnlegen(env, klasseId, body) {
+  await spaltenSichern(env);
+  const k = await env.DB.prepare('SELECT id FROM klassen WHERE id = ?').bind(klasseId).first();
+  if (!k) throw new Fehler(404, 'Klasse nicht gefunden');
+  const p = pruefePruefung({ titel: 'Prüfung', ...body });
+  const { meta } = await env.DB.prepare('INSERT INTO pruefungen (klasse_id, titel, aufgaben, je, erstellt) VALUES (?, ?, ?, ?, ?)')
+    .bind(klasseId, p.titel, JSON.stringify(p.aufgaben), p.je, jetzt()).run();
+  return { id: meta.last_row_id };
+}
+
+async function pruefungAendern(env, id, body) {
+  await spaltenSichern(env);
+  const z = await env.DB.prepare('SELECT * FROM pruefungen WHERE id = ?').bind(id).first();
+  if (!z) throw new Fehler(404, 'Prüfung nicht gefunden');
+  const alt = pruefungAus(z);
+  // Inhalt nur ändern, solange noch niemand angefangen hat – sonst passen die Abgaben nicht mehr
+  if (body.aufgaben !== undefined || body.je !== undefined) {
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM pruefung_abgaben WHERE pruefung_id = ?').bind(id).first();
+    if (n.n) throw new Fehler(409, 'Es gibt schon Abgaben – Inhalt nicht mehr änderbar');
+  }
+  const p = pruefePruefung(body, alt);
+  let offenBis = alt.offenBis;
+  if (body.minuten !== undefined) {
+    const min = Number(body.minuten);
+    if (!Number.isFinite(min) || min < 0 || min > 300) throw new Fehler(400, 'Minuten: 0 bis 300');
+    offenBis = min ? jetzt() + Math.round(min * 60) : 0;
+  }
+  const frei = body.frei === undefined ? alt.frei : body.frei === true;
+  await env.DB.prepare('UPDATE pruefungen SET titel = ?, aufgaben = ?, je = ?, offen_bis = ?, frei = ? WHERE id = ?')
+    .bind(p.titel, JSON.stringify(p.aufgaben), p.je, offenBis, frei ? 1 : 0, id).run();
+  return { id, offenBis, frei };
+}
+
+async function pruefungLoeschen(env, id) {
+  await spaltenSichern(env);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM pruefung_abgaben WHERE pruefung_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM pruefungen WHERE id = ?').bind(id),
+  ]);
+  return { geloescht: true };
+}
+
+/* Für das Kind: die gerade offene Prüfung seiner Klasse (mit eigenem Stand) und freigegebene Ergebnisse */
+async function pruefungFuerKind(env, schuelerId) {
+  await spaltenSichern(env);
+  const s = await env.DB.prepare('SELECT klasse_id FROM schueler WHERE id = ?').bind(schuelerId).first();
+  if (!s) throw new Fehler(401, 'Zugang nicht gefunden');
+  const { results } = await env.DB.prepare(
+    `SELECT p.*, a.start, a.ende, a.punkte, a.von, a.antworten FROM pruefungen p
+     LEFT JOIN pruefung_abgaben a ON a.pruefung_id = p.id AND a.schueler_id = ?
+     WHERE p.klasse_id = ? ORDER BY p.erstellt DESC LIMIT 20`).bind(schuelerId, s.klasse_id).all();
+  const t = jetzt();
+  const offen = results.find(z => z.offen_bis > t && !z.ende);
+  return {
+    jetzt: t,
+    offen: offen ? { ...pruefungAus(offen), frei: undefined, start: offen.start || null } : null,
+    ergebnisse: results.filter(z => z.frei && z.ende).slice(0, 5)
+      .map(z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, punkte: z.punkte, von: z.von, antworten: z.antworten, ende: z.ende })),
+    abgegeben: results.filter(z => z.ende && !z.frei).map(z => z.id),
+  };
+}
+
+async function pruefungStarten(env, schuelerId, id) {
+  await spaltenSichern(env);
+  const z = await env.DB.prepare(
+    'SELECT p.offen_bis FROM pruefungen p JOIN schueler s ON s.klasse_id = p.klasse_id WHERE p.id = ? AND s.id = ?').bind(id, schuelerId).first();
+  if (!z) throw new Fehler(404, 'Prüfung nicht gefunden');
+  if (z.offen_bis <= jetzt()) throw new Fehler(409, 'Die Prüfung ist gerade nicht geöffnet');
+  await env.DB.prepare('INSERT OR IGNORE INTO pruefung_abgaben (pruefung_id, schueler_id, start) VALUES (?, ?, ?)').bind(id, schuelerId, jetzt()).run();
+  const a = await env.DB.prepare('SELECT start, ende FROM pruefung_abgaben WHERE pruefung_id = ? AND schueler_id = ?').bind(id, schuelerId).first();
+  if (a.ende) throw new Fehler(409, 'Schon abgegeben');
+  return { start: a.start, offenBis: z.offen_bis };
+}
+
+async function pruefungAbgeben(env, schuelerId, id, body) {
+  await spaltenSichern(env);
+  const z = await env.DB.prepare(
+    'SELECT p.aufgaben, p.je, p.offen_bis, a.start, a.ende FROM pruefungen p JOIN pruefung_abgaben a ON a.pruefung_id = p.id WHERE p.id = ? AND a.schueler_id = ?'
+  ).bind(id, schuelerId).first();
+  if (!z) throw new Fehler(404, 'Prüfung nicht begonnen');
+  if (z.ende) return { schonDa: true };
+  if (jetzt() > z.offen_bis + PRUEF_NACHFRIST && z.start > z.offen_bis) throw new Fehler(409, 'Zu spät');
+  const von = leseListe(z.aufgaben).length * z.je;
+  const antworten = String(body.antworten || '');
+  if (antworten.length !== von || !/^[01]*$/.test(antworten)) throw new Fehler(400, 'Antworten passen nicht zur Prüfung');
+  const punkte = [...antworten].filter(c => c === '1').length;
+  await env.DB.prepare('UPDATE pruefung_abgaben SET ende = ?, punkte = ?, von = ?, antworten = ? WHERE pruefung_id = ? AND schueler_id = ? AND ende IS NULL')
+    .bind(jetzt(), punkte, von, antworten, id, schuelerId).run();
+  return { abgegeben: true };
 }
 
 /* Die Aufgaben der Klasse eines Kindes, jede mit „erledigt“ (Zeit der ersten passenden Runde oder null) */
@@ -242,8 +391,9 @@ async function aufgabenVonKind(env, schuelerId) {
     'SELECT k.aufgaben FROM klassen k JOIN schueler s ON s.klasse_id = k.id WHERE s.id = ?'
   ).bind(schuelerId).first();
   const aufgaben = leseAufgaben(k?.aufgaben);
-  const stand = await aufgabenStand(env, aufgaben, { schuelerId });
-  return aufgaben.map(a => ({ ...a, erledigt: stand[a.id]?.[schuelerId] ?? null }));
+  const teile = {};
+  const stand = await aufgabenStand(env, aufgaben, { schuelerId, teile });
+  return aufgaben.map(a => ({ ...a, erledigt: stand[a.id]?.[schuelerId] ?? null, ...(a.liste ? { geschafft: teile[a.id]?.[schuelerId] || [] } : {}) }));
 }
 
 async function benotungVonKind(env, schuelerId) {
@@ -436,6 +586,8 @@ async function ergebnisseSpeichern(env, wer, body) {
   if (Math.random() < 0.05) {
     anweisungen.push(env.DB.prepare('DELETE FROM verlauf WHERE zeit < ?').bind(t - VERLAUF_TAGE * TAG));
     anweisungen.push(env.DB.prepare('DELETE FROM besuche WHERE tag < ?').bind(tagVon(t) - VERLAUF_TAGE));
+    anweisungen.push(env.DB.prepare('DELETE FROM pruefung_abgaben WHERE pruefung_id IN (SELECT id FROM pruefungen WHERE erstellt < ?)').bind(t - VERLAUF_TAGE * TAG));
+    anweisungen.push(env.DB.prepare('DELETE FROM pruefungen WHERE erstellt < ?').bind(t - VERLAUF_TAGE * TAG));
   }
   await env.DB.batch(anweisungen);
   return { gespeichert: liste.length };
@@ -510,6 +662,8 @@ async function klasseLoeschen(env, id) {
     env.DB.prepare(`DELETE FROM verlauf WHERE schueler_id IN (${kinder})`).bind(id),
     env.DB.prepare(`DELETE FROM besuche WHERE schueler_id IN (${kinder})`).bind(id),
     env.DB.prepare(`DELETE FROM songs WHERE schueler_id IN (${kinder})`).bind(id),
+    env.DB.prepare(`DELETE FROM pruefung_abgaben WHERE schueler_id IN (${kinder})`).bind(id),
+    env.DB.prepare('DELETE FROM pruefungen WHERE klasse_id = ?').bind(id),
     env.DB.prepare(`DELETE FROM fortschritt WHERE schueler_id IN (${kinder})`).bind(id),
     env.DB.prepare('DELETE FROM schueler WHERE klasse_id = ?').bind(id),
     env.DB.prepare('DELETE FROM klassen WHERE id = ?').bind(id),
@@ -525,7 +679,8 @@ async function klassenUebersicht(env, id, seit) {
   if (!klasse) throw new Fehler(404, 'Klasse nicht gefunden');
   klasse.benotung = leseBenotung(klasse.benotung);
   klasse.aufgaben = leseAufgaben(klasse.aufgaben);
-  klasse.aufgabenStand = await aufgabenStand(env, klasse.aufgaben, { klasseId: id });
+  klasse.aufgabenTeile = {};
+  klasse.aufgabenStand = await aufgabenStand(env, klasse.aufgaben, { klasseId: id, teile: klasse.aufgabenTeile });
   const { results: kinder } = await env.DB.prepare(
     'SELECT id, anzeige AS benutzername, zuletzt FROM schueler WHERE klasse_id = ? ORDER BY anzeige'
   ).bind(id).all();
@@ -574,6 +729,7 @@ async function kindLoeschen(env, id) {
     env.DB.prepare('DELETE FROM verlauf WHERE schueler_id = ?').bind(id),
     env.DB.prepare('DELETE FROM besuche WHERE schueler_id = ?').bind(id),
     env.DB.prepare('DELETE FROM songs WHERE schueler_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM pruefung_abgaben WHERE schueler_id = ?').bind(id),
     env.DB.prepare('DELETE FROM fortschritt WHERE schueler_id = ?').bind(id),
     env.DB.prepare('DELETE FROM schueler WHERE id = ?').bind(id),
   ]);
@@ -608,6 +764,11 @@ async function verteilen(request, env) {
     if (!Object.prototype.hasOwnProperty.call(alle, teile[1])) throw new Fehler(404, 'Stück nicht eingerichtet');
     return { stueck: alle[teile[1]] };
   }
+  if (m === 'GET' && pfad === '/api/pruefung') return pruefungFuerKind(env, (await markePruefen(env, request, 'schueler')).id);
+  if (m === 'POST' && (teile = pfad.match(/^\/api\/pruefung\/(\d+)\/(start|abgabe)$/))) {
+    const wer = await markePruefen(env, request, 'schueler');
+    return teile[2] === 'start' ? pruefungStarten(env, wer.id, +teile[1]) : pruefungAbgeben(env, wer.id, +teile[1], body);
+  }
   if (m === 'POST' && pfad === '/api/ergebnisse')
     return ergebnisseSpeichern(env, await markePruefen(env, request, 'schueler'), body);
 
@@ -634,6 +795,18 @@ async function verteilen(request, env) {
       return { schueler: await kinderEintragen(env, k.id, body.schueler) };
     }
     if ((teile = pfad.match(/^\/api\/lehrer\/schueler\/(\d+)$/)) && m === 'DELETE') return kindLoeschen(env, +teile[1]);
+    if ((teile = pfad.match(/^\/api\/lehrer\/klassen\/(\d+)\/pruefungen$/))) {
+      if (m === 'GET') return pruefungenDerKlasse(env, +teile[1]);
+      if (m === 'POST') return pruefungAnlegen(env, +teile[1], body);
+    }
+    if ((teile = pfad.match(/^\/api\/lehrer\/pruefungen\/(\d+)$/))) {
+      if (m === 'PATCH') return pruefungAendern(env, +teile[1], body);
+      if (m === 'DELETE') return pruefungLoeschen(env, +teile[1]);
+    }
+    if ((teile = pfad.match(/^\/api\/lehrer\/pruefungen\/(\d+)\/abgaben\/(\d+)$/)) && m === 'DELETE') {
+      await env.DB.prepare('DELETE FROM pruefung_abgaben WHERE pruefung_id = ? AND schueler_id = ?').bind(+teile[1], +teile[2]).run();
+      return { geloescht: true };
+    }
     if ((teile = pfad.match(/^\/api\/lehrer\/schueler\/(\d+)\/sperre$/)) && m === 'DELETE') return sperreAufheben(env, +teile[1], ip);
   }
   throw new Fehler(404, 'Unbekannte Adresse');

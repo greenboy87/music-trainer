@@ -1788,3 +1788,20 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .kp-tempo.fest #kp-bpm-text { cursor: default; }
 /* Songs-Zeile mit nur einer Karte: so breit wie eine Karte der vollen Zeile darüber (fünf je Zeile) */
 .spiele-alle .spiele-raster.wenige { grid-auto-columns: minmax(118px, calc((100% - 3rem) / 5)); }
+
+/* ---------- Prüfung der Klasse (#/pruefen, js/pruefen.js, seit v261) ---------- */
+.pruef-start { margin-top: 1rem; border: 2px solid #a78bfa; }
+.pruef-start h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; }
+.pruef-start .pruef-los { display: inline-flex; align-items: center; gap: .4rem; margin-top: .6rem; text-decoration: none; }
+.pruef-ergebnis-zeile { display: flex; align-items: center; gap: .8rem; margin: .5rem 0; }
+.pruef-ergebnis-zeile > span:last-child { display: flex; flex-direction: column; }
+.pruef-note { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; }
+.pruef-teil-liste { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.pruef-teil-liste li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding: .2rem 0; }
+.pruef-info { max-width: 40rem; margin: 1.5rem auto; }
+.pruef-info h2 { display: flex; align-items: center; gap: .5rem; }
+.pruef-regeln { line-height: 1.6; padding-left: 1.2rem; }
+.pruef-fehler { color: #f87171; }
+.pruef-uhr { display: inline-flex; align-items: center; gap: .25rem; margin-right: .8rem; font-variant-numeric: tabular-nums; }
+.pruef-uhr.knapp { color: #f87171; font-weight: 700; }
+.pruef-fuss { display: flex; justify-content: center; margin-top: .8rem; }
