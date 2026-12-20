@@ -348,5 +348,8 @@ Auswahl oben eine Prüfung an: je Stufe `je` Aufgaben (1–6), alle gleich viel 
   Hörbeispiele höchstens zweimal, „Weiß ich nicht“, Uhr gibt automatisch ab. Antworten als Kette aus 0/1, Punkte rechnet
   der Server. Abgaben ohne Netz bleiben in `musiktrainer-pruef-abgaben` und gehen später raus (6 h Nachfrist).
 - Note: ab 92/81/67/50/30 % → 1–5, sonst 6 (`Pruefen.GRENZEN` und `PRUEF_NOTEN` im School-Tool gleich halten).
+- Notenschlüssel nachträglich verschiebbar (School-Tool „Auswerten“, Balken wie bei der Ex): `pruefungen.grenzen` =
+  [ab Punkte für 1 … 5], ganze Punkte, streng fallend; null = Standard in %. Der Worker schickt `grenzen` mit den
+  freigegebenen Ergebnissen, `Pruefen.note(punkte, von, grenzen)` nimmt sie.
 - Worker: Tabellen `pruefungen`, `pruefung_abgaben`; `/api/pruefung`, `/api/pruefung/:id/start|abgabe`,
   `/api/lehrer/klassen/:id/pruefungen`, `/api/lehrer/pruefungen/:id` (PATCH/DELETE), `…/abgaben/:sid` (DELETE).

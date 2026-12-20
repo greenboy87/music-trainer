@@ -168,6 +168,7 @@ const NEUE_SPALTEN = [
   ['verlauf', 'richtig', 'INTEGER'],
   ['verlauf', 'von', 'INTEGER'],
   ['verlauf', 'dauer', 'INTEGER'],         // Sekunden, die die Runde gedauert hat
+  ['pruefungen', 'grenzen', 'TEXT'],       // Notenschlüssel von Hand (12.2026): [ab Punkte für 1, 2, 3, 4, 5]
 ];
 let spaltenDa = false;
 
@@ -283,7 +284,16 @@ function pruefePruefung(b, alt = {}) {
 }
 
 const leseListe = json => { try { const l = JSON.parse(json); return Array.isArray(l) ? l : []; } catch { return []; } };
-const pruefungAus = z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, offenBis: z.offen_bis, frei: !!z.frei, erstellt: z.erstellt });
+const pruefungAus = z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, offenBis: z.offen_bis, frei: !!z.frei, erstellt: z.erstellt, grenzen: leseGrenzen(z.grenzen) });
+// Notenschlüssel: fünf Punktgrenzen (ab so vielen Punkten Note 1 … 5), streng fallend; sonst null = Standard
+function leseGrenzen(t) {
+  try { const g = JSON.parse(t || 'null'); return pruefeGrenzen(g); } catch { return null; }
+}
+function pruefeGrenzen(g) {
+  if (!Array.isArray(g) || g.length !== 5 || !g.every(Number.isInteger)) return null;
+  for (let i = 0; i < 5; i++) if (g[i] < 1 || g[i] > 1000 || (i && g[i] >= g[i - 1])) return null;
+  return g;
+}
 
 async function pruefungenDerKlasse(env, klasseId) {
   await spaltenSichern(env);
@@ -322,9 +332,15 @@ async function pruefungAendern(env, id, body) {
     offenBis = min ? jetzt() + Math.round(min * 60) : 0;
   }
   const frei = body.frei === undefined ? alt.frei : body.frei === true;
-  await env.DB.prepare('UPDATE pruefungen SET titel = ?, aufgaben = ?, je = ?, offen_bis = ?, frei = ? WHERE id = ?')
-    .bind(p.titel, JSON.stringify(p.aufgaben), p.je, offenBis, frei ? 1 : 0, id).run();
-  return { id, offenBis, frei };
+  // Notenschlüssel darf sich auch nach den Abgaben noch ändern (wie bei der Ex); null = wieder Standard
+  let grenzen = alt.grenzen;
+  if (body.grenzen !== undefined) {
+    grenzen = body.grenzen === null ? null : pruefeGrenzen(body.grenzen);
+    if (body.grenzen !== null && !grenzen) throw new Fehler(400, 'Notenschlüssel ungültig');
+  }
+  await env.DB.prepare('UPDATE pruefungen SET titel = ?, aufgaben = ?, je = ?, offen_bis = ?, frei = ?, grenzen = ? WHERE id = ?')
+    .bind(p.titel, JSON.stringify(p.aufgaben), p.je, offenBis, frei ? 1 : 0, grenzen ? JSON.stringify(grenzen) : null, id).run();
+  return { id, offenBis, frei, grenzen };
 }
 
 async function pruefungLoeschen(env, id) {
@@ -351,7 +367,7 @@ async function pruefungFuerKind(env, schuelerId) {
     jetzt: t,
     offen: offen ? { ...pruefungAus(offen), frei: undefined, start: offen.start || null } : null,
     ergebnisse: results.filter(z => z.frei && z.ende).slice(0, 5)
-      .map(z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, punkte: z.punkte, von: z.von, antworten: z.antworten, ende: z.ende })),
+      .map(z => ({ id: z.id, titel: z.titel, aufgaben: leseListe(z.aufgaben), je: z.je, punkte: z.punkte, von: z.von, antworten: z.antworten, ende: z.ende, grenzen: leseGrenzen(z.grenzen) })),
     abgegeben: results.filter(z => z.ende && !z.frei).map(z => z.id),
   };
 }

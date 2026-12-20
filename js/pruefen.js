@@ -20,7 +20,12 @@ const Pruefen = {
 
   /* Note aus dem Anteil richtiger Antworten – gleiche Grenzen wie im School-Tool (PRUEF_NOTEN) */
   GRENZEN: [92, 81, 67, 50, 30],
-  note(punkte, von) {
+  note(punkte, von, grenzen) {
+    // Hat die Lehrkraft den Notenschlüssel verschoben, gelten ihre Punktgrenzen
+    if (Array.isArray(grenzen) && grenzen.length === 5) {
+      const j = grenzen.findIndex(g => punkte >= g);
+      return j < 0 ? 6 : j + 1;
+    }
     const p = von ? punkte * 100 / von : 0;
     const i = this.GRENZEN.findIndex(g => p >= g);
     return i < 0 ? 6 : i + 1;
@@ -58,7 +63,7 @@ const Pruefen = {
     }
     const e = i.ergebnisse?.[0];
     if (!e) return '';
-    const n = this.note(e.punkte, e.von);
+    const n = this.note(e.punkte, e.von, e.grenzen);
     return `<section class="card pruef-start">
       <h2>${Icons.raw('check')}Prüfung: ${esc(e.titel)}</h2>
       <div class="pruef-ergebnis-zeile"><span class="note-kreis pruef-note n${n}">${n}</span>
