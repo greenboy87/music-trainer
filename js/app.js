@@ -896,7 +896,17 @@ const App = {
       <div class="mein-qr-knoepfe">
         ${z ? `<button type="button" class="primary" data-q="drucken">${Icons.raw('drucker')}Drucken</button>` : ''}
         <button type="button" data-q="zu">${Icons.raw('x')}Schließen</button>
-      </div></div>`;
+      </div></div>
+      ${z ? `<div class="mein-qr-druck" aria-hidden="true">
+        <div class="mqd-logo"><b>music-trainer</b><i>by greenboy</i></div>
+        <div class="mqd-qr"></div>
+        <div class="mqd-name">${esc(Konto.daten.klasse || '')}</div>
+        <div class="mqd-daten">
+          <div><span>Benutzer</span><b>${esc(z.u)}</b></div>
+          <div><span>Passwort</span><b>${esc(z.p)}</b></div>
+        </div>
+        <div class="mqd-adresse">${esc(this.KURZ)}</div>
+      </div>` : ''}`;
     document.body.appendChild(ebene);
     document.body.classList.add('mein-qr-offen');
     const zu = () => { ebene.remove(); document.body.classList.remove('mein-qr-offen'); document.removeEventListener('keydown', taste); };
@@ -912,6 +922,8 @@ const App = {
       await this.qrLaden();
       const link = `${this.OEFFENTLICH}#/anmelden?u=${encodeURIComponent(z.u)}&p=${encodeURIComponent(z.p)}`;
       new QRCode(ebene.querySelector('.mein-qr-bild'), { text: link, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M });
+      // Druckfassung wie die Schülerkärtchen aus dem School-Tool (Entwurf A2)
+      new QRCode(ebene.querySelector('.mqd-qr'), { text: link, width: 400, height: 400, correctLevel: QRCode.CorrectLevel.M });
     } catch {
       ebene.querySelector('.mein-qr-bild').textContent = 'Der QR-Code konnte nicht geladen werden – Benutzername und Passwort unten gehen trotzdem.';
     }
