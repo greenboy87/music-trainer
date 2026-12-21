@@ -68,7 +68,10 @@ const Konto = {
   async anmelden(benutzername, passwort) {
     const d = await this.api('/api/anmelden', { methode: 'POST', body: { benutzername, passwort }, token: null });
     this.parken();      // Wartendes des vorigen Kindes bleibt bei ihm, nicht beim neuen
-    this.daten = { token: d.token, id: d.id, name: d.name, klasse: d.klasse, benotung: d.benotung || null };
+    // zugang: für „Mein Anmelde-Code“ (QR zum Anmelden an einem anderen Gerät). Liegt nur auf diesem Gerät
+    // und verschwindet beim Abmelden – wer hier angemeldet ist, kann ohnehin schon als dieses Kind spielen.
+    this.daten = { token: d.token, id: d.id, name: d.name, klasse: d.klasse, benotung: d.benotung || null,
+      zugang: { u: benutzername, p: passwort } };
     this.merken();
     this.nachsenden();
     return d;

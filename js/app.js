@@ -434,8 +434,10 @@ const App = {
     if (Konto.angemeldet()) {
       ort.innerHTML = `
         <span class="konto-chip" title="Angemeldet in ${esc(Konto.daten.klasse)}">${Icons.raw('user')}<span class="konto-name">${esc(Konto.daten.name)}</span></span>
+        <button type="button" id="btn-mein-qr" class="small mein-qr-knopf" aria-label="Mein Anmelde-Code" title="Dein Anmelde-Code – damit meldest du dich an einem anderen Gerät an">${Icons.raw('qr')}</button>
         <button type="button" id="btn-abmelden" class="small" title="Abmelden – wichtig auf geteilten iPads">Abmelden</button>`;
       document.getElementById('btn-abmelden').addEventListener('click', () => this.abmelden());
+      document.getElementById('btn-mein-qr').addEventListener('click', () => this.meinQr());
     } else {
       ort.innerHTML = `<a class="knopf small" href="#/anmelden">${Icons.raw('user')}Anmelden</a>`;
     }
@@ -868,6 +870,51 @@ const App = {
       new QRCode(ebene.querySelector('.beamer-qr-bild'), { text: this.OEFFENTLICH, width: 720, height: 720, correctLevel: QRCode.CorrectLevel.M });
     } catch {
       ebene.querySelector('.beamer-qr-bild').textContent = 'Der QR-Code konnte nicht geladen werden – die Adresse unten geht trotzdem.';
+    }
+  },
+
+  /* „Dein Anmelde-Code“ (Tom, 12.2026): QR mit Benutzername und Passwort, z. B. am Schul-iPad abfotografieren
+     und zu Hause am Handy scannen. Zum Screenshotten oder Drucken. Wer vor dieser Version angemeldet war,
+     hat kein Passwort auf dem Gerät – der muss sich einmal neu anmelden. */
+  async meinQr() {
+    document.querySelector('.mein-qr')?.remove();
+    const z = Konto.daten?.zugang;
+    const ebene = document.createElement('div');
+    ebene.className = 'mein-qr';
+    ebene.setAttribute('role', 'dialog');
+    ebene.setAttribute('aria-label', 'Dein Anmelde-Code');
+    ebene.innerHTML = `<div class="mein-qr-karte">
+      <h2>Dein Anmelde-Code</h2>
+      ${z ? `<p>Mit einem anderen Gerät scannen, dann bist du dort sofort angemeldet.</p>
+      <div class="mein-qr-bild"></div>
+      <div class="mein-qr-zeilen">
+        <div><span>Adresse</span><b>${esc(this.KURZ)}</b></div>
+        <div><span>Benutzername</span><b>${esc(z.u)}</b></div>
+        <div><span>Passwort</span><b>${esc(z.p)}</b></div>
+      </div>
+      <div class="mein-qr-hinweis">${Icons.raw('schloss')}<span>Nur für dich. Wer den Code scannt, ist als du angemeldet.</span></div>`
+      : `<p>Melde dich einmal ab und wieder an – dann steht hier dein Code.</p>`}
+      <div class="mein-qr-knoepfe">
+        ${z ? `<button type="button" class="primary" data-q="drucken">${Icons.raw('drucker')}Drucken</button>` : ''}
+        <button type="button" data-q="zu">${Icons.raw('x')}Schließen</button>
+      </div></div>`;
+    document.body.appendChild(ebene);
+    document.body.classList.add('mein-qr-offen');
+    const zu = () => { ebene.remove(); document.body.classList.remove('mein-qr-offen'); document.removeEventListener('keydown', taste); };
+    const taste = e => { if (e.key === 'Escape') zu(); };
+    document.addEventListener('keydown', taste);
+    ebene.addEventListener('click', e => {
+      if (e.target === ebene || e.target.closest('[data-q="zu"]')) zu();
+      else if (e.target.closest('[data-q="drucken"]')) window.print();
+    });
+    this.beimAufraeumen(zu);
+    if (!z) return;
+    try {
+      await this.qrLaden();
+      const link = `${this.OEFFENTLICH}#/anmelden?u=${encodeURIComponent(z.u)}&p=${encodeURIComponent(z.p)}`;
+      new QRCode(ebene.querySelector('.mein-qr-bild'), { text: link, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M });
+    } catch {
+      ebene.querySelector('.mein-qr-bild').textContent = 'Der QR-Code konnte nicht geladen werden – Benutzername und Passwort unten gehen trotzdem.';
     }
   },
 

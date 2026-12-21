@@ -1805,3 +1805,30 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .pruef-uhr { display: inline-flex; align-items: center; gap: .25rem; margin-right: .8rem; font-variant-numeric: tabular-nums; }
 .pruef-uhr.knapp { color: #f87171; font-weight: 700; }
 .pruef-fuss { display: flex; justify-content: center; margin-top: .8rem; }
+
+/* ---------- Dein Anmelde-Code ---------- */
+.mein-qr-knopf { padding-left: .5rem; padding-right: .5rem; }
+.mein-qr-knopf .icon { margin: 0; }
+.mein-qr { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 8, 24, .72); overflow: auto; }
+.mein-qr-karte { width: min(22rem, 100%); background: var(--card-solid); border: 1px solid var(--card-border); border-radius: 18px; padding: 1.2rem 1.3rem 1.1rem; text-align: center; color: var(--text); }
+.mein-qr-karte h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.mein-qr-karte p { margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.mein-qr-bild { width: min(13rem, 70vw); aspect-ratio: 1; margin: 0 auto; padding: .7rem; background: #fff; border-radius: 14px; box-sizing: content-box; }
+.mein-qr-bild img, .mein-qr-bild canvas { width: 100% !important; height: auto !important; display: block; }
+.mein-qr-zeilen { margin: .9rem 0 .2rem; text-align: left; font-size: .9rem; }
+.mein-qr-zeilen > div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--border); }
+.mein-qr-zeilen > div:last-child { border-bottom: 0; }
+.mein-qr-zeilen span { color: var(--muted); }
+.mein-qr-zeilen b { font-family: Menlo, monospace; font-weight: 600; word-break: break-all; text-align: right; }
+.mein-qr-hinweis { display: flex; gap: .45rem; align-items: flex-start; margin: .7rem 0 1rem; padding: .5rem .65rem; border-radius: 10px; background: rgba(252, 211, 77, .08); color: var(--yellow); font-size: .8rem; text-align: left; line-height: 1.4; }
+.mein-qr-hinweis .icon { flex: none; width: 1rem; height: 1rem; margin: .05rem 0 0; }
+.mein-qr-knoepfe { display: flex; gap: .5rem; justify-content: center; }
+@media print {
+  body.mein-qr-offen > main { display: none !important; }
+  body.mein-qr-offen > .mein-qr { display: flex !important; position: static; background: none; padding: 0; justify-content: flex-start; }
+  .mein-qr-karte { background: #fff; color: #000; border: 1px dashed #999; }
+  .mein-qr-karte p, .mein-qr-zeilen span { color: #555; }
+  .mein-qr-zeilen > div { border-color: #ddd; }
+  .mein-qr-hinweis { background: none; color: #555; padding: 0; }
+  .mein-qr-hinweis .icon, .mein-qr-knoepfe { display: none; }
+}
