@@ -1811,7 +1811,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .mein-qr-knopf .icon { margin: 0; }
 .mein-qr { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 8, 24, .72); overflow: auto; }
 .mein-qr-karte { width: min(22rem, 100%); background: var(--card-solid); border: 1px solid var(--card-border); border-radius: 18px; padding: 1.2rem 1.3rem 1.1rem; text-align: center; color: var(--text); }
-.mein-qr-karte h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.mein-qr-karte h2 { margin: 0 0 .8rem; font-size: 1.25rem; }
 .mein-qr-karte p { margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
 .mein-qr-bild { width: min(13rem, 70vw); aspect-ratio: 1; margin: 0 auto; padding: .7rem; background: #fff; border-radius: 14px; box-sizing: content-box; }
 .mein-qr-bild img, .mein-qr-bild canvas { width: 100% !important; height: auto !important; display: block; }

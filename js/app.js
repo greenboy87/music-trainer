@@ -884,9 +884,8 @@ const App = {
     ebene.setAttribute('role', 'dialog');
     ebene.setAttribute('aria-label', 'Dein Anmelde-Code');
     ebene.innerHTML = `<div class="mein-qr-karte">
-      <h2>Dein Anmelde-Code</h2>
-      ${z ? `<p>Mit einem anderen Gerät scannen, dann bist du dort sofort angemeldet.</p>
-      <div class="mein-qr-bild"></div>
+      <h2>greenboys music-trainer</h2>
+      ${z ? `<div class="mein-qr-bild"></div>
       <div class="mein-qr-zeilen">
         <div><span>Adresse</span><b>${esc(this.KURZ)}</b></div>
         <div><span>Benutzername</span><b>${esc(z.u)}</b></div>
