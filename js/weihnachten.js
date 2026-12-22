@@ -1,0 +1,534 @@
+/* Weihnachtsspiele (Tom, 22.12.2026): fünf Spiele, eigene Seite #/weihnachten/<spiel>.
+     glocken   – Glockenspiel-Echo: eine Folge hören und nachspielen, am Ende ist es ein ganzes Lied
+     schlitten – Schlittenfahrt: zu „Jingle Bells“ genau auf den Schlag über die Hindernisse springen
+     verrueckt, baum, detektiv – in weihnachtslieder.js
+   Zählen bewusst NICHT mit: keine Sterne, keine Note, nichts geht an den Server. Nur die Bestleistung steht auf dem
+   Gerät (localStorage `musiktrainer-weihnachten`). Als Banner ganz oben in der Freien Wahl, nur in der Saison (App.saisonAktiv).
+   Alle Melodien sind gemeinfrei und als Töne im Code, gespielt mit den Klängen aus ton.js. */
+const Weihnachten = {
+  SPIELE: {
+    glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', icon: 'glocke', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
+    schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', icon: 'schlitten', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
+    verrueckt: { titel: 'Verrücktes Weihnachtslied', farbe: '#f472b6', icon: 'pfeileTausch', text: 'Rückwärts, in Zeitlupe oder geklatscht: Welches Lied ist es?' },
+    baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', icon: 'baum', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
+    detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', icon: 'lupe', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
+  },
+
+  merker() { try { return JSON.parse(localStorage.getItem('musiktrainer-weihnachten')) || {}; } catch { return {}; } },
+  merken(schluessel, wert) {
+    try { localStorage.setItem('musiktrainer-weihnachten', JSON.stringify({ ...this.merker(), [schluessel]: wert })); } catch { /* privat */ }
+  },
+
+  /* Banner auf der Startseite (Freie Wahl), über der Kategorie-Leiste – bleibt bei jedem Filter sichtbar */
+  startKarten() {
+    if (!App.saisonAktiv('weihnachten')) return '';
+    return `<section class="card wn-start"><h2>Weihnachtsspiele</h2>
+      <div class="wn-karten">${Object.entries(this.SPIELE).map(([id, s]) => `
+        <a class="wn-karte" href="#/weihnachten/${id}" title="${s.text}" style="--farbe:${s.farbe}">
+          <span class="spiel-icon">${Icons.raw(s.icon)}</span>
+          <strong>${s.titel}</strong>
+        </a>`).join('')}</div></section>`;
+  },
+
+  zeigen(el, id) {
+    const s = this.SPIELE[id];
+    if (!s) { location.hash = '#/'; return; }
+    el.innerHTML = `<div class="wn-seite" style="--farbe:${s.farbe}">
+      <div class="wn-kopf"><a class="zurueck" href="#/">${Icons.raw('back')}Startseite</a><h2>${s.titel}</h2></div>
+      <div id="wn-spiel"></div></div>`;
+    const platz = document.getElementById('wn-spiel');
+    if (id === 'glocken') Glockenecho.zeigen(platz);
+    else if (id === 'schlitten') Schlittenfahrt.zeigen(platz);
+    else if (id === 'baum') Christbaum.zeigen(platz);
+    else Liederraten.zeigen(platz, id);
+  },
+};
+
+/* ---------- Glockenspiel-Echo ----------
+   Ein Lied besteht aus Zeilen, eine Zeile aus Motiven. In einer Zeile kommt jede Runde ein Motiv dazu, die nächste
+   Zeile fängt neu an – so bleibt die Folge kurz genug zum Merken. Geprüft wird nur die Tonhöhe, nicht der Rhythmus.
+   Leicht: die Glocken leuchten beim Vorspielen. Schwer: nur der erste Ton leuchtet, der Rest geht nach Gehör. */
+const Glockenecho = {
+  // Ton: [Halbtöne über c, Name, Farbe]
+  TOENE: { c: [0, 'c', '#f87171'], d: [2, 'd', '#fb923c'], e: [4, 'e', '#facc15'], f: [5, 'f', '#4ade80'], g: [7, 'g', '#22d3ee'], a: [9, 'a', '#a78bfa'], C: [12, 'c²', '#f472b6'] },
+  GRUND: 72,
+  /* zeilen: Motive als „Ton:Dauer“ in Schlägen; ganz: Reihenfolge der Zeilen beim Vorspielen am Schluss */
+  LIEDER: {
+    jingle: { titel: 'Jingle Bells', bpm: 150, ganz: [0, 1, 2, 3], zeilen: [
+      ['e:1 e:1 e:2', 'e:1 e:1 e:2'], ['e:1 g:1', 'c:1.5 d:.5 e:4'],
+      ['f:1 f:1 f:1.5 f:.5', 'f:1 e:1 e:1 e:.5 e:.5'], ['g:1 g:1', 'f:1 d:1 c:4']] },
+    morgen: { titel: 'Morgen kommt der Weihnachtsmann', bpm: 132, ganz: [0, 1, 2, 2, 0, 1], zeilen: [
+      ['c:1 c:1 g:1 g:1', 'a:1 a:1 g:2'], ['f:1 f:1 e:1 e:1', 'd:1 d:1 c:2'], ['g:1 g:1 f:1 f:1', 'e:1 e:1 d:2']] },
+    kinderlein: { titel: 'Ihr Kinderlein, kommet', bpm: 84, ganz: [0, 1, 0, 1, 2, 3, 4, 5], zeilen: [
+      ['g:.5 g:1 e:.5 g:.5', 'g:1 e:.5'], ['g:.5 f:1', 'd:.5 f:.5 e:1.5'], ['e:.5 d:1 d:.5 d:.5', 'f:1 f:.5 f:.5'],
+      ['e:1 e:.5', 'e:.5 a:1.5'], ['g:.5 g:1 g:.5 g:.5', 'C:1 g:.5'], ['e:.5 g:1', 'f:.5 d:.5 c:1.5']] },
+  },
+  lied: 'jingle',
+  schwer: false,
+
+  noten(motiv) { return motiv.split(' ').map(x => { const [t, d] = x.split(':'); return { t, d: Number(d) }; }); },
+  toeneVon(l) { const da = new Set(l.zeilen.flat().flatMap(m => this.noten(m).map(n => n.t))); return Object.keys(this.TOENE).filter(t => da.has(t)); },
+  /* Alle Runden eines Lieds: Zeile 1 Motiv 1, Zeile 1 Motiv 1+2, Zeile 2 Motiv 1 … */
+  runden(l) { return l.zeilen.flatMap(z => z.map((_, i) => z.slice(0, i + 1).flatMap(m => this.noten(m)))); },
+
+  zeigen(el) {
+    this.el = el;
+    this.lauf = 0;
+    this.phase = 'wahl';
+    el.innerHTML = `
+      <section class="card wn-glocken">
+        <div class="wn-zeile">
+          <div class="wn-wahl" role="group" aria-label="Lied">${Object.entries(this.LIEDER).map(([id, l]) => `<button type="button" data-lied="${id}">${l.titel}</button>`).join('')}</div>
+          <div class="wn-wahl" role="group" aria-label="Schwierigkeit">
+            <button type="button" data-schwer="0" title="Die Glocken leuchten beim Vorspielen">Leicht</button>
+            <button type="button" data-schwer="1" title="Nur die erste Glocke leuchtet, der Rest geht nach Gehör">Schwer</button></div>
+        </div>
+        <p class="wn-meldung" aria-live="polite"></p>
+        <div class="wn-balken"><span></span></div>
+        <div class="wn-gestell"></div>
+        <div class="wn-knoepfe"><button type="button" class="primary" id="wn-los"></button><button type="button" id="wn-nochmal">${Icons.raw('volume')}Nochmal hören</button></div>
+      </section>`;
+    el.querySelectorAll('[data-lied]').forEach(b => b.addEventListener('click', () => { this.lied = b.dataset.lied; this.bereit(); }));
+    el.querySelectorAll('[data-schwer]').forEach(b => b.addEventListener('click', () => { this.schwer = b.dataset.schwer === '1'; this.bereit(); }));
+    el.querySelector('#wn-los').addEventListener('click', () => (this.phase === 'wahl' || this.phase === 'fertig' ? this.start() : this.bereit()));
+    el.querySelector('#wn-nochmal').addEventListener('click', () => { if (this.phase === 'spielen') this.vorspielen(); });
+    const taste = e => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const g = this.el.querySelectorAll('.wn-glocke')[Number(e.key) - 1];
+      if (g) this.schlag(g.dataset.ton);
+    };
+    document.addEventListener('keydown', taste);
+    App.beimAufraeumen(() => { this.lauf++; document.removeEventListener('keydown', taste); });
+    this.bereit();
+  },
+
+  /* Zurück zur Auswahl: Glocken des gewählten Lieds aufhängen, frei ausprobieren erlaubt */
+  bereit() {
+    this.lauf++;
+    Ton.stopp();
+    this.phase = 'wahl';
+    const l = this.LIEDER[this.lied];
+    this.el.querySelectorAll('[data-lied]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lied === this.lied)));
+    this.el.querySelectorAll('[data-schwer]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.schwer === '1') === this.schwer)));
+    this.el.querySelector('.wn-gestell').innerHTML = this.toeneVon(l).map((t, i) => `
+      <button type="button" class="wn-glocke" data-ton="${t}" style="--ton:${this.TOENE[t][2]};--gross:${1 - i * 0.045}" aria-label="Glocke ${this.TOENE[t][1]}">
+        <svg viewBox="0 0 100 120" aria-hidden="true"><path class="band" d="M50 0V16"/><circle class="kloeppel" cx="50" cy="103" r="9"/>
+          <path class="koerper" d="M50 12c-20 0-27 16-28 36-1 21-5 32-14 42-3 4-1 8 4 8h76c5 0 7-4 4-8-9-10-13-21-14-42-1-20-8-36-28-36z"/>
+          <path class="glanz" d="M38 26c-6 7-7 18-8 32"/></svg>
+        <span>${this.TOENE[t][1]}</span></button>`).join('');
+    this.el.querySelectorAll('.wn-glocke').forEach(g => {
+      g.addEventListener('pointerdown', e => { e.preventDefault(); this.schlag(g.dataset.ton); });
+      g.addEventListener('click', e => { if (e.detail === 0) this.schlag(g.dataset.ton); });   // Tastatur
+    });
+    const best = Weihnachten.merker()[this.schluessel()];
+    this.melde(best === undefined ? 'Probier die Glocken aus!' : `Dein bestes Ergebnis: ${this.fehlerText(best)}.`);
+    this.balken(0);
+    this.knoepfe();
+  },
+  schluessel() { return `glocken-${this.lied}-${this.schwer ? 'schwer' : 'leicht'}`; },
+  fehlerText(n) { return n === 0 ? 'ohne Fehler' : n === 1 ? '1 Fehler' : `${n} Fehler`; },
+  melde(text, art = '') { const m = this.el.querySelector('.wn-meldung'); m.textContent = text; m.className = `wn-meldung ${art}`; },
+  balken(anteil) { this.el.querySelector('.wn-balken span').style.width = `${anteil * 100}%`; },
+  knoepfe() {
+    const los = this.el.querySelector('#wn-los');
+    los.textContent = this.phase === 'wahl' ? 'Los geht’s' : this.phase === 'fertig' ? 'Nochmal spielen' : 'Abbrechen';
+    los.classList.toggle('primary', this.phase === 'wahl' || this.phase === 'fertig');
+    this.el.querySelector('#wn-nochmal').disabled = this.phase !== 'spielen';
+    this.el.querySelector('.wn-gestell').classList.toggle('hoeren', this.phase === 'hoeren');
+  },
+
+  start() {
+    this.folgen = this.runden(this.LIEDER[this.lied]);
+    this.nr = 0;
+    this.fehler = 0;
+    this.vorspielen(400);
+  },
+  klang(t, zeit) { Ton.anschlag(this.GRUND + this.TOENE[t][0], 'glockenspiel', zeit); },
+  schwingen(t, art = '') {
+    const g = this.el.querySelector(`.wn-glocke[data-ton="${t}"]`);
+    if (!g) return;
+    g.classList.remove('schwingt', 'falsch');
+    void g.offsetWidth;             // Animation neu starten, auch bei gleichen Tönen hintereinander
+    g.classList.add('schwingt');
+    if (art) g.classList.add(art);
+    clearTimeout(g.uhr);
+    g.uhr = setTimeout(() => g.classList.remove('schwingt', 'falsch'), 420);
+  },
+  spaeter(fn, ms) { const l = this.lauf; App.spaeter(() => { if (l === this.lauf) fn(); }, ms); },
+
+  /* Folge abspielen; leuchtet(i) sagt, welche Glocken dabei schwingen */
+  abspielen(noten, leuchtet, danach, warten = 0) {
+    const schlag = 60 / this.LIEDER[this.lied].bpm;
+    const t0 = Ton.jetzt() + warten / 1000 + 0.1;
+    let t = 0;
+    noten.forEach((n, i) => {
+      this.klang(n.t, t0 + t);
+      if (leuchtet(i)) this.spaeter(() => this.schwingen(n.t), warten + 100 + t * 1000);
+      t += n.d * schlag;
+    });
+    this.spaeter(danach, warten + 100 + (t - noten.at(-1).d * schlag) * 1000 + 450);
+  },
+  vorspielen(warten = 0) {
+    this.lauf++;
+    Ton.stopp();
+    this.phase = 'hoeren';
+    this.stelle = 0;
+    this.melde('Hör gut zu …');
+    this.knoepfe();
+    this.abspielen(this.folgen[this.nr], i => !this.schwer || i === 0, () => {
+      this.phase = 'spielen';
+      this.melde(`Du bist dran: ${this.folgen[this.nr].length} Töne`, 'dran');
+      this.knoepfe();
+    }, warten);
+  },
+
+  schlag(t) {
+    if (this.phase === 'hoeren') return;
+    if (this.phase !== 'spielen') { this.klang(t); this.schwingen(t); return; }
+    const folge = this.folgen[this.nr];
+    this.klang(t);
+    if (folge[this.stelle].t !== t) {
+      this.fehler++;
+      this.schwingen(t, 'falsch');
+      this.phase = 'hoeren';
+      this.melde('Fast! Hör nochmal zu.', 'daneben');
+      this.knoepfe();
+      this.spaeter(() => this.vorspielen(), 1000);
+      return;
+    }
+    this.schwingen(t);
+    this.stelle++;
+    if (this.stelle < folge.length) { this.melde(`Noch ${folge.length - this.stelle}`, 'dran'); return; }
+    this.nr++;
+    this.balken(this.nr / this.folgen.length);
+    this.phase = 'hoeren';
+    this.knoepfe();
+    this.melde('Richtig!', 'gut');
+    this.spaeter(() => (this.nr < this.folgen.length ? this.vorspielen() : this.finale()), 900);
+  },
+
+  finale() {
+    const l = this.LIEDER[this.lied];
+    const k = this.schluessel(), alt = Weihnachten.merker()[k];
+    if (alt === undefined || this.fehler < alt) Weihnachten.merken(k, this.fehler);
+    this.melde(`Geschafft, ${this.fehlerText(this.fehler)}! Das war „${l.titel}“:`, 'gut');
+    this.abspielen(l.ganz.flatMap(z => l.zeilen[z].flatMap(m => this.noten(m))), () => true, () => {
+      this.phase = 'fertig';
+      this.melde(`„${l.titel}“ geschafft, ${this.fehlerText(this.fehler)}!`, 'gut');
+      this.knoepfe();
+    }, 700);
+  },
+};
+
+/* ---------- Schlittenfahrt ----------
+   Die Uhr ist der Ton (AudioContext), abzüglich der Verzögerung bis zum Lautsprecher: was man hört, sieht und tippt,
+   hat dieselbe Zeit. Ein Hindernis steht genau auf dem Schlag am Absprung (leuchtender Streifen im Schnee); der
+   Schlitten ist eine halbe Sprungdauer später genau darüber. */
+const Schlittenfahrt = {
+  /* muster: Schläge mit Hindernis je Takt, der Reihe nach wiederholt */
+  STUFEN: [
+    { name: 'Gemütlich', bpm: 88, muster: [[0, 2]], strophe: false },
+    { name: 'Flott', bpm: 108, muster: [[0, 2], [0, 1, 2], [0, 2], [0, 2, 3]], strophe: true },
+    { name: 'Rasant', bpm: 132, muster: [[0, 1, 2], [0, 2, 3], [0, 1, 2, 3], [0, 2]], strophe: true },
+  ],
+  FENSTER: 0.17,      // so weit darf man neben dem Schlag liegen (Sekunden)
+  GENAU: 0.07,
+  /* Melodie je Takt: „Halbton über c²:Dauer“ */
+  STROPHE: ['-5:1 4:1 2:1 0:1', '-5:3 -5:.5 -5:.5', '-5:1 4:1 2:1 0:1', '-3:4', '-3:1 5:1 4:1 2:1', '-1:4', '7:1 7:1 5:1 2:1', '4:4'],
+  STROPHE_AKKORDE: 'C C C F F G G C'.split(' '),
+  REFRAIN: ['4:1 4:1 4:2', '4:1 4:1 4:2', '4:1 7:1 0:1.5 2:.5', '4:4', '5:1 5:1 5:1.5 5:.5', '5:1 4:1 4:1 4:.5 4:.5', '4:1 2:1 2:1 4:1', '2:2 7:2',
+    '4:1 4:1 4:2', '4:1 4:1 4:2', '4:1 7:1 0:1.5 2:.5', '4:4', '5:1 5:1 5:1.5 5:.5', '5:1 4:1 4:1 4:.5 4:.5', '7:1 7:1 5:1 2:1', '0:4'],
+  REFRAIN_AKKORDE: 'C C C C F C D G C C C C F C G C'.split(' '),
+  AKKORDE: { C: [48, 60, 64, 67], F: [41, 60, 65, 69], G: [43, 59, 62, 67], D: [50, 60, 62, 66] },
+  stufe: 0,
+
+  zeigen(el) {
+    this.el = el;
+    this.laeuft = false;
+    el.innerHTML = `
+      <section class="card wn-schlitten">
+        <div class="wn-buehne"><canvas aria-label="Schlittenfahrt: im Takt tippen"></canvas>
+          <div class="wn-anzeige"><span id="wn-geschenke"></span><button type="button" class="small" id="wn-stopp" hidden>Abbrechen</button></div>
+          <div class="wn-ruf" aria-hidden="true"></div>
+          <div class="wn-tafel"></div>
+        </div>
+      </section>`;
+    this.canvas = el.querySelector('canvas');
+    this.buehne = el.querySelector('.wn-buehne');
+    const groesse = () => {
+      const r = this.buehne.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      this.b = r.width; this.h = r.height;
+      this.canvas.width = Math.round(r.width * d); this.canvas.height = Math.round(r.height * d);
+      this.canvas.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+    };
+    groesse();
+    window.addEventListener('resize', groesse);
+    this.flocken = Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2, v: 0.04 + Math.random() * 0.07 }));
+    this.buehne.addEventListener('pointerdown', e => { if (e.target.closest('button') || !this.laeuft) return; e.preventDefault(); this.tippen(); });
+    const taste = e => {
+      if (!this.laeuft || e.repeat || (e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'Enter')) return;
+      e.preventDefault();
+      this.tippen();
+    };
+    const weg = () => { if (document.hidden && this.laeuft) this.abbrechen(); };   // Sperrbildschirm, anderer Tab
+    document.addEventListener('keydown', taste);
+    document.addEventListener('visibilitychange', weg);
+    el.querySelector('#wn-stopp').addEventListener('click', () => this.abbrechen());
+    let bild = 0;
+    const schritt = () => { this.zeichnen(); bild = requestAnimationFrame(schritt); };
+    App.beimAufraeumen(() => {
+      cancelAnimationFrame(bild); this.beenden();
+      window.removeEventListener('resize', groesse);
+      document.removeEventListener('keydown', taste);
+      document.removeEventListener('visibilitychange', weg);
+    });
+    this.reihe = [];
+    this.zustand();
+    this.tafel();
+    schritt();
+  },
+
+  zustand() { this.sprung = -9; this.rumpel = -9; this.treffer = 0; this.genau = 0; this.serie = 0; this.beste = 0; },
+
+  tafel(ergebnis = '') {
+    const t = this.el.querySelector('.wn-tafel');
+    t.hidden = false;
+    t.innerHTML = `${ergebnis || '<p>Tippe genau auf den Schlag, wenn ein Hindernis den leuchtenden Streifen erreicht.</p>'}
+      <div class="wn-wahl" role="group" aria-label="Tempo">${this.STUFEN.map((s, i) => {
+        const best = Weihnachten.merker()[`schlitten-${i}`];
+        return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${best === undefined ? 'neu' : `Rekord ${best}`}</small></button>`;
+      }).join('')}</div>
+      <button type="button" class="primary" id="wn-fahrt">${ergebnis ? 'Nochmal fahren' : 'Losfahren'}</button>`;
+    t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
+      this.stufe = Number(b.dataset.stufe);
+      t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    t.querySelector('#wn-fahrt').addEventListener('click', () => this.start());
+    this.el.querySelector('#wn-stopp').hidden = true;
+  },
+
+  start() {
+    const s = this.STUFEN[this.stufe];
+    this.schlag = 60 / s.bpm;
+    this.sprungDauer = Math.min(0.44, this.schlag * 0.88);
+    this.zustand();
+    const takte = [...(s.strophe ? this.STROPHE : []), ...this.REFRAIN];
+    const akkorde = [...(s.strophe ? this.STROPHE_AKKORDE : []), ...this.REFRAIN_AKKORDE];
+    this.ende = (takte.length + 1) * 4 * this.schlag;       // ein Takt Vorzähler
+    // Letzter Takt bleibt frei zum Ausgleiten
+    this.reihe = takte.slice(0, -1).flatMap((_, i) => s.muster[i % s.muster.length].map(b => ({ zeit: (4 + i * 4 + b) * this.schlag, art: (i + b) % 3, stand: '' })));
+    /* Alle Klänge als Liste nach Zeit, geplant wird immer nur ein Stück voraus */
+    const k = [];
+    for (let b = 0; b < 4; b++) k.push([b, () => Ton.klick(this.vor(b), b === 0)]);
+    takte.forEach((takt, i) => {
+      let b = 4 + i * 4;
+      takt.split(' ').forEach(n => {
+        const [m, d] = n.split(':').map(Number), bei = b;
+        k.push([bei, () => { this.ton(72 + m, 'glockenspiel', bei, 1, d); this.ton(72 + m, 'klavier', bei, 0.55, d); }]);
+        b += d;
+      });
+      const [bass, ...rest] = this.AKKORDE[akkorde[i]], a = 4 + i * 4;
+      [0, 2].forEach(v => k.push([a + v, () => this.ton(v ? bass + 7 : bass, 'klavier', a + v, 0.8, 0.9)]));
+      [1, 3].forEach(v => k.push([a + v, () => rest.forEach(m => this.ton(m, 'klavier', a + v, 0.22, 0.5))]));
+      for (let v = 0; v < 4; v += 0.5) k.push([a + v, () => this.schelle(a + v, v % 1 ? 0.45 : 1)]);
+    });
+    this.klaenge = k.sort((x, y) => x[0] - y[0]);
+    Ton.stopp();
+    this.t0 = Ton.jetzt() + 0.35;
+    this.laeuft = true;
+    this.el.querySelector('.wn-tafel').hidden = true;
+    this.el.querySelector('#wn-stopp').hidden = false;
+    this.stand();
+    clearInterval(this.uhr);
+    this.uhr = setInterval(() => this.planen(), 60);
+    this.planen();
+  },
+  /* Sekunden ab jetzt bis zu Schlag b (Ton.klick rechnet relativ und legt selbst 0,02 s drauf) */
+  vor(b) { return Math.max(0, this.t0 + b * this.schlag - Ton.jetzt() - 0.02); },
+  ton(midi, klang, b, laut, dauer) {
+    const t = this.t0 + b * this.schlag;
+    Ton.anschlag(midi, klang, t, laut)(t + dauer * this.schlag * 0.95);
+  },
+  /* Schellenkranz: kurzes, sehr hohes Rauschen */
+  schelle(b, laut) {
+    const c = Ton.audio(), t = this.t0 + b * this.schlag;
+    const q = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    q.buffer = Ton.rauschen();
+    f.type = 'bandpass'; f.frequency.value = 8200; f.Q.value = 3;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16 * laut, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    q.connect(f).connect(g).connect(Ton.ausgang);
+    q.start(t); q.stop(t + 0.14);
+  },
+  planen() {
+    const bis = (Ton.jetzt() - this.t0 + 0.35) / this.schlag;
+    while (this.klaenge.length && this.klaenge[0][0] <= bis) this.klaenge.shift()[1]();
+  },
+
+  /* Zeit im Lied, so wie man es gerade hört */
+  zeit() { return Ton.jetzt() - Ton.verzoegerung() - this.t0; },
+
+  tippen() {
+    const t = this.zeit();
+    if (t - this.sprung < this.sprungDauer * 0.8) return;     // noch in der Luft
+    this.sprung = t;
+    const ziel = this.reihe.filter(h => !h.stand && Math.abs(h.zeit - t) <= this.FENSTER).sort((a, b) => Math.abs(a.zeit - t) - Math.abs(b.zeit - t))[0];
+    if (!ziel) { this.serie = 0; if (t > 3 * this.schlag) this.ruf('zu früh', 'daneben'); return; }
+    ziel.stand = 'gut';
+    this.treffer++;
+    this.beste = Math.max(this.beste, ++this.serie);
+    const genau = Math.abs(ziel.zeit - t) <= this.GENAU;
+    if (genau) this.genau++;
+    this.ruf(this.serie >= 5 && this.serie % 5 === 0 ? `${this.serie} in Folge!` : genau ? 'Genau!' : 'Gut', genau ? 'genau' : 'gut');
+    this.stand();
+  },
+  ruf(text, art) {
+    const r = this.el.querySelector('.wn-ruf');
+    r.textContent = text;
+    r.className = 'wn-ruf';
+    void r.offsetWidth;
+    r.className = `wn-ruf zeigt ${art}`;
+  },
+  stand() { this.el.querySelector('#wn-geschenke').textContent = this.laeuft ? `${this.treffer} / ${this.reihe.length} Geschenke` : ''; },
+
+  beenden() {
+    this.laeuft = false;
+    clearInterval(this.uhr);
+    this.klaenge = [];
+  },
+  abbrechen() { this.beenden(); Ton.stopp(); this.reihe = []; this.stand(); this.tafel(); },
+  fertig() {
+    this.beenden();
+    const k = `schlitten-${this.stufe}`, alt = Weihnachten.merker()[k], n = this.reihe.length;
+    const rekord = alt === undefined || this.treffer > alt;
+    if (rekord) Weihnachten.merken(k, this.treffer);
+    const anteil = this.treffer / n;
+    const lob = anteil === 1 ? 'Perfekte Fahrt!' : anteil >= 0.85 ? 'Super gefahren!' : anteil >= 0.6 ? 'Gute Fahrt!' : 'Ganz schön holprig!';
+    this.reihe = [];
+    this.stand();
+    this.tafel(`<h3>${lob}</h3><p><strong>${this.treffer} von ${n}</strong> Geschenken${rekord && alt !== undefined ? ' – neuer Rekord!' : ''}<br>${this.genau}-mal ganz genau, ${this.beste} in Folge</p>`);
+  },
+
+  /* ---------- Bild ---------- */
+  zeichnen() {
+    const g = this.canvas.getContext('2d'), { b, h } = this;
+    if (!b) return;
+    const jetzt = performance.now() / 1000;
+    const t = this.laeuft ? this.zeit() : -9;
+    if (this.laeuft) {
+      this.reihe.forEach(x => { if (!x.stand && t > x.zeit + this.FENSTER) { x.stand = 'weg'; this.serie = 0; this.rumpel = t; this.ruf('Rumms!', 'daneben'); } });
+      if (t > this.ende) { this.fertig(); return; }
+    }
+    const tempo = Math.min(460, Math.max(250, b * 0.42));
+    if (this.laeuft) this.weg = t * tempo; else this.weg = (this.weg || 0) + 0.6;
+    const weg = this.weg, boden = h * 0.78, mass = Math.min(1, Math.max(0.68, b / 800));
+
+    const himmel = g.createLinearGradient(0, 0, 0, h);
+    himmel.addColorStop(0, '#0b1033'); himmel.addColorStop(0.6, '#2c2a6b'); himmel.addColorStop(1, '#6d5bb0');
+    g.fillStyle = himmel; g.fillRect(0, 0, b, h);
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    for (let i = 0; i < 40; i++) g.fillRect((i * 137.5) % b, (i * 61.8) % (h * 0.5), i % 5 ? 1.4 : 2.4, i % 5 ? 1.4 : 2.4);
+    g.fillStyle = '#fef3c7'; g.beginPath(); g.arc(b * 0.84, h * 0.2, h * 0.075, 0, 7); g.fill();
+    // Hügel in zwei Ebenen, die vordere mit Tannen
+    [[0.12, 0.6, '#4a4590', 0.07, 210], [0.35, 0.7, '#8f8bd0', 0.045, 150]].forEach(([mal, y, farbe, hoch, breit]) => {
+      g.fillStyle = farbe; g.beginPath(); g.moveTo(0, h);
+      for (let x = 0; x <= b + 12; x += 12) g.lineTo(x, h * y + Math.sin((x + weg * mal) / breit) * h * hoch);
+      g.lineTo(b, h); g.fill();
+    });
+    const abstand = 170, versatz = weg * 0.35;
+    for (let i = Math.floor(versatz / abstand); i * abstand - versatz < b + 80; i++) this.tanne(g, i * abstand - versatz + (((i * 53) % 60) + 60) % 60, boden + 4, 0.55 + (((i * 7) % 5) + 5) % 5 * 0.09, '#2f5d57');
+    // Schnee
+    const schnee = g.createLinearGradient(0, boden, 0, h);
+    schnee.addColorStop(0, '#ffffff'); schnee.addColorStop(1, '#c7d2fe');
+    g.fillStyle = schnee; g.fillRect(0, boden, b, h);
+    g.strokeStyle = 'rgba(129,140,248,.35)'; g.lineWidth = 2;
+    for (let x = -(((weg % 90) + 90) % 90); x < b; x += 90) { g.beginPath(); g.moveTo(x, boden + (h - boden) * 0.55); g.lineTo(x + 34, boden + (h - boden) * 0.55); g.stroke(); }
+
+    // Absprung und Schlitten
+    const sx = Math.max(62, b * 0.2), halb = (this.sprungDauer || 0.44) / 2, absprung = sx + halb * tempo;
+    if (this.laeuft) {
+      const puls = 1 - ((t / this.schlag) % 1 + 1) % 1;
+      g.fillStyle = `rgba(245,158,11,${0.35 + puls * 0.55})`;
+      g.beginPath(); g.ellipse(absprung, boden + 9, 24 * mass + puls * 6, 6, 0, 0, 7); g.fill();
+      this.reihe.forEach(x => {
+        const px = absprung + (x.zeit - t) * tempo;
+        if (px > -60 && px < b + 60) this.hindernis(g, px, boden + 5, x, mass, t);
+      });
+      if (t < 4 * this.schlag && t > -0.1) {
+        g.fillStyle = '#fff'; g.font = `800 ${h * 0.22}px system-ui, sans-serif`; g.textAlign = 'center';
+        g.fillText(String(Math.max(1, Math.floor(t / this.schlag) + 1)), b / 2, h * 0.45);
+      }
+    }
+    const s = this.laeuft ? (t - this.sprung) / this.sprungDauer : 2;
+    const hoch = s >= 0 && s <= 1 ? Math.sin(s * Math.PI) : 0;
+    const r = this.laeuft ? t - this.rumpel : 9;
+    const kipp = r < 0.4 ? Math.sin(r * 40) * 0.16 * (1 - r / 0.4) : hoch ? (s - 0.5) * 0.35 : Math.sin(jetzt * 6) * 0.012;
+    this.schlitten(g, sx, boden + 8 - hoch * 74 * mass, mass, kipp);
+
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    this.flocken.forEach(f => {
+      const y = (f.y + jetzt * f.v) % 1, x = ((f.x * b - weg * 0.25 + Math.sin(jetzt + f.y * 9) * 8) % b + b) % b;
+      g.beginPath(); g.arc(x, y * h, f.r, 0, 7); g.fill();
+    });
+  },
+  tanne(g, x, y, m, farbe) {
+    g.fillStyle = '#4b2e1e'; g.fillRect(x - 4 * m, y - 14 * m, 8 * m, 14 * m);
+    [[34, 12, 44], [27, 36, 40], [19, 60, 36]].forEach(([w, u, hh]) => {
+      g.fillStyle = farbe; g.beginPath(); g.moveTo(x - w * m, y - u * m); g.lineTo(x, y - (u + hh) * m); g.lineTo(x + w * m, y - u * m); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(x - w * 0.34 * m, y - (u + hh * 0.66) * m); g.lineTo(x, y - (u + hh) * m); g.lineTo(x + w * 0.34 * m, y - (u + hh * 0.66) * m); g.fill();
+    });
+  },
+  /* Hindernis: Schneemann, Baumstamm oder Zuckerstange; übersprungen fliegt ein Geschenk nach oben */
+  hindernis(g, x, y, was, m, t) {
+    g.save(); g.translate(x, y); g.scale(m, m);
+    if (was.stand === 'weg') g.rotate(0.5);
+    if (was.art === 0) {
+      g.fillStyle = '#f8fafc'; g.strokeStyle = '#94a3b8'; g.lineWidth = 1.5;
+      [[0, -13, 14], [0, -34, 10]].forEach(k => { g.beginPath(); g.arc(...k, 0, 7); g.fill(); g.stroke(); });
+      g.fillStyle = '#1e293b'; g.fillRect(-9, -46, 18, 3); g.fillRect(-6, -56, 12, 11);
+      g.beginPath(); g.arc(-3.5, -36, 1.5, 0, 7); g.arc(3.5, -36, 1.5, 0, 7); g.fill();
+      g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(0, -34); g.lineTo(-10, -31.5); g.lineTo(0, -30.5); g.fill();
+    } else if (was.art === 1) {
+      g.fillStyle = '#7c4a2a'; g.beginPath(); g.roundRect(-22, -22, 44, 22, 8); g.fill();
+      g.fillStyle = '#e7c49a'; g.beginPath(); g.ellipse(18, -11, 6, 11, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-20, -26, 36, 8, 4); g.fill();
+    } else {
+      const stange = () => { g.beginPath(); g.moveTo(-7, 0); g.lineTo(-7, -34); g.arc(2, -34, 9, Math.PI, 0); g.lineTo(11, -28); g.stroke(); };
+      g.lineCap = 'round';
+      g.strokeStyle = '#b91c1c'; g.lineWidth = 11; stange();
+      g.strokeStyle = '#fff'; g.lineWidth = 8.5; stange();
+      g.lineCap = 'butt'; g.strokeStyle = '#ef4444'; g.setLineDash([6, 6]); stange(); g.setLineDash([]);
+    }
+    g.restore();
+    if (was.stand === 'gut') {
+      const s = Math.max(0, t - was.zeit);
+      g.save(); g.globalAlpha = Math.max(0, 1 - s * 1.3); g.translate(x, y - 60 * m - s * 90); this.geschenk(g, 0, 0, 20 * m, '#ef4444'); g.restore();
+    }
+  },
+  geschenk(g, x, y, a, farbe) {
+    g.fillStyle = farbe; g.fillRect(x - a / 2, y - a, a, a);
+    g.fillStyle = '#fde68a'; g.fillRect(x - a * 0.09, y - a, a * 0.18, a); g.fillRect(x - a / 2, y - a * 0.6, a, a * 0.18);
+    g.strokeStyle = '#fde68a'; g.lineWidth = a * 0.1;
+    g.beginPath(); g.ellipse(x - a * 0.17, y - a * 1.1, a * 0.17, a * 0.1, 0.5, 0, 7); g.ellipse(x + a * 0.17, y - a * 1.1, a * 0.17, a * 0.1, -0.5, 0, 7); g.stroke();
+  },
+  schlitten(g, x, y, m, kipp) {
+    g.save(); g.translate(x, y); g.scale(m, m); g.rotate(kipp);
+    g.lineCap = 'round'; g.strokeStyle = '#78350f'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(-46, 0); g.lineTo(38, 0); g.quadraticCurveTo(58, -2, 54, -22); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.moveTo(-28, 0); g.lineTo(-28, -14); g.moveTo(18, 0); g.lineTo(18, -14); g.stroke();
+    g.fillStyle = '#dc2626'; g.beginPath(); g.roundRect(-46, -23, 88, 11, 5); g.fill();
+    this.geschenk(g, -33, -23, 20, '#22c55e'); this.geschenk(g, -14, -23, 16, '#8b5cf6');
+    // Kind mit Mütze und Schal
+    g.fillStyle = '#2563eb'; g.beginPath(); g.roundRect(0, -53, 22, 32, 9); g.fill();
+    g.strokeStyle = '#1e3a8a'; g.lineWidth = 8; g.beginPath(); g.moveTo(12, -26); g.lineTo(34, -26); g.stroke();
+    g.strokeStyle = '#2563eb'; g.lineWidth = 6; g.beginPath(); g.moveTo(14, -44); g.lineTo(32, -36); g.stroke();
+    g.fillStyle = '#fcd7b6'; g.beginPath(); g.arc(12, -63, 11, 0, 7); g.fill();
+    g.fillStyle = '#1e293b'; g.beginPath(); g.arc(17, -63, 1.6, 0, 7); g.fill();
+    g.strokeStyle = '#b91c1c'; g.lineWidth = 2; g.beginPath(); g.arc(15, -60, 4, 0.3, 1.6); g.stroke();
+    g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -67); g.quadraticCurveTo(6, -86, -14, -84); g.quadraticCurveTo(16, -96, 24, -67); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-2, -71, 28, 6, 3); g.fill(); g.beginPath(); g.arc(-15, -83, 5, 0, 7); g.fill();
+    g.strokeStyle = '#facc15'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -51); g.lineTo(20, -51); g.moveTo(3, -51); g.lineTo(-14, -47 + kipp * 20); g.stroke();
+    g.restore();
+  },
+};

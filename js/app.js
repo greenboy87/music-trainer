@@ -385,6 +385,7 @@ const App = {
     else if (art === 'pruefung') Pruefungsseite.zeigen(this.el, id);
     else if (art === 'pruefen') Pruefen.zeigen(this.el);
     else if (art === 'klavierpruefung') Klavierpruefung.zeigen(this.el, id);
+    else if (art === 'weihnachten') Weihnachten.zeigen(this.el, id);
     else if (art === 'drumgrooves') Drumgrooves.zeigen(this.el);
     else if (art === 'groovefill') Drumgrooves.zeigen(this.el, 'fill');
     else if (art === 'drumgrooves2') Drumgrooves.zeigen(this.el, 'part2');
@@ -406,7 +407,7 @@ const App = {
      Scrollen das Vollbild sowieso. Klavier, Schlagzeug, Songbaukasten haben ihren eigenen Knopf.
      Ist das Vollbild an, bleibt der Knopf überall sichtbar, damit man es wieder beenden kann.
      Er steht links in der Gruppe – ein-/ausblenden verschiebt nichts. */
-  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'pruefen', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning']),
+  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'pruefen', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning', 'weihnachten']),
   vollbildKnopf() {
     const k = document.getElementById('btn-vollbild');
     if (!k || !Vollbild.moeglich()) return;
@@ -715,7 +716,7 @@ const App = {
           <button type="button" data-ansicht="frei" aria-pressed="${!pfad}" title="Freie Wahl: alle Spiele zum freien Auswählen">Freie Wahl</button>
         </div>
       </div>
-      ${pfad ? '' : this.kategorienLeiste(bereiche)}
+      ${pfad ? '' : Weihnachten.startKarten() + this.kategorienLeiste(bereiche)}
       ${pfad ? `<h2 class="bereich-titel">Wähle eine Kategorie</h2>${Lernpfad.kacheln()}` : `
       <div class="spiele-alle${this.beschreibungen() ? '' : ' ohne-texte'}${this.sterneZeigen() ? '' : ' ohne-sterne'}">
       ${bereiche.map(b => `<section class="bereich-block" id="${this.katId(b)}" style="--farbe:${Lernpfad.schritte(b)[0]?.farbe || 'var(--accent)'}">

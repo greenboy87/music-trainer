@@ -202,6 +202,14 @@ Weihnachtsspiele und -songs bekommen `saison: 'weihnachten'` (SPIELE-Eintrag ode
 (`App.spiele()` statt `SPIELE` auf der Startseite). Direkte Links funktionieren weiter. Tom will das für ALLE
 künftigen Weihnachtssachen.
 
+## Weihnachtsspiele (seit v266, `js/weihnachten.js`, `js/weihnachtslieder.js`)
+Fünf Spiele unter `#/weihnachten/<id>`: `glocken` (Echo mit 5–7 Glocken), `schlitten` (Sprung auf den Schlag zu Jingle Bells,
+Uhr = AudioContext minus `Ton.verzoegerung()`), `verrueckt` (verfremdetes Lied erkennen, Beamer), `baum` (Noten lesen,
+15 Kugeln, Bild speichern), `detektiv` (Lied an den Noten erkennen). Banner `Weihnachten.startKarten()` ganz oben in der
+Freien Wahl, über der Kategorie-Leiste, nur in der Saison. Zählen bewusst nicht: nicht in `SPIELE`, keine Sterne, nichts an
+den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrainer-weihnachten`). Neue Lieder in
+`Weihnachtslieder.LISTE` (nur gemeinfreie, Takte müssen aufgehen, ohne Vorzeichen).
+
 ## Piano: Lieder
 `js/klavierpruefung.js` kann mehrere Lieder (`Klavierpruefung.LIEDER`, Route `#/klavierpruefung/<id>`):
 `in-the-end` (geschützt vom Worker, mit Wiederholung) und `jingle-bells` (gemeinfrei, Noten offen im Code; Toms
