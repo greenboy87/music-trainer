@@ -605,13 +605,13 @@ const Schlittenfahrt = {
     g.fillStyle = '#2563eb'; g.beginPath(); g.roundRect(0, -53, 22, 32, 9); g.fill();
     g.strokeStyle = '#1e3a8a'; g.lineWidth = 8; g.beginPath(); g.moveTo(12, -26); g.lineTo(34, -26); g.stroke();
     g.strokeStyle = '#2563eb'; g.lineWidth = 6; g.beginPath(); g.moveTo(14, -44); g.lineTo(32, -36); g.stroke();
-    g.fillStyle = '#fcd7b6'; g.beginPath(); g.arc(12, -63, 11, 0, 7); g.fill();
-    g.fillStyle = '#1e293b'; g.beginPath(); g.arc(16.5, -63.5, 1.5, 0, 7); g.fill();
-    g.fillStyle = 'rgba(244,114,114,.45)'; g.beginPath(); g.arc(11, -59, 2.6, 0, 7); g.fill();
-    g.strokeStyle = '#9f3a38'; g.lineWidth = 1.5; g.beginPath(); g.arc(17, -60.5, 3, 0.25, 2.4); g.stroke();
-    g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -67); g.quadraticCurveTo(6, -86, -14, -84); g.quadraticCurveTo(16, -96, 24, -67); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-2, -71, 28, 6, 3); g.fill(); g.beginPath(); g.arc(-15, -83, 5, 0, 7); g.fill();
-    g.strokeStyle = '#facc15'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -51); g.lineTo(20, -51); g.moveTo(3, -51); g.lineTo(-14, -47 + kipp * 20); g.stroke();
+    // Kopf wie bei der Schneeballschlacht, der Schal weht nach hinten
+    g.strokeStyle = '#facc15'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -51); g.lineTo(-15, -47 + kipp * 20); g.stroke();
+    g.save(); g.translate(11, -13); g.scale(0.66, 0.66);
+    Schneeball.gesicht(g);
+    g.strokeStyle = '#facc15'; g.lineWidth = 9; g.beginPath(); g.moveTo(-13, -57); g.lineTo(13, -57); g.stroke();
+    Schneeball.muetze(g, '#dc2626');
+    g.restore();
     g.restore();
   },
 };

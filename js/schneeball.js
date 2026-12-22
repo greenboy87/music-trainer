@@ -209,6 +209,21 @@ const Schneeball = {
       g.beginPath(); g.moveTo(x + r * 0.82, y - r * 0.2); g.lineTo(x + r * 0.82, y - r * 2.6); g.stroke();
     });
   },
+  /* Kopf und Mütze, Blick nach rechts, Kopfmitte bei (0, -80) – nutzt auch die Schlittenfahrt */
+  gesicht(g, froh = true) {
+    const kreis = (cx, cy, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); };
+    kreis(0, -80, 23, '#fcd7b6');
+    if (!froh) return;
+    kreis(1, -82, 3, '#1e293b'); kreis(14, -82, 3, '#1e293b');
+    kreis(-6, -73, 4, 'rgba(244,114,114,.45)'); kreis(18, -73, 3.5, 'rgba(244,114,114,.45)');
+    g.lineCap = 'round'; g.strokeStyle = '#9f3a38'; g.lineWidth = 2.4;
+    g.beginPath(); g.arc(8, -76, 7, 0.35, Math.PI - 0.35); g.stroke();
+  },
+  muetze(g, farbe, wichtel = false) {
+    g.fillStyle = farbe; g.beginPath(); g.moveTo(-23, -96); g.bezierCurveTo(-22, -126, 4, -132, wichtel ? -4 : 8, wichtel ? -142 : -128); g.bezierCurveTo(16, -124, 23, -112, 23, -96); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-26, -102, 52, 11, 5.5); g.fill();
+    g.beginPath(); g.arc(wichtel ? -4 : 8, wichtel ? -143 : -130, 7, 0, 7); g.fill();
+  },
   /* Kind (0 = rot links, 1 = blau rechts bzw. grüner Wichtel). Mit jedem Treffer mehr Schnee, am Schluss Schneemann */
   kind(g, x, y, m, s, t) {
     const n = this.treffer[s], v = t - this.getroffen[s];
@@ -220,11 +235,7 @@ const Schneeball = {
     g.scale(s === 0 ? m : -m, m);                 // Blau ist gespiegelt, beide schauen zur Mitte
     g.lineCap = 'round';
     const kreis = (cx, cy, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); };
-    const muetze = () => {
-      g.fillStyle = hell; g.beginPath(); g.moveTo(-23, -96); g.bezierCurveTo(-22, -126, 4, -132, wichtel ? -4 : 8, wichtel ? -142 : -128); g.bezierCurveTo(16, -124, 23, -112, 23, -96); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-26, -102, 52, 11, 5.5); g.fill();
-      kreis(wichtel ? -4 : 8, wichtel ? -143 : -130, 7, '#fff');
-    };
+    const muetze = () => this.muetze(g, hell, wichtel);
     if (n >= this.TREFFER) {
       g.strokeStyle = '#a5b4fc'; g.lineWidth = 1.5;
       [[-24, 30], [-74, 23]].forEach(([cy, r]) => { kreis(0, cy, r, '#fff'); g.stroke(); });
@@ -246,16 +257,13 @@ const Schneeball = {
     const arm = (x0, x1, y1) => { g.strokeStyle = dunkel; g.lineWidth = 11; g.beginPath(); g.moveTo(x0, -49); g.lineTo(x1, y1); g.stroke(); kreis(x1, y1, 7.5, '#fde68a'); };
     if (jubel) { arm(-16, -32, -78); arm(16, 32, -78); } else { arm(-16, -29, -30); arm(16, wirft ? 20 + a * 18 : 31, wirft ? -86 + a * 34 : -40); }
     // Kopf
-    kreis(0, -80, 23, '#fcd7b6');
     const autsch = v < 0.9;
+    this.gesicht(g, !autsch);
     if (autsch) {
       g.strokeStyle = '#1e293b'; g.lineWidth = 2.6;
       [[1, 1], [14, -1]].forEach(([cx, r]) => { g.beginPath(); g.moveTo(cx - 3 * r, -86); g.lineTo(cx + 3 * r, -82.500); g.lineTo(cx - 3 * r, -79); g.stroke(); });
       kreis(8, -69, 4, '#7f1d1d');
     } else {
-      kreis(1, -82, 3, '#1e293b'); kreis(14, -82, 3, '#1e293b');
-      kreis(-6, -73, 4, 'rgba(244,114,114,.45)'); kreis(18, -73, 3.500, 'rgba(244,114,114,.45)');
-      g.strokeStyle = '#9f3a38'; g.lineWidth = 2.400; g.beginPath(); g.arc(8, -76, 7, 0.35, Math.PI - 0.35); g.stroke();
     }
     if (wichtel) { g.fillStyle = '#fcd7b6'; g.beginPath(); g.moveTo(-20, -86); g.lineTo(-37, -92); g.lineTo(-20, -74); g.fill(); }
     g.strokeStyle = '#facc15'; g.lineWidth = 9; g.beginPath(); g.moveTo(-14, -57); g.lineTo(14, -57); g.stroke();
