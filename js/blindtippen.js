@@ -7,8 +7,8 @@ const Blindtippen = {
   PUNKTE: 5,
   VOR: 8,              // Schläge Einzähler
   KNAPP: 0.01,         // Unterschied in Sekunden, bis zu dem beide den Punkt bekommen
-  NAH: 0.06,           // Trefferzonen in der Auswertung (Sekunden): „Super nah“ und „Gut“
-  GUT: 0.12,
+  NAH: 0.1,            // Trefferzonen in der Auswertung (Sekunden): „Super nah“ und „Gut“
+  GUT: 0.2,            // bewusst breit, vorher zu hart für Kinder (Tom)
   STUFEN: [
     { name: 'Normal', info: '1 Takt Pause', pause: 1, bpm: [60, 140] },
     { name: 'Profi', info: '2 Takte Pause', pause: 2, bpm: [66, 140] },
@@ -167,7 +167,7 @@ const Blindtippen = {
   urteil(x) {
     if (x === null) return 'Nicht getippt';
     const a = Math.abs(x);
-    return a <= 0.03 ? 'Perfekt!' : a <= this.NAH ? 'Super nah!' : a <= this.GUT ? 'Gut!' : a <= this.schlag / 2 ? 'Knapp daneben' : 'Daneben';
+    return a <= 0.05 ? 'Perfekt!' : a <= this.NAH ? 'Super nah!' : a <= this.GUT ? 'Gut!' : a <= this.schlag / 2 ? 'Knapp daneben' : 'Daneben';
   },
   /* Je Kind eine Spur. Der Maßstab ist IMMER gleich: Mitte = die 1, Ränder = ein ganzer Schlag davor (4) und danach (2).
      So sieht knapp auch knapp aus (vorher passte sich die Lupe dem größten Fehler an – Tom: „sau weit weg“). */
