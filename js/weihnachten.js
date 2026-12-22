@@ -22,12 +22,74 @@ const Weihnachten = {
   /* Banner auf der Startseite (Freie Wahl), über der Kategorie-Leiste – bleibt bei jedem Filter sichtbar */
   startKarten() {
     if (!App.saisonAktiv('weihnachten')) return '';
-    return `<section class="card wn-start"><h2>Weihnachtsspiele</h2>
+    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele</h2>
       <div class="wn-karten">${Object.entries(this.SPIELE).map(([id, s]) => `
-        <a class="wn-karte" href="#/weihnachten/${id}" title="${s.text}" style="--farbe:${s.farbe}">
+        <a class="wn-karte" href="#/weihnachten/${id}" title="${s.text}">
           <span class="spiel-icon">${Icons.raw(s.icon)}</span>
           <strong>${s.titel}</strong>
         </a>`).join('')}</div></section>`;
+  },
+
+  /* Schnee im Banner: Flocken fallen hinter den Karten und bleiben liegen – auf den Karten und am Boden.
+     Je 3 px Breite merkt sich `hoehe` die Schneehöhe; zu steile Stellen rutschen nach. Ist genug da, schneit es
+     weiter, ohne dass es höher wird. Bei „Bewegung reduzieren“ liegt der Schnee nur da. */
+  schnee() {
+    const banner = App.el.querySelector('.wn-start'), c = banner?.querySelector('canvas');
+    if (!c) return;
+    const g = c.getContext('2d'), S = 3, ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let b, h, flaechen, flocken;
+    const messen = () => {
+      const r = banner.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      b = banner.clientWidth; h = banner.clientHeight;
+      c.width = b * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+      const flaeche = (x, y, w, max) => ({ x, y, w, max, hoehe: Array.from({ length: Math.ceil(w / S) + 1 }, (_, i) => max * (0.45 + 0.12 * Math.sin(i * 0.21 + x) + 0.08 * Math.sin(i * 0.53))) });
+      flaechen = [flaeche(0, h, b, 18), ...[...banner.querySelectorAll('.wn-karte')].map(k => {
+        const q = k.getBoundingClientRect();
+        return flaeche(q.left - r.left - banner.clientLeft + 7, q.top - r.top - banner.clientTop + 1, q.width - 14, 9);
+      })];
+      flocken = Array.from({ length: Math.round(Math.min(70, b / 14)) }, () => neu({}, true));
+    };
+    const neu = (f, irgendwo) => Object.assign(f, { x: Math.random() * b, y: irgendwo ? Math.random() * h : -4, r: 1 + Math.random() * 1.7, v: 14 + Math.random() * 18, p: Math.random() * 7, tief: Math.random() < 0.55 });
+    const landen = f => {
+      for (const a of flaechen) {
+        if (f.tief && a !== flaechen[0]) continue;      // diese Flocken fallen hinter den Karten bis zum Boden
+        const i = Math.round((f.x - a.x) / S);
+        if (i < 0 || i >= a.hoehe.length) continue;
+        const o = a.y - a.hoehe[i];
+        if (f.y < o || f.y > o + 8) continue;
+        const rand = Math.min(1, i / 5, (a.hoehe.length - 1 - i) / 5);
+        for (let k = -3; k <= 3; k++) if (a.hoehe[i + k] !== undefined) a.hoehe[i + k] = Math.min(a.max * (a === flaechen[0] ? 1 : 0.3 + 0.7 * rand), a.hoehe[i + k] + f.r * 0.3 * (1 - Math.abs(k) / 4));
+        for (let k = Math.max(1, i - 8); k < Math.min(a.hoehe.length - 1, i + 8); k++) a.hoehe[k] += ((a.hoehe[k - 1] + a.hoehe[k + 1]) / 2 - a.hoehe[k]) * 0.2;
+        return true;
+      }
+      return f.y > h;
+    };
+    const malen = () => {
+      const farbe = getComputedStyle(banner);
+      g.clearRect(0, 0, b, h);
+      g.fillStyle = farbe.getPropertyValue('--wn-flocke');
+      flocken.forEach(f => { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); });
+      g.fillStyle = farbe.getPropertyValue('--wn-schnee'); g.strokeStyle = farbe.getPropertyValue('--wn-kante'); g.lineWidth = 1;
+      flaechen.forEach(a => {
+        g.beginPath(); g.moveTo(a.x, a.y);
+        a.hoehe.forEach((y, i) => { const am = a === flaechen[0] ? 1 : Math.min(1, (i + 0.4) / 3, (a.hoehe.length - 0.6 - i) / 3); g.lineTo(Math.min(a.x + i * S, a.x + a.w), a.y - y * am); });
+        g.lineTo(a.x + a.w, a.y); g.fill(); g.stroke();
+      });
+    };
+    messen();
+    let alt = performance.now(), breite = b, bild = 0;
+    const schritt = jetzt => {
+      if (!c.isConnected) return;
+      bild = requestAnimationFrame(schritt);
+      const dt = Math.min(0.1, (jetzt - alt) / 1000);
+      if (dt < 0.03) return;                 // 30 Bilder je Sekunde reichen
+      alt = jetzt;
+      if (banner.clientWidth !== breite || banner.clientHeight !== h) { messen(); breite = b; }
+      if (!ruhig) flocken.forEach(f => { f.y += f.v * dt; f.x += Math.sin(jetzt / 900 + f.p) * 7 * dt; if (landen(f)) neu(f); });
+      malen();
+    };
+    bild = requestAnimationFrame(schritt);
+    App.beimAufraeumen(() => cancelAnimationFrame(bild));
   },
 
   zeigen(el, id) {
@@ -524,8 +586,9 @@ const Schlittenfahrt = {
     g.strokeStyle = '#1e3a8a'; g.lineWidth = 8; g.beginPath(); g.moveTo(12, -26); g.lineTo(34, -26); g.stroke();
     g.strokeStyle = '#2563eb'; g.lineWidth = 6; g.beginPath(); g.moveTo(14, -44); g.lineTo(32, -36); g.stroke();
     g.fillStyle = '#fcd7b6'; g.beginPath(); g.arc(12, -63, 11, 0, 7); g.fill();
-    g.fillStyle = '#1e293b'; g.beginPath(); g.arc(17, -63, 1.6, 0, 7); g.fill();
-    g.strokeStyle = '#b91c1c'; g.lineWidth = 2; g.beginPath(); g.arc(15, -60, 4, 0.3, 1.6); g.stroke();
+    g.fillStyle = '#1e293b'; g.beginPath(); g.arc(16.5, -63.5, 1.5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(244,114,114,.45)'; g.beginPath(); g.arc(11, -59, 2.6, 0, 7); g.fill();
+    g.strokeStyle = '#9f3a38'; g.lineWidth = 1.5; g.beginPath(); g.arc(17, -60.5, 3, 0.25, 2.4); g.stroke();
     g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -67); g.quadraticCurveTo(6, -86, -14, -84); g.quadraticCurveTo(16, -96, 24, -67); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-2, -71, 28, 6, 3); g.fill(); g.beginPath(); g.arc(-15, -83, 5, 0, 7); g.fill();
     g.strokeStyle = '#facc15'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -51); g.lineTo(20, -51); g.moveTo(3, -51); g.lineTo(-14, -47 + kipp * 20); g.stroke();

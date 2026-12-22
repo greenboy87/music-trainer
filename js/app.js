@@ -741,6 +741,7 @@ const App = {
     this.beschreibungenBinden();
     this.sterneBinden();
     this.kategorienBinden();
+    Weihnachten.schnee();
     // Ansicht: [Lernpfad | Freie Wahl] – zwei gleich breite Knöpfe, nichts springt (Tom, v203)
     this.el.querySelectorAll('.ansicht-wahl button').forEach(k => k.addEventListener('click', () => {
       const pfadAn = k.dataset.ansicht === 'pfad';
