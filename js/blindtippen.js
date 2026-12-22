@@ -7,6 +7,8 @@ const Blindtippen = {
   PUNKTE: 5,
   VOR: 8,              // Schläge Einzähler
   KNAPP: 0.01,         // Unterschied in Sekunden, bis zu dem beide den Punkt bekommen
+  NAH: 0.06,           // Trefferzonen in der Auswertung (Sekunden): „Super nah“ und „Gut“
+  GUT: 0.12,
   STUFEN: [
     { name: 'Normal', info: '1 Takt Pause', pause: 1, bpm: [60, 140] },
     { name: 'Profi', info: '2 Takte Pause', pause: 2, bpm: [66, 140] },
@@ -132,51 +134,59 @@ const Blindtippen = {
     this.sage(!bekommt.length ? 'Keiner hat getippt' : bekommt.length === 2 ? 'Gleich nah, Punkt für beide!' : `${this.NAMEN[bekommt[0]]} war näher dran!`);
     this.bildZeigen();
     const [x, y] = this.punkte;
-    if (Math.max(x, y) < this.PUNKTE || x === y) { this.spaeter(() => this.runde(), 5.5); return; }
-    const wer = x > y ? 0 : 1;
-    this.spaeter(() => {
+    const wer = x > y ? 0 : 1, zuEnde = Math.max(x, y) >= this.PUNKTE && x !== y;
+    // Weiter geht es erst auf Knopfdruck (Tom), damit man sich das Ergebnis in Ruhe ansehen kann
+    const knopf = this.el.querySelector('#bt-weiter');
+    knopf.focus({ preventScroll: true });
+    knopf.addEventListener('click', () => {
+      if (!zuEnde) { this.runde(); return; }
       this.sieger = wer;
       this.bildWeg();
       this.sage(`${this.NAMEN[wer]} gewinnt!`);
       const a = Ton.jetzt() + 0.05;
       [72, 76, 79, 84].forEach((m, i) => Ton.anschlag(m, 'glockenspiel', a + i * 0.13));
       this.spaeter(() => this.tafel(`<h3>${this.NAMEN[wer]} gewinnt!</h3><p>${Math.max(x, y)} : ${Math.min(x, y)} Punkte</p>`), 2.6);
-    }, 4.8);
+    }, { once: true });
   },
 
+  /* Abstand in Worten: Hundertstel sagen Kindern mehr als „0,03 s“; ab einem Schlag in Schlägen */
   text(x) {
-    if (x === null) return 'nicht getippt';
-    const s = Math.abs(x).toFixed(2).replace('.', ',');
-    return s === '0,00' ? 'genau auf der 1' : `${s} s zu ${x < 0 ? 'früh' : 'spät'}`;
+    if (x === null) return '';
+    const h = Math.round(Math.abs(x) * 100), n = Math.abs(x) / this.schlag, wann = x < 0 ? 'zu früh' : 'zu spät';
+    if (!h) return 'genau auf der 1';
+    if (n < 1) return `${h} Hundertstel ${wann}`;
+    const r = Math.round(n * 2) / 2;
+    return `${String(r).replace('.', ',')} ${r === 1 ? 'Schlag' : 'Schläge'} ${wann}`;
   },
-  /* Oben der ganze Ablauf (Einzähler, stille Takte, die 1 zum Tippen), unten vergrößert die Umgebung der 1 */
+  urteil(x) {
+    if (x === null) return 'Nicht getippt';
+    const a = Math.abs(x);
+    return a <= 0.03 ? 'Perfekt!' : a <= this.NAH ? 'Super nah!' : a <= this.GUT ? 'Gut!' : a <= this.schlag / 2 ? 'Knapp daneben' : 'Daneben';
+  },
+  /* Je Kind eine Spur. Der Maßstab ist IMMER gleich: Mitte = die 1, Ränder = ein ganzer Schlag davor (4) und danach (2).
+     So sieht knapp auch knapp aus (vorher passte sich die Lupe dem größten Fehler an – Tom: „sau weit weg“). */
   bildZeigen() {
-    const W = 400, xs = b => 16 + b / (this.ziel + 1.2) * (W - 32), kurz = this.ziel <= this.VOR + 4;
-    let g = `<rect x="${xs(this.VOR) - 3}" y="22" width="${xs(this.ziel) - xs(this.VOR) - 3}" height="26" rx="6" fill="#e4dcfb"/>`;
-    for (let b = 0; b <= this.ziel; b++) {
-      const ziel = b === this.ziel, still = b >= this.VOR && !ziel;
-      g += `<line x1="${xs(b)}" x2="${xs(b)}" y1="${b % 4 ? 30 : 24}" y2="46" stroke="${ziel ? '#0f9f6e' : still ? '#a897dc' : '#1e1633'}" stroke-width="${ziel ? 4 : 2}"/>`;
-      if (!still || kurz || b % 4 === 0) g += `<text x="${xs(b)}" y="16" text-anchor="middle" font-size="${ziel ? 16 : 13}" font-weight="${ziel || !still ? 800 : 500}" fill="${ziel ? '#0f9f6e' : still ? '#8f7ccb' : '#1e1633'}">${b % 4 + 1}</text>`;
-    }
-    this.tipps.forEach((x, s) => {
-      if (x === null) return;
-      const px = Math.min(W - 6, xs(this.ziel + x / this.schlag));
-      g += `<path d="M${px} 47l-5 9h10z" fill="${this.FARBEN[s]}"/>`;
-    });
-    // Lupe: links zu früh, rechts zu spät
-    const weit = Math.max(0.2, ...this.tipps.map(x => Math.abs(x || 0))) * 1.12, xl = x => W / 2 + x / weit * (W / 2 - 26);
-    g += `<path d="M${xs(this.ziel) - 6} 60L20 72M${xs(this.ziel) + 6} 60L${W - 20} 72" stroke="#cfc4fb" stroke-width="1.5"/>
-      <rect x="10" y="72" width="${W - 20}" height="82" rx="10" fill="#efeafd"/>
-      <text x="20" y="88" font-size="12" fill="#6b5aa8">zu früh</text><text x="${W - 20}" y="88" font-size="12" text-anchor="end" fill="#6b5aa8">zu spät</text>
-      <line x1="${W / 2}" x2="${W / 2}" y1="76" y2="150" stroke="#0f9f6e" stroke-width="4"/>`;
-    this.tipps.forEach((x, s) => {
-      const y = 107 + s * 28, f = this.FARBEN[s];
-      g += `<line x1="24" x2="${W - 24}" y1="${y}" y2="${y}" stroke="${f}" opacity=".3"/>`;
-      if (x !== null) g += `<line x1="${W / 2}" x2="${xl(x)}" y1="${y}" y2="${y}" stroke="${f}" stroke-width="3"/><circle cx="${xl(x)}" cy="${y}" r="8" fill="${f}" stroke="#fff" stroke-width="2"/>`;
-    });
+    const W = 460, M = W / 2, R = 200, x = s => M + s / this.schlag * R, breite = s => s / this.schlag * R;
+    const spur = (t, s) => {
+      const y = 78 + s * 66, f = this.FARBEN[s], dunkel = s ? '#1d4ed8' : '#c02626';
+      let g = `<text x="14" y="${y - 21}" font-size="18" font-weight="800" fill="${dunkel}">${this.NAMEN[s]}: ${this.urteil(t)}</text>
+        <text x="${W - 14}" y="${y - 21}" font-size="15" font-weight="600" text-anchor="end" fill="#4a3d78">${this.text(t)}</text>
+        <rect x="14" y="${y - 13}" width="${W - 28}" height="26" rx="13" fill="#e6e0f8"/>
+        <rect x="${M - breite(this.GUT)}" y="${y - 13}" width="${2 * breite(this.GUT)}" height="26" fill="#bfe8d3"/>
+        <rect x="${M - breite(this.NAH)}" y="${y - 13}" width="${2 * breite(this.NAH)}" height="26" fill="#5fcf9b"/>
+        <line x1="${M}" x2="${M}" y1="${y - 13}" y2="${y + 13}" stroke="#0b7a53" stroke-width="3"/>`;
+      if (t === null) return g;
+      if (Math.abs(t) <= this.schlag) return g + `<circle cx="${x(t)}" cy="${y}" r="10" fill="${f}" stroke="#fff" stroke-width="3"/>`;
+      const r = t < 0 ? -1 : 1, px = M + r * 204;                     // weiter weg als ein Schlag: Pfeil am Rand
+      return g + `<path d="M${px + r * 10} ${y}L${px - r * 8} ${y - 10}V${y + 10}Z" fill="${f}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>`;
+    };
     const p = this.el.querySelector('.bt-bild');
-    p.innerHTML = `<svg viewBox="0 0 ${W} 158" role="img" aria-label="Rot ${this.text(this.tipps[0])}, Blau ${this.text(this.tipps[1])}">${g}</svg>
-      <div class="bt-werte">${this.tipps.map((x, s) => `<span style="color:${s ? '#1d4ed8' : '#c02626'}">${this.NAMEN[s]}: ${this.text(x)}</span>`).join('')}</div>`;
+    p.innerHTML = `<svg viewBox="0 0 ${W} 166" role="img" aria-label="${this.tipps.map((t, s) => `${this.NAMEN[s]}: ${this.urteil(t)} ${this.text(t)}`).join('. ')}">
+        <text x="${M}" y="24" font-size="26" font-weight="800" text-anchor="middle" fill="#0b7a53">1</text>
+        <text x="${M - R}" y="22" font-size="17" font-weight="700" text-anchor="middle" fill="#8f7ccb">4</text><text x="${M + R}" y="22" font-size="17" font-weight="700" text-anchor="middle" fill="#8f7ccb">2</text>
+        <text x="${M - 28}" y="22" font-size="13" text-anchor="end" fill="#6b5aa8">← zu früh</text><text x="${M + 28}" y="22" font-size="13" fill="#6b5aa8">zu spät →</text>
+        ${this.tipps.map(spur).join('')}</svg>
+      <button type="button" class="primary" id="bt-weiter">Weiter</button>`;
     p.hidden = false;
   },
 

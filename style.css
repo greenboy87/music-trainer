@@ -2018,9 +2018,9 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   .tm-buehne .wn-anzeige { inset: 2.6rem 0 auto; }
   .tm-feld { padding: .6rem; } .tm-karten { gap: .4rem; } .tm-karte { height: clamp(4rem, calc((100dvh - 450px) / 4), 7rem); }
 }
-/* Blind tippen: Zeitstrahl mit Lupe */
-.rd-noten.bt-bild { width: min(58%, 450px); padding: .5rem .6rem .4rem; }
+/* Blind tippen: je Kind eine Spur mit Trefferzone */
+.rd-noten.bt-bild { width: min(58%, 470px); padding: .5rem .6rem .6rem; pointer-events: auto; text-align: center; }
+.bt-bild button { margin-top: .5rem; min-width: 8rem; justify-content: center; }
 .bt-bild svg { display: block; width: 100%; height: auto; }
-.bt-werte { display: flex; justify-content: space-around; gap: .5rem; font-weight: 800; font-size: .95rem; }
 .wn-seitenfeld.rd-feld button:disabled { opacity: .3; }
-@media (max-width: 640px) { .rd-noten.bt-bild { width: 94%; } .bt-werte { font-size: .82rem; } }
+@media (max-width: 640px) { .rd-noten.bt-bild { width: 94%; } }
