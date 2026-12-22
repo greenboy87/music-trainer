@@ -207,7 +207,7 @@ Fünf Spiele unter `#/weihnachten/<id>`: `glocken` (Echo mit 5–7 Glocken), `sc
 Uhr = AudioContext minus `Ton.verzoegerung()`), `schneeball` (`js/schneeball.js`: höher/tiefer zu zweit oder gegen den Wichtel, 5 Treffer = Schneemann; ersetzt seit v269 das
 „Verrückte Weihnachtslied“, das Tom nicht mochte), `baum` (Noten lesen,
 15 Kugeln, Bild speichern), `detektiv` (Lied an den Noten erkennen). Banner `Weihnachten.startKarten()` ganz oben in der
-Freien Wahl, über der Kategorie-Leiste, nur in der Saison, in den Seitenfarben (kein Rot, Tom) mit Schnee, der liegen bleibt (`schnee()`). Zählen bewusst nicht: nicht in `SPIELE`, keine Sterne, nichts an
+Freien Wahl, über der Kategorie-Leiste, nur in der Saison, in den Seitenfarben (kein Rot, Tom) mit Schnee, der liegen bleibt (`schnee()`). Bildchen verspielt, aber nur in Lilatönen; die übrigen Spiele behalten ihre Strichsymbole (Tom). Zählen bewusst nicht: nicht in `SPIELE`, keine Sterne, nichts an
 den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrainer-weihnachten`). Neue Lieder in
 `Weihnachtslieder.LISTE` (nur gemeinfreie, Takte müssen aufgehen, ohne Vorzeichen).
 
