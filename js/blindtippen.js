@@ -47,7 +47,13 @@ const Blindtippen = {
 
   nullen() { this.punkte = [0, 0]; this.nr = 0; this.bpm = 0; this.dran = -1; this.sieger = -1; this.t0 = null; this.tippZeit = [-9, -9]; this.punkteZeigen(); this.bildWeg(); },
   spaeter(fn, s) { const l = this.lauf; App.spaeter(() => { if (l === this.lauf) fn(); }, s * 1000); },
-  sage(text) { const a = this.el.querySelector('.wn-ansage'); if (a.textContent !== text) a.textContent = text; },
+  /* Beim Zählen und Siegen groß in der Mitte, nur über der Auswertung klein am Rand (Tom) */
+  sage(text) {
+    const a = this.el.querySelector('.wn-ansage');
+    if (a.textContent === text) return;
+    a.textContent = text;
+    a.classList.toggle('gross', this.phase !== 'ergebnis' || this.sieger >= 0);
+  },
   bildWeg() { this.el.querySelector('.bt-bild').hidden = true; },
   punkteZeigen() { Rhythmusduell.punkteZeigen.call(this); },
   padsAn(wer) { this.pads.forEach((b, s) => { b.disabled = s !== wer; }); },

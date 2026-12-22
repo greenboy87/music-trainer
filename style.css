@@ -1945,7 +1945,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .wn-knoepfe button:disabled { opacity: .4; cursor: default; }
 /* Schneeballschlacht: Bühne oben, zwei Felder mit großen Knöpfen darunter */
 .wn-buehne.wn-schlacht { height: clamp(290px, calc(100dvh - 450px), 430px); cursor: default; }
-.wn-ansage { position: absolute; left: 0; right: 0; top: .8rem; margin: 0 7.5rem; text-align: center; color: #fff; font-weight: 800; font-size: 1.25rem; min-height: 1.5em; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); pointer-events: none; }
+.wn-ansage { position: absolute; left: 0; right: 0; top: .6rem; margin: 0 7.5rem; text-align: center; color: #e2b8ff; font-weight: 800; font-size: 1.65rem; line-height: 1.3; min-height: 1.3em; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); pointer-events: none; }
 .wn-schlacht .wn-tafel { width: min(94%, 480px); padding: .9rem 1rem; }
 .wn-schlacht .wn-tafel p { margin-bottom: .6rem; }
 .wn-schlacht .wn-tafel .wn-wahl { margin-bottom: .6rem; }
@@ -1961,15 +1961,13 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 [data-richtung="-1"] .sb-pfeil { transform: rotate(90deg); }
 .sb-pfeil svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .sb-pfeil + span { min-width: 3.6rem; margin-left: .35rem; text-align: left; }
-button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infinite alternate; }
-@keyframes sb-huepf { from { transform: translateX(-20%); } to { transform: translateX(10%); } }
-@media (prefers-reduced-motion: reduce) { button:not(:disabled) > .sb-pfeil svg { animation: none; } }
-@media (max-width: 640px) { .wn-ansage { margin: 0 .5rem; top: 3.2rem; font-size: 1.05rem; } .wn-buehne.wn-schlacht { height: 380px; } }
+.wn-ansage.gross { top: 12%; margin: 0 1rem; font-size: clamp(2rem, 3.6vw, 2.7rem); }
+@media (max-width: 640px) { .wn-ansage { margin: 0 .5rem; top: 3.1rem; font-size: 1.3rem; } .wn-ansage.gross { top: 3.3rem; margin: 0 .5rem; font-size: 1.7rem; } .wn-buehne.wn-schlacht { height: 380px; } }
 /* Notenduell: Note auf heller Karte über dem Seil, je Seite sieben Notennamen */
 .wn-buehne.nd-buehne { height: clamp(310px, calc(100dvh - 340px), 470px); cursor: default; }
 .nd-buehne .wn-tafel { width: min(94%, 480px); padding: .9rem 1rem; }
 .nd-buehne .wn-tafel p, .nd-buehne .wn-tafel .wn-wahl { margin-bottom: .6rem; }
-.nd-note { position: absolute; left: 50%; top: 3.1rem; transform: translateX(-50%); width: min(200px, 44%); aspect-ratio: 13 / 10; display: grid; place-items: center; border-radius: 16px; background: #faf8ff; color: #1e1633; box-shadow: 0 6px 20px rgba(8, 4, 24, .4); pointer-events: none; }
+.nd-note { position: absolute; left: 50%; top: 3.3rem; transform: translateX(-50%); width: min(200px, 44%); aspect-ratio: 13 / 10; display: grid; place-items: center; border-radius: 16px; background: #faf8ff; color: #1e1633; box-shadow: 0 6px 20px rgba(8, 4, 24, .4); pointer-events: none; }
 .nd-note.leer { opacity: .25; }
 .nd-note .notenbild { width: 100%; height: 100%; max-width: none !important; margin: 0; color: #1e1633; }
 .nd-namen { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
@@ -1980,7 +1978,7 @@ button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infi
 .wn-tafel .wn-vier { display: grid; grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 640px) { .wn-tafel .wn-vier { grid-template-columns: 1fr 1fr; } }
 /* Rhythmus-Duell: Notenbild mit den Klopfern beider Kinder, je Seite ein großes Klopffeld */
-.rd-noten { position: absolute; left: 50%; top: 3.1rem; transform: translateX(-50%); width: min(62%, 370px); padding: .3rem .6rem; border-radius: 16px; background: #faf8ff; color: #1e1633; box-shadow: 0 6px 20px rgba(8, 4, 24, .4); pointer-events: none; }
+.rd-noten { position: absolute; left: 50%; top: 3.3rem; transform: translateX(-50%); width: min(62%, 370px); padding: .3rem .6rem; border-radius: 16px; background: #faf8ff; color: #1e1633; box-shadow: 0 6px 20px rgba(8, 4, 24, .4); pointer-events: none; }
 .rd-noten.lang { width: min(66%, 600px); }
 .rd-noten[hidden] { display: none; }
 .rd-noten .notenbild { display: block; width: 100%; max-width: none !important; margin: 0; color: #1e1633; }
@@ -1995,7 +1993,7 @@ button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infi
 @media (max-width: 640px) { .rd-noten, .rd-noten.lang { width: 94%; top: 5.2rem; } .rd-punkte { gap: .2rem; margin-left: .4rem; } .rd-punkte i { width: .65rem; height: .65rem; } }
 /* Ton-Memory: oben die beiden Kinder mit ihren Paaren, darunter vier Karten je Reihe */
 .wn-buehne.tm-buehne { height: 125px; cursor: default; touch-action: manipulation; }
-.tm-buehne .wn-ansage { top: 50%; transform: translateY(-50%); margin: 0 clamp(8rem, 22%, 17rem); font-size: 1.3rem; }
+.tm-buehne .wn-ansage { top: 50%; transform: translateY(-50%); margin: 0 clamp(8rem, 22%, 17rem); font-size: 1.6rem; }
 .tm-buehne .wn-anzeige { inset: auto 0 .5rem; justify-content: center; min-height: 0; }
 .tm-buehne .wn-anzeige span { display: none; }
 .tm-stand { position: absolute; top: 50%; left: max(5.6rem, calc(min(11%, 120px) + 3.3rem)); transform: translateY(-50%); display: grid; place-items: center; min-width: 3.4rem; padding: .3rem .5rem; border-radius: 12px; border: 2px solid transparent; background: rgba(15, 12, 50, .6); color: #fff; line-height: 1.1; }
@@ -2017,7 +2015,7 @@ button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infi
 @media (prefers-reduced-motion: reduce) { .tm-karte.klingt .icon { animation: none; } }
 @media (max-width: 640px) {
   .wn-buehne.tm-buehne { height: 150px; }
-  .tm-buehne .wn-ansage { top: .6rem; transform: none; margin: 0 .5rem; font-size: 1.05rem; }
+  .tm-buehne .wn-ansage { top: .6rem; transform: none; margin: 0 .5rem; font-size: 1.2rem; }
   .tm-stand, .tm-stand[data-seite="1"] { top: auto; bottom: .7rem; transform: none; left: 6rem; min-width: 3.2rem; }
   .tm-stand[data-seite="1"] { left: auto; right: 6rem; }
   .tm-buehne .wn-anzeige { inset: 2.6rem 0 auto; }
@@ -2066,7 +2064,7 @@ button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infi
 .ns-note { width: 100%; max-width: 250px; aspect-ratio: 13 / 12; border-radius: 18px; background: #faf8ff; color: #1e1633; padding: .4rem; }
 .ns-note .notenbild { width: 100%; height: 100%; max-width: none !important; margin: 0; color: #1e1633; }
 .ns-note:empty { visibility: hidden; }
-.ns-ansage { margin: 0; min-height: 2.6em; font-weight: 800; font-size: 1.25rem; line-height: 1.3; }
+.ns-ansage { margin: 0; min-height: 2.6em; color: #e2b8ff; font-weight: 800; font-size: 1.55rem; line-height: 1.3; }
 .ns-stand { display: flex; gap: 1.2rem; min-height: 2rem; font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .ns-stand span { display: inline-flex; align-items: center; gap: .35rem; }
 .ns-stand svg { width: 1.6rem; height: 1.6rem; margin: 0; }
@@ -2077,6 +2075,6 @@ button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infi
   .ns-spiel { flex-direction: column-reverse; gap: .7rem; padding: .7rem; }
   .ns-brettrand { width: 100%; }
   .ns-seite { flex: none; width: 100%; display: grid; grid-template-columns: 8.2rem 1fr; gap: .3rem .8rem; justify-items: start; align-items: center; text-align: left; }
-  .ns-note { grid-row: 1 / 4; } .ns-ansage { font-size: 1.1rem; } .ns-stand { font-size: 1rem; }
+  .ns-note { grid-row: 1 / 4; } .ns-ansage { font-size: 1.25rem; } .ns-stand { font-size: 1rem; }
   .ns-brettrand .wn-tafel .wn-vier { grid-template-columns: 1fr 1fr; }
 }

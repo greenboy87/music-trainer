@@ -12,7 +12,7 @@ const Schneeball = {
   zuZweit: true,
   FLUG: 0.55,
 
-  /* Ein Pfeil für alle drei Antworten, per CSS gedreht: hoch, geradeaus, runter. Er hüpft in seine Richtung (Tom) */
+  /* Ein Pfeil für alle drei Antworten, per CSS gedreht: hoch, geradeaus, runter. Steht still, Bewegung verwirrt (Tom) */
   PFEIL: '<span class="sb-pfeil" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.500h11V8.200c0-2.200 2.500-3.300 4.100-1.800l8.300 7.900c1 1 1 2.500 0 3.500l-8.300 7.900c-1.600 1.500-4.100.4-4.100-1.800v-4.400H5c-1.400 0-2.500-1.100-2.500-2.500v-2c0-1.400 1.100-2.500 2.500-2.500z"/></svg></span>',
 
   zeigen(el) {
