@@ -8,6 +8,7 @@ const ZuZweit = {
     notenduell: { titel: 'Notenduell', icon: 'seil', text: 'Wer die Note zuerst richtig benennt, zieht das Seil zu sich.', zeigen: el => Notenduell.zeigen(el) },
     rhythmusduell: { titel: 'Rhythmus-Duell', icon: 'drum', text: 'Beide klopfen den Rhythmus gleichzeitig nach – wer ist genauer?', zeigen: el => Rhythmusduell.zeigen(el) },
     tonmemory: { titel: 'Ton-Memory', icon: 'karten', text: 'Zwei Karten, die gleich klingen: Wer findet mehr Paare?', zeigen: el => Tonmemory.zeigen(el) },
+    blindtippen: { titel: 'Blind tippen', icon: 'augeZu', text: 'Einzähler, Stille, dann genau auf die 1 tippen: Wer ist näher dran?', zeigen: el => Blindtippen.zeigen(el) },
   },
 
   /* Abschnitt in der Freien Wahl; die Schneeballschlacht steht in der Saison mit dabei */

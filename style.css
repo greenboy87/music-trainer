@@ -1855,14 +1855,14 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   background: linear-gradient(#cdbff5, #ddd3fa); }
 .wn-start canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wn-start h2 { position: relative; margin: 0 0 .8rem; font-size: 1.1rem; }
-.wn-karten { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem .6rem; }
+.wn-karten { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem .6rem; }
 .wn-karte { --farbe: var(--accent); position: relative; display: flex; align-items: center; gap: .6rem; padding: .45rem .65rem; border: 1px solid var(--card-border); border-radius: 12px; color: inherit; text-decoration: none; background: var(--card-solid); min-width: 0; }
 .wn-karte:hover { border-color: var(--farbe); }
 .wn-bildchen { flex: none; width: 2.7rem; height: 2.7rem; overflow: visible; filter: drop-shadow(0 3px 5px rgba(8, 4, 24, .35)); transition: transform .2s; }
 .wn-karte:hover .wn-bildchen { transform: rotate(-7deg) scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .wn-karte:hover .wn-bildchen { transform: none; } }
 .wn-karte strong { font-size: .92rem; line-height: 1.2; min-width: 0; overflow-wrap: break-word; hyphens: manual; }   /* Trennstellen stehen in startKarten() */
-@media (max-width: 760px) { .wn-karten { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .wn-karten { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 480px) { .wn-bildchen { width: 2.7rem; height: 2.7rem; } .wn-karten { grid-template-columns: 1fr 1fr; } .wn-karte strong { font-size: .84rem; } .wn-karte { padding: .5rem; } }
 .wn-kopf { display: flex; align-items: baseline; gap: 1rem; margin-bottom: .6rem; }
 .wn-kopf h2 { margin: 0; font-size: 1.25rem; }
@@ -2014,3 +2014,9 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   .tm-buehne .wn-anzeige { inset: 2.6rem 0 auto; }
   .tm-feld { padding: .6rem; } .tm-karten { gap: .4rem; } .tm-karte { height: clamp(4rem, calc((100dvh - 450px) / 4), 7rem); }
 }
+/* Blind tippen: Zeitstrahl mit Lupe */
+.rd-noten.bt-bild { width: min(58%, 450px); padding: .5rem .6rem .4rem; }
+.bt-bild svg { display: block; width: 100%; height: auto; }
+.bt-werte { display: flex; justify-content: space-around; gap: .5rem; font-weight: 800; font-size: .95rem; }
+.wn-seitenfeld.rd-feld button:disabled { opacity: .3; }
+@media (max-width: 640px) { .rd-noten.bt-bild { width: 94%; } .bt-werte { font-size: .82rem; } }

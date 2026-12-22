@@ -9,6 +9,10 @@ const Tonmemory = {
     { name: 'Mittel', info: '8 ähnliche', paare: 8, toene: [[0, 1, 2, 0], [0, 2, 1, 0], [0, 1, 2, 4], [4, 2, 1, 0], [4, 3, 2, 4], [4, 5, 6, 7], [7, 6, 5, 4], [0, 2, 4, 2], [2, 1, 0, 2], [4, 4, 5, 4], [0, 0, 4, 4], [7, 7, 4, 4]] },
     { name: 'Schwer', info: 'einzelne Töne', paare: 8, toene: [[0], [1], [2], [3], [4], [5], [6], [7]] },
   ],
+  /* Bei jedem Zug ein anderes Instrument (Tom), Klänge vom Klavier der App. Beide Karten eines Zugs klingen gleich,
+     sonst würde man Klangfarben statt Tonhöhen vergleichen – und das Instrument verriete das Paar.
+     Ohne Synth-Bass: der klingt eine Oktave tiefer. */
+  KLAENGE: Object.keys(Ton.KLAENGE).filter(k => k !== 'synthbass'),
   TEMPO: 0.32,         // Sekunden je Ton
   NAMEN: ['Rot', 'Blau'],
   stufe: 0,
@@ -91,7 +95,7 @@ const Tonmemory = {
   abspielen(i) {
     const { toene } = this.karten[i], t = Ton.jetzt() + 0.04, lang = toene.length === 1 ? 0.9 : this.TEMPO;
     Ton.stopp();
-    toene.forEach((st, n) => Ton.anschlag(Stufe.midi(st), 'klavier', t + n * lang, 1.1)(t + (n + 0.92) * lang));
+    toene.forEach((st, n) => Ton.anschlag(Stufe.midi(st), this.klang, t + n * lang, 1.1)(t + (n + 0.92) * lang));
     const b = this.el.querySelector(`[data-nr="${i}"]`);
     b.classList.add('klingt');
     setTimeout(() => b.classList.remove('klingt'), toene.length * lang * 1000);
@@ -103,11 +107,12 @@ const Tonmemory = {
     if (this.phase !== 'spiel' || this.offen.length > 1) return;
     if (k.art === 'offen') { this.abspielen(i); return; }             // erste Karte nochmal hören
     if (k.art) return;
+    if (!this.offen.length) this.klang = zufall(this.KLAENGE.filter(x => x !== this.klang));
     k.art = 'offen';
     this.karteZeigen(i);
     this.offen.push(i);
     const dauer = this.abspielen(i);
-    if (this.offen.length === 1) { this.sage(`${this.NAMEN[this.dran]}: Wo klingt es genauso?`); return; }
+    if (this.offen.length === 1) { this.sage(`${Ton.KLAENGE[this.klang]}: Wo klingt es genauso?`); return; }
     this.spaeter(() => this.vergleichen(), dauer + 0.35);
   },
   vergleichen() {
