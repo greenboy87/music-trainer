@@ -386,6 +386,7 @@ const App = {
     else if (art === 'pruefen') Pruefen.zeigen(this.el);
     else if (art === 'klavierpruefung') Klavierpruefung.zeigen(this.el, id);
     else if (art === 'weihnachten') Weihnachten.zeigen(this.el, id);
+    else if (art === 'zuzweit') ZuZweit.zeigen(this.el, id);
     else if (art === 'drumgrooves') Drumgrooves.zeigen(this.el);
     else if (art === 'groovefill') Drumgrooves.zeigen(this.el, 'fill');
     else if (art === 'drumgrooves2') Drumgrooves.zeigen(this.el, 'part2');
@@ -407,7 +408,7 @@ const App = {
      Scrollen das Vollbild sowieso. Klavier, Schlagzeug, Songbaukasten haben ihren eigenen Knopf.
      Ist das Vollbild an, bleibt der Knopf überall sichtbar, damit man es wieder beenden kann.
      Er steht links in der Gruppe – ein-/ausblenden verschiebt nichts. */
-  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'pruefen', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning', 'weihnachten']),
+  VOLLBILD_SEITEN: new Set(['spiel', 'pruefung', 'pruefen', 'klavierpruefung', 'drumgrooves', 'groovefill', 'drumgrooves2', 'endofbeginning', 'weihnachten', 'zuzweit']),
   vollbildKnopf() {
     const k = document.getElementById('btn-vollbild');
     if (!k || !Vollbild.moeglich()) return;
@@ -737,6 +738,7 @@ const App = {
               <span class="spiel-sterne">${Icons.raw('star')} ${Pruefungsseite.sterneSumme()} / 60</span>
             </a>` : ''}
         </div>`}</section>`).join('')}
+      ${ZuZweit.abschnitt()}
       </div>`}`;
     this.beschreibungenBinden();
     this.sterneBinden();
@@ -753,7 +755,7 @@ const App = {
 
   /* Leiste mit allen Kategorien über den Spielen (Lernpfad und Katalog): Antippen scrollt zur Kategorie
      und lässt sie kurz aufleuchten. Klebt beim Scrollen unter der oberen Leiste (--topbar-hoehe). */
-  katId(b) { return `kat-${Lernpfad.bereiche().indexOf(b)}`; },
+  katId(b) { return b === ZuZweit.NAME ? 'kat-zu-zweit' : `kat-${Lernpfad.bereiche().indexOf(b)}`; },
   /* Eigenes Symbol je Kategorie (Leiste und Lernpfad-Kacheln): Schlüssel und ♯ aus der Notenschrift
      (fonts/noto-music-noten.woff2 hat genau diese Zeichen), sonst aus icons.js. Kurzname für die Leiste. */
   KATEGORIEN: {
@@ -778,7 +780,7 @@ const App = {
   katFilter() {
     let f = '';
     try { f = localStorage.getItem('musiktrainer-kat-filter') || ''; } catch { /* privat */ }
-    return Lernpfad.bereiche().includes(f) ? f : '';
+    return Lernpfad.bereiche().includes(f) || f === ZuZweit.NAME ? f : '';
   },
   kategorienLeiste(bereiche) {
     const gewaehlt = this.katFilter();
@@ -787,7 +789,7 @@ const App = {
     return `<nav class="kat-leiste" aria-label="Kategorien">${chip('alle', 'var(--accent)', Icons.raw('liste'), 'Alle', 'Alle Kategorien zeigen')}${bereiche.map(b => {
       const erstes = Lernpfad.schritte(b)[0];
       return erstes ? chip(b, erstes.farbe, this.katSymbol(b), this.KATEGORIEN[b]?.kurz || b, b) : '';
-    }).join('')}</nav>`;
+    }).join('')}${chip(ZuZweit.NAME, ZuZweit.FARBE, Icons.raw('zwei'), ZuZweit.NAME, 'Spiele für zwei Kinder an einem Gerät')}</nav>`;
   },
   /* Katalog: Abschnitte, Lernpfad: Kacheln – beide mit id = katId */
   katFiltern(f) {

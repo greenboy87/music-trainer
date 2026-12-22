@@ -312,8 +312,10 @@ const Schlittenfahrt = {
     { name: 'Gemütlich', bpm: 88, muster: [[0, 2]], strophe: false },
     { name: 'Flott', bpm: 108, muster: [[0, 2], [0, 1, 2], [0, 2], [0, 2, 3]], strophe: true },
     { name: 'Rasant', bpm: 132, muster: [[0, 1, 2], [0, 2, 3], [0, 1, 2, 3], [0, 2]], strophe: true },
+    // Turbo (Tom, 22.12.2026): auch Hindernisse zwischen den Schlägen („und“), man muss genauer treffen
+    { name: 'Turbo', bpm: 144, muster: [[0, 1, 2, 3], [0, 1.5, 3], [0, 1, 2.5], [0, 1.5, 2.5]], strophe: true, fenster: 0.12, genau: 0.05 },
   ],
-  FENSTER: 0.17,      // so weit darf man neben dem Schlag liegen (Sekunden)
+  FENSTER: 0.17,      // so weit darf man neben dem Schlag liegen (Sekunden), Turbo hat eigene Werte
   GENAU: 0.07,
   /* Melodie je Takt: „Halbton über c²:Dauer“ */
   STROPHE: ['-5:1 4:1 2:1 0:1', '-5:3 -5:.5 -5:.5', '-5:1 4:1 2:1 0:1', '-3:4', '-3:1 5:1 4:1 2:1', '-1:4', '7:1 7:1 5:1 2:1', '4:4'],
@@ -376,7 +378,7 @@ const Schlittenfahrt = {
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
     t.innerHTML = `${ergebnis || '<p>Tippe genau auf den Schlag, wenn ein Hindernis den leuchtenden Streifen erreicht.</p>'}
-      <div class="wn-wahl" role="group" aria-label="Tempo">${this.STUFEN.map((s, i) => {
+      <div class="wn-wahl wn-vier" role="group" aria-label="Tempo">${this.STUFEN.map((s, i) => {
         const best = Weihnachten.merker()[`schlitten-${i}`];
         return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${best === undefined ? 'neu' : `Rekord ${best}`}</small></button>`;
       }).join('')}</div>
@@ -392,13 +394,15 @@ const Schlittenfahrt = {
   start() {
     const s = this.STUFEN[this.stufe];
     this.schlag = 60 / s.bpm;
+    this.fenster = s.fenster || this.FENSTER;
+    this.genauBis = s.genau || this.GENAU;
     this.sprungDauer = Math.min(0.44, this.schlag * 0.88);
     this.zustand();
     const takte = [...(s.strophe ? this.STROPHE : []), ...this.REFRAIN];
     const akkorde = [...(s.strophe ? this.STROPHE_AKKORDE : []), ...this.REFRAIN_AKKORDE];
     this.ende = (takte.length + 1) * 4 * this.schlag;       // ein Takt Vorzähler
     // Letzter Takt bleibt frei zum Ausgleiten
-    this.reihe = takte.slice(0, -1).flatMap((_, i) => s.muster[i % s.muster.length].map(b => ({ zeit: (4 + i * 4 + b) * this.schlag, art: (i + b) % 3, stand: '' })));
+    this.reihe = takte.slice(0, -1).flatMap((_, i) => s.muster[i % s.muster.length].map(b => ({ zeit: (4 + i * 4 + b) * this.schlag, art: (i + Math.round(b)) % 3, stand: '' })));
     /* Alle Klänge als Liste nach Zeit, geplant wird immer nur ein Stück voraus */
     const k = [];
     for (let b = 0; b < 4; b++) k.push([b, () => Ton.klick(this.vor(b), b === 0)]);
@@ -455,12 +459,12 @@ const Schlittenfahrt = {
     const t = this.zeit();
     if (t - this.sprung < this.sprungDauer * 0.8) return;     // noch in der Luft
     this.sprung = t;
-    const ziel = this.reihe.filter(h => !h.stand && Math.abs(h.zeit - t) <= this.FENSTER).sort((a, b) => Math.abs(a.zeit - t) - Math.abs(b.zeit - t))[0];
+    const ziel = this.reihe.filter(h => !h.stand && Math.abs(h.zeit - t) <= this.fenster).sort((a, b) => Math.abs(a.zeit - t) - Math.abs(b.zeit - t))[0];
     if (!ziel) { this.serie = 0; if (t > 3 * this.schlag) this.ruf('zu früh', 'daneben'); return; }
     ziel.stand = 'gut';
     this.treffer++;
     this.beste = Math.max(this.beste, ++this.serie);
-    const genau = Math.abs(ziel.zeit - t) <= this.GENAU;
+    const genau = Math.abs(ziel.zeit - t) <= this.genauBis;
     if (genau) this.genau++;
     this.ruf(this.serie >= 5 && this.serie % 5 === 0 ? `${this.serie} in Folge!` : genau ? 'Genau!' : 'Gut', genau ? 'genau' : 'gut');
     this.stand();
@@ -499,7 +503,7 @@ const Schlittenfahrt = {
     const jetzt = performance.now() / 1000;
     const t = this.laeuft ? this.zeit() : -9;
     if (this.laeuft) {
-      this.reihe.forEach(x => { if (!x.stand && t > x.zeit + this.FENSTER) { x.stand = 'weg'; this.serie = 0; this.rumpel = t; this.ruf('Rumms!', 'daneben'); } });
+      this.reihe.forEach(x => { if (!x.stand && t > x.zeit + this.fenster) { x.stand = 'weg'; this.serie = 0; this.rumpel = t; this.ruf('Rumms!', 'daneben'); } });
       if (t > this.ende) { this.fertig(); return; }
     }
     const tempo = Math.min(460, Math.max(250, b * 0.42));

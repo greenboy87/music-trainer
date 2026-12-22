@@ -211,6 +211,12 @@ Freien Wahl, über der Kategorie-Leiste, nur in der Saison, in den Seitenfarben 
 den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrainer-weihnachten`). Neue Lieder in
 `Weihnachtslieder.LISTE` (nur gemeinfreie, Takte müssen aufgehen, ohne Vorzeichen).
 
+## Zu zweit (seit v273, `js/zuzweit.js`)
+Kategorie „Zu zweit“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
+`notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Keine Sterne, nichts
+gespeichert, nicht im School-Tool. Die Schneeballschlacht erscheint dort in der Saison mit. Tom kennt weitere Ideen:
+Rhythmus-Duell, Ton-Memory, Vier gewinnt mit Noten, Echo-Kette, Frage und Antwort.
+
 ## Piano: Lieder
 `js/klavierpruefung.js` kann mehrere Lieder (`Klavierpruefung.LIEDER`, Route `#/klavierpruefung/<id>`):
 `in-the-end` (geschützt vom Worker, mit Wiederholung) und `jingle-bells` (gemeinfrei, Noten offen im Code; Toms
