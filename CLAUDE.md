@@ -213,7 +213,7 @@ den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrain
 
 ## Zu zweit (seit v273, `js/zuzweit.js`)
 Kategorie „Zu zweit“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
-`notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom). Keine Sterne, nichts
+`notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom), dort obere Zeile ein Spieler, untere zwei, nur mit Symbol. Keine Sterne, nichts
 gespeichert, nicht im School-Tool. `rhythmusduell` (`js/rhythmusduell.js`, v275): Einzähler, vorspielen, dann klopfen BEIDE
 gleichzeitig stumm nach (Tom), weniger Fehler bzw. kleinerer Abstand = Punkt, bis 5. `tonmemory` (`js/tonmemory.js`, v276): Paare, die gleich
 klingen; Noten erst beim gefundenen Paar, je Zug ein anderes Instrument (beide Karten gleich).

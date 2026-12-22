@@ -48,12 +48,18 @@ const Weihnachten = {
   /* Banner auf der Startseite (Freie Wahl), über der Kategorie-Leiste – bleibt bei jedem Filter sichtbar */
   startKarten() {
     if (!App.saisonAktiv('weihnachten')) return '';
-    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele &amp; mehr</h2>
-      <div class="wn-karten">${[...Object.entries(this.SPIELE).map(([id, s]) => [id, s, 'weihnachten']), ...Object.entries(ZuZweit.SPIELE).map(([id, s]) => [id, s, 'zuzweit'])].map(([id, s, art]) => `
+    const karte = ([id, s, art]) => `
         <a class="wn-karte" href="#/${art}/${id}" title="${s.text}">
           ${this.bild(id)}
           <strong>${s.titel.replace(/^(Glocken|Schlitten|Schnee|Noten)/, '$1&shy;').replace('ballsch', 'ball&shy;sch')}</strong>
-        </a>`).join('')}</div></section>`;
+        </a>`;
+    // Eine Zeile für einen, eine für zwei Spieler (Tom, 22.12.2026) – davor nur das Symbol, ohne Text
+    const zeile = (icon, name, spiele) => `<div class="wn-spielerzeile" role="group" aria-label="${name}">
+        <span class="wn-spieler" title="${name}">${Icons.raw(icon)}</span><div class="wn-karten">${spiele.map(karte).join('')}</div></div>`;
+    const hier = Object.entries(this.SPIELE).map(([id, s]) => [id, s, 'weihnachten']), zwei = x => x[0] === 'schneeball';
+    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele &amp; mehr</h2>
+      ${zeile('user', 'Für einen Spieler', hier.filter(x => !zwei(x)))}
+      ${zeile('zwei', 'Für zwei Spieler', [...hier.filter(zwei), ...Object.entries(ZuZweit.SPIELE).map(([id, s]) => [id, s, 'zuzweit'])])}</section>`;
   },
 
   /* Schnee im Banner: Flocken fallen hinter den Karten und bleiben liegen – auf den Karten und am Boden.

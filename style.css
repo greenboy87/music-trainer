@@ -1855,7 +1855,11 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   background: linear-gradient(#cdbff5, #ddd3fa); }
 .wn-start canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wn-start h2 { position: relative; margin: 0 0 .8rem; font-size: 1.1rem; }
-.wn-karten { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem .6rem; }
+.wn-spielerzeile { position: relative; display: flex; align-items: center; gap: .7rem; }
+.wn-spielerzeile + .wn-spielerzeile { margin-top: .8rem; }
+.wn-spieler { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.wn-spieler .icon { width: 1.4rem; height: 1.4rem; margin: 0; }
+.wn-karten { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem .6rem; }
 .wn-karte { --farbe: var(--accent); position: relative; display: flex; align-items: center; gap: .6rem; padding: .45rem .65rem; border: 1px solid var(--card-border); border-radius: 12px; color: inherit; text-decoration: none; background: var(--card-solid); min-width: 0; }
 .wn-karte:hover { border-color: var(--farbe); }
 .wn-bildchen { flex: none; width: 2.7rem; height: 2.7rem; overflow: visible; filter: drop-shadow(0 3px 5px rgba(8, 4, 24, .35)); transition: transform .2s; }
@@ -1863,7 +1867,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 @media (prefers-reduced-motion: reduce) { .wn-karte:hover .wn-bildchen { transform: none; } }
 .wn-karte strong { font-size: .92rem; line-height: 1.2; min-width: 0; overflow-wrap: break-word; hyphens: manual; }   /* Trennstellen stehen in startKarten() */
 @media (max-width: 900px) { .wn-karten { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 480px) { .wn-bildchen { width: 2.7rem; height: 2.7rem; } .wn-karten { grid-template-columns: 1fr 1fr; } .wn-karte strong { font-size: .84rem; } .wn-karte { padding: .5rem; } }
+@media (max-width: 480px) { .wn-spielerzeile { display: block; } .wn-spielerzeile + .wn-spielerzeile { margin-top: 1rem; } .wn-spieler { width: 1.9rem; height: 1.9rem; margin-bottom: .6rem; } .wn-spieler .icon { width: 1.15rem; height: 1.15rem; } .wn-bildchen { width: 2.7rem; height: 2.7rem; } .wn-karten { grid-template-columns: 1fr 1fr; } .wn-karte strong { font-size: .84rem; } .wn-karte { padding: .5rem; } }
 .wn-kopf { display: flex; align-items: baseline; gap: 1rem; margin-bottom: .6rem; }
 .wn-kopf h2 { margin: 0; font-size: 1.25rem; }
 .wn-kopf .zurueck { margin: 0; }
