@@ -8,9 +8,9 @@ const Rhythmusduell = {
   FENSTER: 0.16,       // so weit darf ein Klopfer neben der Note liegen (Sekunden)
   KNAPP: 0.012,        // bei gleich vielen Fehlern: erst ab diesem Unterschied im Schnitt ist einer genauer
   STUFEN: [
-    { name: 'Leicht', info: 'Viertel, Halbe', bpm: 80, takte: 1, bausteine: ['V', 'V', 'H', 'Vp'] },
-    { name: 'Mittel', info: 'mit Achteln', bpm: 84, takte: 1, bausteine: ['V', 'AA', 'H', 'Vp'] },
-    { name: 'Schwer', info: 'zwei Takte', bpm: 88, takte: 2, bausteine: ['V', 'AA', 'H', 'Vp', 'pA'] },
+    { name: 'Rookie', info: 'Viertel, Halbe', bpm: 80, takte: 1, bausteine: ['V', 'V', 'H', 'Vp'] },
+    { name: 'Profi', info: 'mit Achteln', bpm: 84, takte: 1, bausteine: ['V', 'AA', 'H', 'Vp'] },
+    { name: 'Legende', info: 'zwei Takte', bpm: 88, takte: 2, bausteine: ['V', 'AA', 'H', 'Vp', 'pA'] },
   ],
   NAMEN: ['Rot', 'Blau'],
   FARBEN: ['#ef4444', '#3b82f6'],
@@ -69,9 +69,9 @@ const Rhythmusduell = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Hören, dann beide nachklopfen. Wer ist genauer?</p>'}
-      <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('rhythmusduell', 'Hören. Klopfen. Punkten!', ergebnis)}
+      ${Spielmenue.stufen(this)}
+      ${Spielmenue.start(ergebnis)}`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

@@ -3,7 +3,7 @@
    lohnt sich also nicht. Nach TREFFER Treffern ist man ein Schneemann. Rahmen und Regeln: weihnachten.js. */
 const Schneeball = {
   TREFFER: 5,
-  STUFEN: [{ name: 'Leicht', info: 'große Sprünge', von: 7, bis: 12 }, { name: 'Mittel', info: 'kleine Sprünge', von: 3, bis: 5 }, { name: 'Schwer', info: 'ganz nah', von: 1, bis: 2 }],
+  STUFEN: [{ name: 'Rookie', info: 'große Sprünge', von: 7, bis: 12 }, { name: 'Profi', info: 'kleine Sprünge', von: 3, bis: 5 }, { name: 'Legende', info: 'ganz nah', von: 1, bis: 2 }],
   /* Wichtel: Reaktionszeit in Sekunden nach dem zweiten Ton und wie oft er richtig liegt */
   WICHTEL: { von: 1.3, bis: 2.8, richtig: 0.8 },
   /* Richtung des zweiten Tons: 1 höher, 0 gleich, -1 tiefer */
@@ -85,10 +85,10 @@ const Schneeball = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || `<p>Höher, gleich, tiefer? Schnell tippen und werfen!</p>`}
-      <div class="wn-wahl">${['Zu zweit', 'Gegen den Wichtel'].map((n, i) => `<button type="button" data-modus="${i}" aria-pressed="${(i === 0) === this.zuZweit}">${n}</button>`).join('')}</div>
-      <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('schneeball', 'Höher, gleich, tiefer? Feuer frei!', ergebnis)}
+      <div class="wn-wahl">${['1 gegen 1', 'Gegen den Wichtel'].map((n, i) => `<button type="button" data-modus="${i}" aria-pressed="${(i === 0) === this.zuZweit}">${n}</button>`).join('')}</div>
+      ${Spielmenue.stufen(this)}
+      ${Spielmenue.start(ergebnis)}`;
     const gruppe = (attr, setzen) => t.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
       setzen(Number(b.dataset[attr]));
       t.querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b)));

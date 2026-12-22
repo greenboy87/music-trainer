@@ -68,9 +68,9 @@ const Blindtippen = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Der Takt verstummt. Triff die nächste 1!</p>'}
-      <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('blindtippen', 'Der Takt verstummt. Triff die 1!', ergebnis)}
+      ${Spielmenue.stufen(this)}
+      ${Spielmenue.start(ergebnis)}`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

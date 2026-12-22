@@ -2078,3 +2078,37 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   .ns-note { grid-row: 1 / 4; } .ns-ansage { font-size: 1.25rem; } .ns-stand { font-size: 1rem; }
   .ns-brettrand .wn-tafel .wn-vier { grid-template-columns: 1fr 1fr; }
 }
+
+/* Startfenster im Videospiel-Look (Spielmenue in weihnachten.js), überall dunkel mit Lila */
+.wn-tafel, .gm-menue { border: 2px solid rgba(196, 181, 253, .55); border-radius: 20px; background: linear-gradient(180deg, rgba(49, 34, 112, .96), rgba(17, 12, 54, .96)); color: #fff; box-shadow: 0 0 0 4px rgba(124, 58, 237, .22), 0 14px 40px rgba(8, 4, 24, .55), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.wn-tafel { z-index: 3; }
+.wn-wahl button { border-width: 2px; border-radius: 12px; font-weight: 800; }
+.wn-wahl button[aria-pressed="true"] { border-color: #c4b5fd; background: linear-gradient(180deg, #8b5cf6, #6d28d9); color: #fff; }
+.gm-menue { max-width: 480px; margin: 0 auto; padding: 1.1rem 1.2rem; }
+.gm-kopf { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-bottom: .75rem; text-align: left; }
+.gm-kopf .wn-bildchen { flex: none; width: 3.9rem; height: 3.9rem; filter: drop-shadow(0 4px 8px rgba(8, 4, 24, .5)); }
+.wn-tafel .gm-kopf h3, .gm-menue .gm-kopf h3 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 900; font-style: italic; line-height: 1.12; letter-spacing: .01em; text-transform: uppercase; color: #e9d5ff; text-shadow: 0 2px 0 #5b21b6, 0 4px 14px rgba(192, 132, 252, .5); }
+.wn-tafel .gm-kopf p, .gm-menue .gm-kopf p { margin: .3rem 0 0; font-size: .98rem; font-weight: 600; line-height: 1.25; color: #ddd6fe; }
+.wn-tafel .wn-wahl button, .gm-menue .wn-wahl button { flex: 1; min-width: 0; padding: .5rem .3rem .55rem; gap: .1rem; border: 2px solid rgba(196, 181, 253, .28); border-radius: 12px; background: rgba(12, 8, 42, .6); color: #fff; font-weight: 800; box-shadow: 0 3px 0 rgba(8, 4, 24, .6); }
+.wn-tafel .wn-wahl button:hover, .gm-menue .wn-wahl button:hover { border-color: #c4b5fd; }
+.wn-tafel .wn-wahl button[aria-pressed="true"], .gm-menue .wn-wahl button[aria-pressed="true"] { border-color: #e9d5ff; background: linear-gradient(180deg, #8b5cf6, #6d28d9); box-shadow: 0 3px 0 #3b0f8a, 0 0 16px rgba(167, 139, 250, .55); }
+.wn-tafel .wn-wahl small, .gm-menue .wn-wahl small { font-size: .78rem; font-weight: 600; line-height: 1.25; opacity: .88; }
+.gm-menue .wn-wahl { flex-wrap: nowrap; margin: 0 0 .9rem; }
+.gm-pegel { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 15px; margin-bottom: .2rem; }
+.gm-pegel i { width: 5px; height: 6px; border-radius: 2px; background: currentColor; opacity: .25; }
+.gm-pegel i:nth-child(2) { height: 9px; } .gm-pegel i:nth-child(3) { height: 12px; } .gm-pegel i:nth-child(4) { height: 15px; }
+.gm-pegel i.an { opacity: 1; }
+.gm-start { min-width: 11rem; justify-content: center; padding: .6rem 1.6rem; border-radius: 14px; font-size: 1.2rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 4px 0 #7e3fae, 0 0 22px rgba(217, 140, 245, .45); }
+.gm-start:hover { filter: brightness(1.08); }
+.gm-start:active { filter: brightness(.94); box-shadow: 0 1px 0 #7e3fae; }
+.wn-karte { border-width: 2px; border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--card-solid)), var(--card-solid)); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 45%, var(--card-solid)); }
+.wn-karte strong { font-weight: 800; }
+.wn-karte:hover { border-color: var(--accent); }
+@media (max-width: 640px) {
+  .gm-kopf { gap: .6rem; margin-bottom: .6rem; } .gm-kopf .wn-bildchen { width: 3rem; height: 3rem; }
+  .wn-tafel .gm-kopf h3, .gm-menue .gm-kopf h3 { font-size: 1.2rem; } .wn-tafel .gm-kopf p, .gm-menue .gm-kopf p { font-size: .88rem; }
+  .ns-brettrand .wn-tafel { padding: .6rem .7rem .8rem; } .ns-brettrand .gm-kopf { margin-bottom: .4rem; }
+  .ns-brettrand .wn-tafel .wn-wahl { margin-bottom: .6rem; } .ns-brettrand .wn-wahl button { padding: .2rem .3rem .3rem; } .ns-brettrand .gm-pegel { margin-bottom: 0; }
+  .ns-brettrand .gm-start { padding: .4rem 1.4rem; }
+}
+@media (min-width: 641px) { .wn-knoepfe .gm-start { min-width: 12.5rem; } }   /* „Start“ und „Abbrechen“ gleich breit */

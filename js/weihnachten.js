@@ -5,6 +5,23 @@
    Zählen bewusst NICHT mit: keine Sterne, keine Note, nichts geht an den Server. Nur die Bestleistung steht auf dem
    Gerät (localStorage `musiktrainer-weihnachten`). Als Banner ganz oben in der Freien Wahl, nur in der Saison (App.saisonAktiv).
    Alle Melodien sind gemeinfrei und als Töne im Code, gespielt mit den Klängen aus ton.js. */
+/* Startfenster aller Spaßspiele im Videospiel-Look (Tom, 22.12.2026): Bild, großer Titel, ein kurzer Spruch, Stufen mit
+   Pegelbalken statt Erklärungen, dicker Startknopf. Nur Lilatöne; beim Wählen ändert sich keine Größe. */
+const Spielmenue = {
+  kopf(id, spruch, ergebnis = '') {
+    const titel = (Weihnachten.SPIELE[id] || ZuZweit.SPIELE[id]).titel;
+    return `<div class="gm-kopf">${Weihnachten.bild(id)}<div>${ergebnis || `<h3>${titel}</h3><p>${spruch}</p>`}</div></div>`;
+  },
+  pegel(i, n) { return `<span class="gm-pegel" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i${k <= i ? ' class="an"' : ''}></i>`).join('')}</span>`; },
+  /* spiel: { STUFEN: [{ name, info? }], stufe }; extra(i) = zweite kleine Zeile, z. B. Rekord */
+  stufen(spiel, extra) {
+    const n = spiel.STUFEN.length, zeile = t => (t ? `<small>${t}</small>` : '');
+    return `<div class="wn-wahl${n > 3 ? ' wn-vier' : ''}" role="group" aria-label="Schwierigkeit">${spiel.STUFEN.map((s, i) =>
+      `<button type="button" data-stufe="${i}" aria-pressed="${i === spiel.stufe}">${this.pegel(i, n)}${s.name}${zeile(s.info)}${zeile(extra?.(i))}</button>`).join('')}</div>`;
+  },
+  start(nochmal, id = 'wn-los') { return `<button type="button" class="primary gm-start" id="${id}">${Icons.raw(nochmal ? 'reset' : 'play')}${nochmal ? 'Nochmal!' : 'Start'}</button>`; },
+};
+
 const Weihnachten = {
   SPIELE: {
     glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel nach!' },
@@ -60,7 +77,7 @@ const Weihnachten = {
         <span class="wn-spieler" title="${name}">${Icons.raw(icon)}</span><div class="wn-karten">${spiele.map(karte).join('')}</div></div>`;
     const hier = Object.entries(this.SPIELE).map(([id, s]) => [id, s, 'weihnachten']), zwei = x => x[0] === 'schneeball';
     const extras = Object.entries(ZuZweit.SPIELE).map(([id, s]) => [id, s, 'zuzweit']);
-    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele &amp; mehr</h2>
+    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachts-Arcade</h2>
       ${zeile('user', 'Für einen Spieler', [...hier.filter(x => !zwei(x)), ...extras.filter(x => x[1].allein)])}
       ${zeile('zwei', 'Für zwei Spieler', [...hier.filter(zwei), ...extras.filter(x => !x[1].allein)])}</section>`;
   },
@@ -178,13 +195,13 @@ const Glockenecho = {
         <div class="wn-zeile">
           <div class="wn-wahl" role="group" aria-label="Lied">${Object.entries(this.LIEDER).map(([id, l]) => `<button type="button" data-lied="${id}">${l.titel}</button>`).join('')}</div>
           <div class="wn-wahl" role="group" aria-label="Schwierigkeit">
-            <button type="button" data-schwer="0" title="Die Glocken leuchten beim Vorspielen">Leicht</button>
-            <button type="button" data-schwer="1" title="Nur die erste Glocke leuchtet, der Rest geht nach Gehör">Schwer</button></div>
+            <button type="button" data-schwer="0" title="Die Glocken leuchten beim Vorspielen">${Spielmenue.pegel(0, 2)}Rookie</button>
+            <button type="button" data-schwer="1" title="Nur die erste Glocke leuchtet, der Rest geht nach Gehör">${Spielmenue.pegel(1, 2)}Legende</button></div>
         </div>
         <p class="wn-meldung" aria-live="polite"></p>
         <div class="wn-balken"><span></span></div>
         <div class="wn-gestell"></div>
-        <div class="wn-knoepfe"><button type="button" class="primary" id="wn-los"></button><button type="button" id="wn-nochmal">${Icons.raw('volume')}Nochmal hören</button></div>
+        <div class="wn-knoepfe"><button type="button" class="primary gm-start" id="wn-los"></button><button type="button" id="wn-nochmal">${Icons.raw('volume')}Nochmal hören</button></div>
       </section>`;
     el.querySelectorAll('[data-lied]').forEach(b => b.addEventListener('click', () => { this.lied = b.dataset.lied; this.bereit(); }));
     el.querySelectorAll('[data-schwer]').forEach(b => b.addEventListener('click', () => { this.schwer = b.dataset.schwer === '1'; this.bereit(); }));
@@ -229,7 +246,7 @@ const Glockenecho = {
   balken(anteil) { this.el.querySelector('.wn-balken span').style.width = `${anteil * 100}%`; },
   knoepfe() {
     const los = this.el.querySelector('#wn-los');
-    los.textContent = this.phase === 'wahl' ? 'Los geht’s' : this.phase === 'fertig' ? 'Nochmal spielen' : 'Abbrechen';
+    los.textContent = this.phase === 'wahl' ? 'Start' : this.phase === 'fertig' ? 'Nochmal!' : 'Abbrechen';
     los.classList.toggle('primary', this.phase === 'wahl' || this.phase === 'fertig');
     this.el.querySelector('#wn-nochmal').disabled = this.phase !== 'spielen';
     this.el.querySelector('.wn-gestell').classList.toggle('hoeren', this.phase === 'hoeren');
@@ -393,12 +410,9 @@ const Schlittenfahrt = {
   tafel(ergebnis = '') {
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Tippen = springen. Immer genau auf den Schlag!</p>'}
-      <div class="wn-wahl wn-vier" role="group" aria-label="Tempo">${this.STUFEN.map((s, i) => {
-        const best = Weihnachten.merker()[`schlitten-${i}`];
-        return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${best === undefined ? 'neu' : `Rekord ${best}`}</small></button>`;
-      }).join('')}</div>
-      <button type="button" class="primary" id="wn-fahrt">${ergebnis ? 'Nochmal fahren' : 'Losfahren'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('schlitten', 'Tippen = springen. Voll auf den Schlag!', ergebnis)}
+      ${Spielmenue.stufen(this, i => { const best = Weihnachten.merker()[`schlitten-${i}`]; return best === undefined ? 'neu' : `Rekord ${best}`; })}
+      ${Spielmenue.start(ergebnis, 'wn-fahrt')}`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

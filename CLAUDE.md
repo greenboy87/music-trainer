@@ -214,8 +214,9 @@ den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrain
 ## Extras, früher „Zu zweit“ (seit v273, `js/zuzweit.js`)
 Kategorie „Extras“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
 `notenschach` (`js/notenschach.js`, v280, ein Spieler, `allein: true`): Brettlinien a–h = Notennamen; genau ein Bauer steht auf der Linie der
-Note UND ist mit erlaubtem Zug schlagbar; Linie b (♭) nur in „Meister“. Bestzeiten `musiktrainer-notenschach` nur auf dem Gerät.
+Note UND ist mit erlaubtem Zug schlagbar; Linie b (♭) nur in „Legende“. Bestzeiten `musiktrainer-notenschach` nur auf dem Gerät.
 Texte in allen Extra- und Weihnachtsspielen kurz und spielerisch halten, möglichst ein Satz (Tom: „man soll gar nicht viel lesen müssen“).
+Startfenster aller Spaßspiele über `Spielmenue` (weihnachten.js, v283): Bild, Titel, ein Spruch, Stufen mit Pegelbalken (Rookie, Profi, Legende), Start.
 Die Kategorie heißt seit v280 „Extras“ (vorher „Zu zweit“), jede Karte zeigt ein oder zwei Personen.
 `notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom), dort obere Zeile ein Spieler, untere zwei, nur mit Symbol. Keine Sterne, nichts
 gespeichert, nicht im School-Tool. `rhythmusduell` (`js/rhythmusduell.js`, v275): Einzähler, vorspielen, dann klopfen BEIDE

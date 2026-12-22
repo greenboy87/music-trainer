@@ -2,15 +2,15 @@
    Die Linien des Schachbretts heißen a–h wie die Noten. Eine Note erscheint, gesucht ist der Bauer auf dieser Linie,
    den die eigene Figur mit einem ERLAUBTEN Zug schlagen kann – das ist immer genau einer. Falsche Bauern stehen auf
    der richtigen Linie, sind aber nicht erreichbar, oder sind erreichbar, stehen aber auf der falschen Linie.
-   Die Linie b ist das B (♭) und kommt nur in „Meister“ vor, damit niemand B und H verwechselt. */
+   Die Linie b ist das B (♭) und kommt nur in „Legende“ vor, damit niemand B und H verwechselt. */
 const Notenschach = {
   RUNDEN: 10,
   STRAFE: 5,           // Sekunden je Fehler
   STUFEN: [
-    { name: 'Leicht', info: 'Turm + Hilfe', figuren: ['turm'], bis: 6, hilfe: true, buchstaben: true },
-    { name: 'Mittel', info: 'Läufer', figuren: ['laeufer'], bis: 9, buchstaben: true },
-    { name: 'Schwer', info: 'Springer', figuren: ['springer'], bis: 12, buchstaben: true },
-    { name: 'Meister', info: 'alle, ohne a–h', figuren: ['turm', 'laeufer', 'springer', 'dame'], bis: 12, b: true },
+    { name: 'Rookie', info: 'Turm + Hilfe', figuren: ['turm'], bis: 6, hilfe: true, buchstaben: true },
+    { name: 'Profi', info: 'Läufer', figuren: ['laeufer'], bis: 9, buchstaben: true },
+    { name: 'Elite', info: 'Springer', figuren: ['springer'], bis: 12, buchstaben: true },
+    { name: 'Legende', info: 'alle, ohne a–h', figuren: ['turm', 'laeufer', 'springer', 'dame'], bis: 12, b: true },
   ],
   FIGUR: { turm: 'der Turm', laeufer: 'der Läufer', springer: 'der Springer', dame: 'die Dame' },
   LINIEN: 'abcdefgh',
@@ -74,9 +74,9 @@ const Notenschach = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel'), rekord = i => this.merker()[i];
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Note = Linie. Schlag den Bauern!</p>'}
-      <div class="wn-wahl wn-vier">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small>${rekord(i) ? `<small>Rekord ${this.zeit(rekord(i))}</small>` : ''}</button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('notenschach', 'Note = Linie. Schlag den Bauern!', ergebnis)}
+      ${Spielmenue.stufen(this, i => (rekord(i) ? `Rekord ${this.zeit(rekord(i))}` : ''))}
+      ${Spielmenue.start(ergebnis)}`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

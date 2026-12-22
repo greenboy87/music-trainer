@@ -91,9 +91,9 @@ const Notenduell = {
   SCHLUESSEL: [['Violin', ['violin']], ['Bass', ['bass']], ['Beide', ['violin', 'bass']]],
   /* Stufen (c¹ = 0) je Schlüssel, höchstens zwei Hilfslinien */
   STUFEN: [
-    { name: 'Leicht', info: 'eine Oktave', violin: [0, 7], bass: [-7, 0] },
-    { name: 'Mittel', info: 'mehr Töne', violin: [0, 12], bass: [-12, 0] },
-    { name: 'Schwer', info: 'mit Hilfslinien', violin: [-3, 14], bass: [-15, 2] },
+    { name: 'Rookie', info: 'eine Oktave', violin: [0, 7], bass: [-7, 0] },
+    { name: 'Profi', info: 'mehr Töne', violin: [0, 12], bass: [-12, 0] },
+    { name: 'Legende', info: 'mit Hilfslinien', violin: [-3, 14], bass: [-15, 2] },
   ],
   schluessel: 0,
   stufe: 0,
@@ -145,10 +145,10 @@ const Notenduell = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Schnellster Tipp zieht. Falsch? Du rutschst!</p>'}
+    t.innerHTML = `${Spielmenue.kopf('notenduell', 'Schneller Tipp zieht. Falsch? Du rutschst!', ergebnis)}
       <div class="wn-wahl">${this.SCHLUESSEL.map(([n], i) => `<button type="button" data-schluessel="${i}" aria-pressed="${i === this.schluessel}">${n}</button>`).join('')}</div>
-      <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+      ${Spielmenue.stufen(this)}
+      ${Spielmenue.start(ergebnis)}`;
     for (const feld of ['schluessel', 'stufe'])
       t.querySelectorAll(`[data-${feld}]`).forEach(b => b.addEventListener('click', () => {
         this[feld] = Number(b.dataset[feld]);

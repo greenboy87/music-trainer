@@ -5,9 +5,9 @@
 const Tonmemory = {
   /* Melodien als Stufen (c¹ = 0), lauter gleich lange Töne */
   STUFEN: [
-    { name: 'Leicht', info: '6 Melodien', paare: 6, toene: [[0, 2, 4, 7], [7, 4, 2, 0], [4, 4, 4, 4], [0, 7, 0, 7], [0, 0, 7], [4, 3, 2, 1, 0], [2, 3, 2]] },
-    { name: 'Mittel', info: '8 ähnliche', paare: 8, toene: [[0, 1, 2, 0], [0, 2, 1, 0], [0, 1, 2, 4], [4, 2, 1, 0], [4, 3, 2, 4], [4, 5, 6, 7], [7, 6, 5, 4], [0, 2, 4, 2], [2, 1, 0, 2], [4, 4, 5, 4], [0, 0, 4, 4], [7, 7, 4, 4]] },
-    { name: 'Schwer', info: 'einzelne Töne', paare: 8, toene: [[0], [1], [2], [3], [4], [5], [6], [7]] },
+    { name: 'Rookie', info: '6 Melodien', paare: 6, toene: [[0, 2, 4, 7], [7, 4, 2, 0], [4, 4, 4, 4], [0, 7, 0, 7], [0, 0, 7], [4, 3, 2, 1, 0], [2, 3, 2]] },
+    { name: 'Profi', info: '8 ähnliche', paare: 8, toene: [[0, 1, 2, 0], [0, 2, 1, 0], [0, 1, 2, 4], [4, 2, 1, 0], [4, 3, 2, 4], [4, 5, 6, 7], [7, 6, 5, 4], [0, 2, 4, 2], [2, 1, 0, 2], [4, 4, 5, 4], [0, 0, 4, 4], [7, 7, 4, 4]] },
+    { name: 'Legende', info: 'einzelne Töne', paare: 8, toene: [[0], [1], [2], [3], [4], [5], [6], [7]] },
   ],
   /* Bei jedem Zug ein anderes Instrument (Tom), Klänge vom Klavier der App. Beide Karten eines Zugs klingen gleich,
      sonst würde man Klangfarben statt Tonhöhen vergleichen – und das Instrument verriete das Paar.
@@ -72,9 +72,9 @@ const Tonmemory = {
     this.el.querySelector('.tm-karten').inert = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Welche zwei klingen gleich?</p>'}
-      <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
+    t.innerHTML = `${Spielmenue.kopf('tonmemory', 'Finde die Klang-Zwillinge!', ergebnis)}
+      ${Spielmenue.stufen(this)}
+      ${Spielmenue.start(ergebnis)}`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       t.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

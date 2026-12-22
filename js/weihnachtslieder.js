@@ -93,7 +93,7 @@ const Weihnachtslieder = {
    8 Runden, je Lied höchstens einmal. Antworten und Weiter-Knopf stehen immer am selben Platz. */
 const Liederraten = {
   RUNDEN: 8,
-  STUFEN: [['Leicht', 'Den Anfang darfst du anhören'], ['Schwer', 'Nur Noten, kein Ton']],
+  STUFEN: [{ name: 'Rookie', info: 'Anfang anhören' }, { name: 'Legende', info: 'nur Noten' }],
 
   zeigen(el) {
     this.el = el; this.stufe = 0;
@@ -103,12 +103,9 @@ const Liederraten = {
     this.wahl();
   },
   wahl(ergebnis = '') {
-    this.el.innerHTML = `<section class="card wn-raten wn-mitte">${ergebnis || '<p class="wn-gross">Nur Noten, kein Ton. Knackst du den Fall?</p>'}
-      <div class="wn-wahl">${this.STUFEN.map(([n, t], i) => {
-        const best = Weihnachten.merker()[`detektiv-${i}`];
-        return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${n}<small>${t}</small><small>${best === undefined ? 'noch nicht gespielt' : `Rekord ${best} von ${this.RUNDEN}`}</small></button>`;
-      }).join('')}</div>
-      <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal spielen' : 'Los geht’s'}</button></section>`;
+    this.el.innerHTML = `<section class="card wn-raten wn-mitte"><div class="gm-menue">${Spielmenue.kopf('detektiv', 'Nur Noten. Knackst du den Fall?', ergebnis)}
+      ${Spielmenue.stufen(this, i => { const best = Weihnachten.merker()[`detektiv-${i}`]; return best === undefined ? 'neu' : `Rekord ${best} / ${this.RUNDEN}`; })}
+      ${Spielmenue.start(ergebnis)}</div></section>`;
     this.el.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
       this.stufe = Number(b.dataset.stufe);
       this.el.querySelectorAll('[data-stufe]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -165,7 +162,7 @@ const Liederraten = {
 
 /* ---------- Christbaum schmücken ---------- */
 const Christbaum = {
-  STUFEN: [{ name: 'Leicht', info: 'c¹ bis g¹', von: 0, bis: 4 }, { name: 'Mittel', info: 'c¹ bis c²', von: 0, bis: 7 }, { name: 'Schwer', info: 'c¹ bis g²', von: 0, bis: 11 }],
+  STUFEN: [{ name: 'Rookie', info: 'c¹ bis g¹', von: 0, bis: 4 }, { name: 'Profi', info: 'c¹ bis c²', von: 0, bis: 7 }, { name: 'Legende', info: 'c¹ bis g²', von: 0, bis: 11 }],
   KUGELN: [[150, 92], [128, 128], [172, 136], [146, 162], [112, 184], [188, 184], [152, 204], [92, 236], [132, 240], [172, 236], [212, 238], [74, 292], [120, 290], [178, 292], [226, 290]],
   FARBEN: ['#ef4444', '#facc15', '#38bdf8', '#c084fc', '#fb923c'],
   stufe: 0,
@@ -175,7 +172,7 @@ const Christbaum = {
     el.innerHTML = `<section class="card wn-baumspiel">
       <div class="wn-baum">${this.baum(0)}</div>
       <div class="wn-baumseite">
-        <div class="wn-wahl" role="group" aria-label="Schwierigkeit">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
+        ${Spielmenue.stufen(this)}
         <div class="wn-bild"></div>
         <p class="wn-meldung" aria-live="polite"></p>
         <div class="wn-namen">${['c', 'd', 'e', 'f', 'g', 'a', 'h'].map((n, i) => `<button type="button" class="option" data-name="${i}">${n}</button>`).join('')}</div>
