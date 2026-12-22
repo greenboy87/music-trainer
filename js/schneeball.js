@@ -82,7 +82,7 @@ const Schneeball = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || `<p>Ist der zweite Ton höher, gleich oder tiefer? Wer zuerst richtig tippt, wirft. Wer falsch tippt, wird getroffen!</p>`}
+    t.innerHTML = `${ergebnis || `<p>Höher, gleich, tiefer? Schnell tippen und werfen!</p>`}
       <div class="wn-wahl">${['Zu zweit', 'Gegen den Wichtel'].map((n, i) => `<button type="button" data-modus="${i}" aria-pressed="${(i === 0) === this.zuZweit}">${n}</button>`).join('')}</div>
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
@@ -125,7 +125,7 @@ const Schneeball = {
     this.noten = { start, loesung: false };
     const runde = this.nr = (this.nr || 0) + 1;
     const wenn = fn => () => { if (this.nr === runde && this.phase === 'offen') fn(); };
-    this.spaeter(() => { if (this.nr === runde) { this.phase = 'offen'; this.sage('Höher, gleich oder tiefer?'); } }, 0.9);
+    this.spaeter(() => { if (this.nr === runde) { this.phase = 'offen'; this.sage('Wirf!'); } }, 0.9);
     if (!this.zuZweit) {
       const w = this.WICHTEL;
       this.spaeter(wenn(() => this.antwort(1, Math.random() < w.richtig ? this.richtung : mische([1, 0, -1].filter(r => r !== this.richtung))[0], true)), 0.9 + w.von + Math.random() * (w.bis - w.von));

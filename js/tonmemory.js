@@ -72,7 +72,7 @@ const Tonmemory = {
     this.el.querySelector('.tm-karten').inert = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Deckt abwechselnd zwei Karten auf und hört genau hin. Klingen beide gleich, gehört das Paar dir und du bist nochmal dran.</p>'}
+    t.innerHTML = `${ergebnis || '<p>Welche zwei klingen gleich?</p>'}
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
@@ -112,7 +112,7 @@ const Tonmemory = {
     this.karteZeigen(i);
     this.offen.push(i);
     const dauer = this.abspielen(i);
-    if (this.offen.length === 1) { this.sage(`${Ton.KLAENGE[this.klang]}: Wo klingt es genauso?`); return; }
+    if (this.offen.length === 1) { this.sage(`${Ton.KLAENGE[this.klang]}: Wo ist der Zwilling?`); return; }
     this.spaeter(() => this.vergleichen(), dauer + 0.35);
   },
   vergleichen() {
@@ -124,10 +124,10 @@ const Tonmemory = {
       this.standZeigen();
       this.froh = { wer, bis: performance.now() / 1000 + 1.2 };
       if (this.karten.every(k => k.art)) { this.ende(); return; }
-      this.sage(`Paar! ${this.NAMEN[wer]} ist nochmal dran`);
+      this.sage(`Treffer! Nochmal ${this.NAMEN[wer]}`);
       return;
     }
-    this.sage('Leider verschieden');
+    this.sage('Daneben!');
     this.spaeter(() => {
       this.dran = 1 - wer;
       [a, b].forEach(i => { this.karten[i].art = ''; this.karteZeigen(i); });

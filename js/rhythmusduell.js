@@ -63,7 +63,7 @@ const Rhythmusduell = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Hört den Rhythmus an und klopft ihn danach beide gleichzeitig nach. Wer genauer ist, bekommt den Punkt.</p>'}
+    t.innerHTML = `${ergebnis || '<p>Hören, dann beide nachklopfen. Wer ist genauer?</p>'}
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
@@ -135,7 +135,7 @@ const Rhythmusduell = {
     const bekommt = [0, 1].filter(s => this.wertung[s].gut && (besser === s || besser < 0));
     bekommt.forEach(s => { this.punkte[s]++; });
     this.punkteZeigen();
-    this.sage(!bekommt.length ? 'Zu viele Fehler, kein Punkt.' : bekommt.length === 2 ? 'Gleich gut, Punkt für beide!' : `${this.NAMEN[bekommt[0]]} war genauer!`);
+    this.sage(!bekommt.length ? 'Autsch, kein Punkt!' : bekommt.length === 2 ? 'Punkt für beide!' : `${this.NAMEN[bekommt[0]]} punktet!`);
     this.notenZeigen();
     const [x, y] = this.punkte;
     if (Math.max(x, y) < this.PUNKTE || x === y) { this.spaeter(() => this.runde(), 4.2); return; }
@@ -176,7 +176,7 @@ const Rhythmusduell = {
     const s = this.jetztSchlag();
     if (this.phase === 'laeuft') {
       const teil = s < 4 ? 0 : s < 4 + this.n ? 1 : 2;
-      this.sage(['Achtung …', 'Hört zu!', 'Jetzt klopft ihr beide!'][teil]);
+      this.sage(['Achtung …', 'Hört zu!', 'Jetzt ihr!'][teil]);
       if (s >= -0.05 && s < 4 + 2 * this.n) {
         const zahl = Math.floor(Math.max(0, s)) % 4 + 1, puls = 1 - Math.max(0, s) % 1;
         g.fillStyle = teil === 2 ? 'rgba(240,171,252,.22)' : 'rgba(255,255,255,.1)';

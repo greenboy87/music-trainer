@@ -62,7 +62,7 @@ const Blindtippen = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Zwei Takte zählen ein, dann ist es still. Zähl im Kopf weiter und tippe genau auf die nächste 1. Ihr seid nacheinander dran, wer näher dran ist, bekommt den Punkt.</p>'}
+    t.innerHTML = `${ergebnis || '<p>Der Takt verstummt. Triff die nächste 1!</p>'}
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
     t.querySelectorAll('[data-stufe]').forEach(b => b.addEventListener('click', () => {
@@ -94,7 +94,7 @@ const Blindtippen = {
     this.erster = erster;
     this.t0 = null;
     this.padsAn(s);
-    this.sage(`${this.NAMEN[s]}, mach dich bereit!`);
+    this.sage(`${this.NAMEN[s]}, bereit?`);
     this.spaeter(() => {
       this.phase = 'laeuft';
       this.t0 = Ton.jetzt() + 0.25;
@@ -131,7 +131,7 @@ const Blindtippen = {
     const bekommt = r === Infinity && b === Infinity ? [] : Math.abs(r - b) <= this.KNAPP ? [0, 1] : [r < b ? 0 : 1];
     bekommt.forEach(s => { this.punkte[s]++; });
     this.punkteZeigen();
-    this.sage(!bekommt.length ? 'Keiner hat getippt' : bekommt.length === 2 ? 'Gleich nah, Punkt für beide!' : `${this.NAMEN[bekommt[0]]} war näher dran!`);
+    this.sage(!bekommt.length ? 'Keiner hat getippt' : bekommt.length === 2 ? 'Punkt für beide!' : `${this.NAMEN[bekommt[0]]} punktet!`);
     this.bildZeigen();
     const [x, y] = this.punkte;
     const wer = x > y ? 0 : 1, zuEnde = Math.max(x, y) >= this.PUNKTE && x !== y;
@@ -198,7 +198,7 @@ const Blindtippen = {
       const s = this.jetztSchlag(), zaehlt = s < this.VOR, pause = this.STUFEN[this.stufe].pause;
       if (s >= -0.05) {
         // Beim Einzählen pulst der Kreis, in der Stille steht alles still
-        this.sage(zaehlt ? `${this.NAMEN[this.dran]}: zähl mit!` : `Psst … ${pause === 1 ? '1 Takt' : `${pause} Takte`} Pause, dann auf die 1!`);
+        this.sage(zaehlt ? `${this.NAMEN[this.dran]}: zähl mit!` : `Psst … ${pause === 1 ? '1 Takt' : `${pause} Takte`} still!`);
         const puls = zaehlt ? 1 - Math.max(0, s) % 1 : 0;
         g.fillStyle = zaehlt ? 'rgba(255,255,255,.12)' : 'rgba(240,171,252,.18)';
         g.beginPath(); g.arc(b / 2, h * 0.46, h * (0.14 + puls * 0.03), 0, 7); g.fill();

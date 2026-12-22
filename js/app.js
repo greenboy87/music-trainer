@@ -789,7 +789,7 @@ const App = {
     return `<nav class="kat-leiste" aria-label="Kategorien">${chip('alle', 'var(--accent)', Icons.raw('liste'), 'Alle', 'Alle Kategorien zeigen')}${bereiche.map(b => {
       const erstes = Lernpfad.schritte(b)[0];
       return erstes ? chip(b, erstes.farbe, this.katSymbol(b), this.KATEGORIEN[b]?.kurz || b, b) : '';
-    }).join('')}${chip(ZuZweit.NAME, ZuZweit.FARBE, Icons.raw('zwei'), ZuZweit.NAME, 'Spiele für zwei Kinder an einem Gerät')}</nav>`;
+    }).join('')}${chip(ZuZweit.NAME, ZuZweit.FARBE, Icons.raw('zwei'), ZuZweit.NAME, 'Spaßspiele für ein oder zwei Kinder an einem Gerät')}</nav>`;
   },
   /* Katalog: Abschnitte, Lernpfad: Kacheln – beide mit id = katId */
   katFiltern(f) {

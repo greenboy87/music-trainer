@@ -103,7 +103,7 @@ const Liederraten = {
     this.wahl();
   },
   wahl(ergebnis = '') {
-    this.el.innerHTML = `<section class="card wn-raten wn-mitte">${ergebnis || '<p class="wn-gross">Du siehst nur die Noten. Achte auf Tonhöhe, Rhythmus und Taktart.</p>'}
+    this.el.innerHTML = `<section class="card wn-raten wn-mitte">${ergebnis || '<p class="wn-gross">Nur Noten, kein Ton. Knackst du den Fall?</p>'}
       <div class="wn-wahl">${this.STUFEN.map(([n, t], i) => {
         const best = Weihnachten.merker()[`detektiv-${i}`];
         return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${n}<small>${t}</small><small>${best === undefined ? 'noch nicht gespielt' : `Rekord ${best} von ${this.RUNDEN}`}</small></button>`;
@@ -126,7 +126,7 @@ const Liederraten = {
     this.el.innerHTML = `<section class="card wn-raten">
       <div class="wn-stand"><span>${this.nr + 1} von ${this.RUNDEN}</span><span>${this.punkte} richtig</span></div>
       <div class="wn-bild">${Weihnachtslieder.bild(id, this.el.clientWidth < 640 ? 2 : 1)}</div>
-      <p class="wn-meldung">Welches Weihnachtslied ist das?</p>
+      <p class="wn-meldung">Welches Lied ist das?</p>
       <div class="wn-antworten">${Weihnachtslieder.auswahl(id, 3).map(x => `<button type="button" class="wn-antwort option" data-id="${x}">${Weihnachtslieder.LISTE[x].titel}</button>`).join('')}</div>
       <div class="wn-knoepfe"><button type="button" id="wn-hoeren"${this.stufe === 0 ? '' : ' disabled'}>${Icons.raw('volume')}<span>Anfang hören</span></button>
         <button type="button" class="primary" id="wn-weiter" disabled>Weiter</button></div></section>`;

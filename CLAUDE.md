@@ -211,8 +211,12 @@ Freien Wahl, über der Kategorie-Leiste, nur in der Saison, in den Seitenfarben 
 den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrainer-weihnachten`). Neue Lieder in
 `Weihnachtslieder.LISTE` (nur gemeinfreie, Takte müssen aufgehen, ohne Vorzeichen).
 
-## Zu zweit (seit v273, `js/zuzweit.js`)
-Kategorie „Zu zweit“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
+## Extras, früher „Zu zweit“ (seit v273, `js/zuzweit.js`)
+Kategorie „Extras“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
+`notenschach` (`js/notenschach.js`, v280, ein Spieler, `allein: true`): Brettlinien a–h = Notennamen; genau ein Bauer steht auf der Linie der
+Note UND ist mit erlaubtem Zug schlagbar; Linie b (♭) nur in „Meister“. Bestzeiten `musiktrainer-notenschach` nur auf dem Gerät.
+Texte in allen Extra- und Weihnachtsspielen kurz und spielerisch halten, möglichst ein Satz (Tom: „man soll gar nicht viel lesen müssen“).
+Die Kategorie heißt seit v280 „Extras“ (vorher „Zu zweit“), jede Karte zeigt ein oder zwei Personen.
 `notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom), dort obere Zeile ein Spieler, untere zwei, nur mit Symbol. Keine Sterne, nichts
 gespeichert, nicht im School-Tool. `rhythmusduell` (`js/rhythmusduell.js`, v275): Einzähler, vorspielen, dann klopfen BEIDE
 gleichzeitig stumm nach (Tom), weniger Fehler bzw. kleinerer Abstand = Punkt, bis 5. `tonmemory` (`js/tonmemory.js`, v276): Paare, die gleich

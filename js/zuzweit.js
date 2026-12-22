@@ -1,22 +1,24 @@
-/* Spiele zu zweit an einem iPad (Tom, 22.12.2026), eigene Seite #/zuzweit/<spiel>, Kategorie „Zu zweit“ am Ende der
+/* Spaßspiele, meist zu zweit an einem iPad (Tom, 22.12.2026), eigene Seite #/zuzweit/<spiel>, Kategorie „Extras“ am Ende der
    Freien Wahl (nicht im Lernpfad). Zählen bewusst NICHT mit: keine Sterne, keine Note, nichts wird gespeichert oder
    übertragen. Rahmen, Bühne und Seitenfelder teilen sich die Klassen .wn-* mit den Weihnachtsspielen. */
 const ZuZweit = {
-  NAME: 'Zu zweit',
+  NAME: 'Extras',
   FARBE: '#c4b5fd',
-  SPIELE: {
-    notenduell: { titel: 'Notenduell', icon: 'seil', text: 'Wer die Note zuerst richtig benennt, zieht das Seil zu sich.', zeigen: el => Notenduell.zeigen(el) },
-    rhythmusduell: { titel: 'Rhythmus-Duell', icon: 'drum', text: 'Beide klopfen den Rhythmus gleichzeitig nach – wer ist genauer?', zeigen: el => Rhythmusduell.zeigen(el) },
-    tonmemory: { titel: 'Ton-Memory', icon: 'karten', text: 'Zwei Karten, die gleich klingen: Wer findet mehr Paare?', zeigen: el => Tonmemory.zeigen(el) },
-    blindtippen: { titel: 'Blind tippen', icon: 'augeZu', text: 'Einzähler, Stille, dann genau auf die 1 tippen: Wer ist näher dran?', zeigen: el => Blindtippen.zeigen(el) },
+  SPIELE: {                              // allein: true = für einen Spieler
+    notenschach: { titel: 'Notenschach', icon: 'springer', allein: true, text: 'Lies die Note, schlag den Bauern!', zeigen: el => Notenschach.zeigen(el) },
+    notenduell: { titel: 'Notenduell', icon: 'seil', text: 'Seilziehen mit Noten!', zeigen: el => Notenduell.zeigen(el) },
+    rhythmusduell: { titel: 'Rhythmus-Duell', icon: 'drum', text: 'Hören, klopfen, punkten!', zeigen: el => Rhythmusduell.zeigen(el) },
+    tonmemory: { titel: 'Ton-Memory', icon: 'karten', text: 'Finde die Klang-Paare!', zeigen: el => Tonmemory.zeigen(el) },
+    blindtippen: { titel: 'Blind tippen', icon: 'augeZu', text: 'Triff die 1 im Blindflug!', zeigen: el => Blindtippen.zeigen(el) },
   },
 
   /* Abschnitt in der Freien Wahl; die Schneeballschlacht steht in der Saison mit dabei */
   abschnitt() {
     const karte = (ziel, s) => `<a class="card spiel-karte" href="${ziel}"><span class="spiel-icon">${Icons.raw(s.icon)}</span>
+      <span class="spieler-zahl" title="${s.allein ? 'Für einen Spieler' : 'Für zwei Spieler'}">${Icons.raw(s.allein ? 'user' : 'zwei')}</span>
       <span class="spiel-titel">${s.titel}</span><span class="hint">${s.text}</span></a>`;
     return `<section class="bereich-block" id="${App.katId(this.NAME)}" style="--farbe:${this.FARBE}">
-      <h2 class="bereich-titel">${this.NAME}<span class="bereich-info">Zwei Kinder an einem Gerät, ohne Sterne.</span></h2>
+      <h2 class="bereich-titel">${this.NAME}<span class="bereich-info">Nur zum Spaß, ohne Sterne.</span></h2>
       <div class="spiele-raster wenige">${Object.entries(this.SPIELE).map(([id, s]) => karte(`#/zuzweit/${id}`, s)).join('')}${
         App.saisonAktiv('weihnachten') ? karte('#/weihnachten/schneeball', { ...Weihnachten.SPIELE.schneeball, icon: 'schnee' }) : ''}</div></section>`;
   },
@@ -143,7 +145,7 @@ const Notenduell = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Wie heißt die Note? Wer zuerst richtig tippt, zieht das Seil zu sich. Wer falsch tippt, rutscht weg!</p>'}
+    t.innerHTML = `${ergebnis || '<p>Schnellster Tipp zieht. Falsch? Du rutschst!</p>'}
       <div class="wn-wahl">${this.SCHLUESSEL.map(([n], i) => `<button type="button" data-schluessel="${i}" aria-pressed="${i === this.schluessel}">${n}</button>`).join('')}</div>
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;

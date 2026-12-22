@@ -7,17 +7,19 @@
    Alle Melodien sind gemeinfrei und als Töne im Code, gespielt mit den Klängen aus ton.js. */
 const Weihnachten = {
   SPIELE: {
-    glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
-    schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
-    schneeball: { titel: 'Schneeballschlacht', farbe: '#93c5fd', text: 'Höher, gleich oder tiefer? Zu zweit oder gegen den Wichtel – wer zuerst richtig tippt, wirft.' },
-    baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
-    detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
+    glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel nach!' },
+    schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', text: 'Spring im Takt!' },
+    schneeball: { titel: 'Schneeballschlacht', farbe: '#93c5fd', text: 'Höher, gleich, tiefer? Wirf zuerst!' },
+    baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', text: 'Richtige Note = neue Kugel!' },
+    detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', text: 'Welches Lied steckt in den Noten?' },
   },
 
   /* Verspielte Bildchen für das Banner (Tom, 22.12.2026: „eher Spieleicons, nicht so sachlich“),
      aber nur in den Lilatönen der Seite („zu bunt, Farbstil beibehalten“), 64 × 64 */
   MUETZE: '<path d="M14 25C15 10 30 3 47 9c5 2 6 7 3 10-3-4-7-4-9-2 3 3 4 5 4 8z" fill="#d58cf5"/><path d="M36 8c5 1 7 5 5 9 3 3 4 5 4 8h-7c1-7 0-12-2-17z" fill="#b066dd"/><rect x="10" y="22" width="38" height="8" rx="4" fill="#fff"/><circle cx="51" cy="18" r="5" fill="#fff"/>',
   BILDER: {
+    notenschach: `<path d="M18 49c0-9 9-12 9-20-3 2-6 2-9 4l-4 4c-3 1.500-7-2-5.500-6 1.500-4.500 6-7.500 7.500-12 1-4 3-6 6-7.500L23 5l6 5c12 2 19 12.500 19 26 0 5-.5 9-1.500 13z" fill="#c4b5fd"/><path d="M34 14c7 5 10 13 8.500 24" stroke="#f3efff" stroke-width="3.500" stroke-linecap="round" fill="none"/><rect x="12" y="49" width="40" height="9" rx="4" fill="#8467dc"/>
+      <circle cx="23.500" cy="20.500" r="2.600" fill="#2a1657"/><path d="M12 32q3 2 6-1" stroke="#2a1657" stroke-width="2.200" stroke-linecap="round" fill="none"/><ellipse cx="51" cy="26" rx="5" ry="4" transform="rotate(-18 51 26)" fill="#d58cf5"/><path d="M55.500 25V10l6 4" stroke="#d58cf5" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     blindtippen: `<circle cx="29" cy="31" r="23" fill="#c4b5fd"/><path d="M29 8a23 23 0 0 1 0 46c10-10 12-34 0-46z" fill="#a78bfa"/><path d="M7 24q22-7 44 0v11q-22-6-44 0z" fill="#d58cf5"/><path d="M50 26l11-6-2 8 4 8-13-2z" fill="#b066dd"/><path d="M21 43q8 7 16 0" stroke="#2a1657" stroke-width="2.800" stroke-linecap="round" fill="none"/>
       <circle cx="50" cy="51" r="11" fill="#f5d0fe"/><path d="M47 48l4-3v12" stroke="#5b32b0" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
     tonmemory: `<g transform="translate(19 34) rotate(-12)"><rect x="-13" y="-19" width="26" height="38" rx="5" fill="#a08af0"/><rect x="-9.500" y="-15.500" width="19" height="31" rx="3" fill="#f3efff"/><ellipse cx="-2.500" cy="1" rx="4" ry="3" fill="#5b32b0"/><path d="M1-0V-11l5 3" stroke="#5b32b0" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4" cy="7.500" r="1.600" fill="#2a1657"/><circle cx="4" cy="7.500" r="1.600" fill="#2a1657"/><path d="M-3 11q3 2.500 6 0" stroke="#2a1657" stroke-width="1.800" fill="none" stroke-linecap="round"/></g><g transform="translate(45 33) rotate(12)"><rect x="-13" y="-19" width="26" height="38" rx="5" fill="#d58cf5"/><rect x="-9.500" y="-15.500" width="19" height="31" rx="3" fill="#f3efff"/><ellipse cx="-2.500" cy="1" rx="4" ry="3" fill="#5b32b0"/><path d="M1-0V-11l5 3" stroke="#5b32b0" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4" cy="7.500" r="1.600" fill="#2a1657"/><circle cx="4" cy="7.500" r="1.600" fill="#2a1657"/><path d="M-3 11q3 2.500 6 0" stroke="#2a1657" stroke-width="1.800" fill="none" stroke-linecap="round"/></g>`,
@@ -57,9 +59,10 @@ const Weihnachten = {
     const zeile = (icon, name, spiele) => `<div class="wn-spielerzeile" role="group" aria-label="${name}">
         <span class="wn-spieler" title="${name}">${Icons.raw(icon)}</span><div class="wn-karten">${spiele.map(karte).join('')}</div></div>`;
     const hier = Object.entries(this.SPIELE).map(([id, s]) => [id, s, 'weihnachten']), zwei = x => x[0] === 'schneeball';
+    const extras = Object.entries(ZuZweit.SPIELE).map(([id, s]) => [id, s, 'zuzweit']);
     return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele &amp; mehr</h2>
-      ${zeile('user', 'Für einen Spieler', hier.filter(x => !zwei(x)))}
-      ${zeile('zwei', 'Für zwei Spieler', [...hier.filter(zwei), ...Object.entries(ZuZweit.SPIELE).map(([id, s]) => [id, s, 'zuzweit'])])}</section>`;
+      ${zeile('user', 'Für einen Spieler', [...hier.filter(x => !zwei(x)), ...extras.filter(x => x[1].allein)])}
+      ${zeile('zwei', 'Für zwei Spieler', [...hier.filter(zwei), ...extras.filter(x => !x[1].allein)])}</section>`;
   },
 
   /* Schnee im Banner: Flocken fallen hinter den Karten und bleiben liegen – auf den Karten und am Boden.
@@ -390,7 +393,7 @@ const Schlittenfahrt = {
   tafel(ergebnis = '') {
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || '<p>Tippe genau auf den Schlag, wenn ein Hindernis den leuchtenden Streifen erreicht.</p>'}
+    t.innerHTML = `${ergebnis || '<p>Tippen = springen. Immer genau auf den Schlag!</p>'}
       <div class="wn-wahl wn-vier" role="group" aria-label="Tempo">${this.STUFEN.map((s, i) => {
         const best = Weihnachten.merker()[`schlitten-${i}`];
         return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${best === undefined ? 'neu' : `Rekord ${best}`}</small></button>`;

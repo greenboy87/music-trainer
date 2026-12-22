@@ -2024,3 +2024,54 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .bt-bild svg { display: block; width: 100%; height: auto; }
 .wn-seitenfeld.rd-feld button:disabled { opacity: .3; }
 @media (max-width: 640px) { .rd-noten.bt-bild { width: 94%; } }
+/* Notenschach: links das Brett, rechts Note und Stand; am Handy die Note darüber */
+.spiel-karte { position: relative; }
+.spieler-zahl { position: absolute; top: .8rem; right: .8rem; color: var(--muted); }
+.spieler-zahl .icon { width: 1.25rem; height: 1.25rem; margin: 0; }
+.ns-spiel { display: flex; justify-content: center; align-items: center; gap: 1.6rem; padding: 1rem; background: linear-gradient(#1a1546, #433690); }
+.ns-brettrand { position: relative; flex: none; width: min(calc(100dvh - 190px), 58%, 620px); }
+.ns-brett { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 6px solid #2a1f63; border-radius: 12px; overflow: hidden; }
+.ns-feld { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: #8b76d8; cursor: default; aspect-ratio: 1; box-shadow: none; }
+.ns-feld.hell { background: #e9e3fb; }
+.ns-feld:hover { transform: none; filter: none; }
+.ns-feld.waehlbar { cursor: pointer; }
+.ns-feld[data-linie]::after { content: attr(data-linie); position: absolute; right: 7%; bottom: 2%; font-size: clamp(.7rem, 1.6vmin, 1rem); font-weight: 800; color: #e9e3fb; }
+.ns-feld.hell[data-linie]::after { color: #5b43b0; }
+.ns-brett.ohne .ns-feld::after { display: none; }
+.ns-feld.ziel::before { content: ''; position: absolute; inset: 0; margin: auto; width: 30%; height: 30%; border-radius: 50%; background: rgba(16, 185, 129, .75); }
+.ns-feld.ziel.waehlbar::before { width: 86%; height: 86%; background: none; border: 3px solid rgba(16, 185, 129, .95); }
+.ns-figuren { position: absolute; inset: 0; pointer-events: none; }
+.ns-figur { position: absolute; width: 12.5%; height: 12.5%; }
+.ns-figur svg { width: 100%; height: 100%; overflow: visible; display: block; fill: #2a1a5e; stroke: #120a33; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.ns-ich { z-index: 2; transition: left .25s ease-in-out, top .25s ease-in-out; }
+.ns-ich svg { fill: #fff; stroke: #2a1657; stroke-width: 1.8; filter: drop-shadow(0 2px 3px rgba(20, 8, 60, .5)); }
+.ns-figur .ns-innen { fill: none; stroke: #a78bfa; }
+.ns-gegner .ns-auge { fill: #f5d0fe; stroke: none; }
+.ns-ich .ns-auge { fill: #2a1657; stroke: none; }
+.ns-kreuz { stroke: #2a1a5e; stroke-width: 3; }
+.ns-ich.springt svg { animation: ns-sprung .3s ease-out; }
+.ns-gegner.neu svg { animation: ns-neu .25s ease-out; }
+.ns-gegner.wackelt svg { animation: ns-wackeln .35s; }
+.ns-gegner.weg svg { transform: scale(0) rotate(90deg); opacity: 0; transition: transform .25s, opacity .25s; }
+.ns-gegner.faellt svg { transform: rotate(90deg); transform-origin: 75% 85%; transition: transform .5s ease-in; }
+@keyframes ns-sprung { 50% { transform: translateY(-35%) scale(1.25); } }
+@keyframes ns-neu { from { transform: scale(0); } }
+@keyframes ns-wackeln { 25% { transform: translateX(-9%); } 75% { transform: translateX(9%); } }
+.ns-seite { flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .9rem; color: #fff; text-align: center; }
+.ns-note { width: 100%; max-width: 250px; aspect-ratio: 13 / 12; border-radius: 18px; background: #faf8ff; color: #1e1633; padding: .4rem; }
+.ns-note .notenbild { width: 100%; height: 100%; max-width: none !important; margin: 0; color: #1e1633; }
+.ns-note:empty { visibility: hidden; }
+.ns-ansage { margin: 0; min-height: 2.6em; font-weight: 800; font-size: 1.25rem; line-height: 1.3; }
+.ns-stand { display: flex; gap: 1.2rem; min-height: 2rem; font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.ns-stand span { display: inline-flex; align-items: center; gap: .35rem; }
+.ns-stand svg { width: 1.6rem; height: 1.6rem; margin: 0; }
+.ns-stand svg[viewBox="0 0 45 45"] { fill: #c4b5fd; } .ns-stand .ns-auge { fill: #1a1546; }
+.ns-seite #wn-stopp { background: rgba(15, 12, 50, .6); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.ns-brettrand .wn-tafel .wn-wahl { gap: .35rem; }
+@media (max-width: 640px) {
+  .ns-spiel { flex-direction: column-reverse; gap: .7rem; padding: .7rem; }
+  .ns-brettrand { width: 100%; }
+  .ns-seite { flex: none; width: 100%; display: grid; grid-template-columns: 8.2rem 1fr; gap: .3rem .8rem; justify-items: start; align-items: center; text-align: left; }
+  .ns-note { grid-row: 1 / 4; } .ns-ansage { font-size: 1.1rem; } .ns-stand { font-size: 1rem; }
+  .ns-brettrand .wn-tafel .wn-vier { grid-template-columns: 1fr 1fr; }
+}
