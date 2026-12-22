@@ -7,12 +7,31 @@
    Alle Melodien sind gemeinfrei und als Töne im Code, gespielt mit den Klängen aus ton.js. */
 const Weihnachten = {
   SPIELE: {
-    glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', icon: 'glocke', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
-    schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', icon: 'schlitten', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
-    verrueckt: { titel: 'Verrücktes Weihnachtslied', farbe: '#f472b6', icon: 'pfeileTausch', text: 'Rückwärts, in Zeitlupe oder geklatscht: Welches Lied ist es?' },
-    baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', icon: 'baum', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
-    detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', icon: 'lupe', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
+    glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
+    schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
+    verrueckt: { titel: 'Verrücktes Weihnachtslied', farbe: '#f472b6', text: 'Rückwärts, in Zeitlupe oder geklatscht: Welches Lied ist es?' },
+    baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
+    detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
   },
+
+  /* Bunte Bildchen für das Banner (Tom, 22.12.2026: „eher Spieleicons, nicht so sachlich“), 64 × 64 */
+  MUETZE: '<path d="M14 25C15 10 30 3 47 9c5 2 6 7 3 10-3-4-7-4-9-2 3 3 4 5 4 8z" fill="#ef4444"/><path d="M36 8c5 1 7 5 5 9 3 3 4 5 4 8h-7c1-7 0-12-2-17z" fill="#c62828"/><rect x="10" y="22" width="38" height="8" rx="4" fill="#fff"/><circle cx="51" cy="18" r="5" fill="#fff"/>',
+  BILDER: {
+    glocken: `<g transform="rotate(-14 32 30)"><circle cx="32" cy="52" r="6" fill="#b45309"/><path d="M32 10c-13 0-16 11-17 22-1 8-3 11-7 15-1 2 0 4 2 4h44c2 0 3-2 2-4-4-4-6-7-7-15-1-11-4-22-17-22z" fill="#fbbf24"/><path d="M42 14c5 5 6 12 7 18 1 8 3 11 7 15 1 2 0 4-2 4H42c6-9 5-26 0-37z" fill="#f59e0b"/><path d="M23 19c-3 5-3 11-4 17" stroke="#fff7cc" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <circle cx="26" cy="33" r="2.4" fill="#4a2500"/><circle cx="38" cy="33" r="2.4" fill="#4a2500"/><path d="M27 39q5 5 10 0" stroke="#4a2500" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
+      <path d="M30 13C22 3 13 6 15 12s10 5 15 1zM32 13c6-11 16-10 15-4s-9 7-15 4z" fill="#ef4444"/><circle cx="31" cy="13" r="4" fill="#b91c1c"/><path d="M56 22q4 5 2 11M6 24q-4 6-1 12" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+    schlitten: `<path d="M5 53h43c9 0 12-6 11-15" stroke="#92400e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M16 52v-9M42 52v-9" stroke="#92400e" stroke-width="4"/><path d="M4 30c0 9 4 14 11 14h33c5 0 7-3 7-8H20c-5 0-7-2-7-6z" fill="#ef4444"/><path d="M4 30h9c0 4 2 6 7 6h35" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="19" y="17" width="17" height="17" rx="2" fill="#22c55e"/><path d="M27.500 17v17M19 25h17" stroke="#fef08a" stroke-width="3.500"/><path d="M27 17c-7-1-8-8-4-8s4 5 4 8c1-3 1-8 5-8s3 7-5 8z" fill="#fef08a"/><rect x="38" y="21" width="13" height="13" rx="2" fill="#8b5cf6"/><path d="M44.500 21v13" stroke="#f9a8d4" stroke-width="3.500"/><circle cx="44.500" cy="19" r="3.500" fill="#f9a8d4"/><g fill="#fff"><circle cx="8" cy="14" r="2.500"/><circle cx="56" cy="11" r="3"/><circle cx="3" cy="22" r="1.800"/></g>`,
+    verrueckt: `<path d="M23 30v18M23 30l28-6v18" stroke="#7c3aed" stroke-width="6" stroke-linejoin="round" fill="none"/><ellipse cx="17" cy="49" rx="13" ry="11" fill="#a855f7"/><ellipse cx="46" cy="44" rx="11" ry="9.500" fill="#ec4899"/>
+      <circle cx="12.500" cy="46" r="4.500" fill="#fff"/><circle cx="22" cy="46" r="3.500" fill="#fff"/><circle cx="13.500" cy="47" r="1.900" fill="#1e1b4b"/><circle cx="21" cy="45" r="1.600" fill="#1e1b4b"/><path d="M11 53q6 6 12 0z" fill="#fff"/><path d="M15 55q2 5 5 0z" fill="#fb7185"/>
+      <circle cx="43" cy="42" r="3.500" fill="#fff"/><circle cx="50" cy="42" r="3" fill="#fff"/><circle cx="42.500" cy="41" r="1.500" fill="#1e1b4b"/><circle cx="51" cy="43" r="1.400" fill="#1e1b4b"/><ellipse cx="46.500" cy="48.500" rx="2.500" ry="2" fill="#831843"/><g transform="translate(12 1) scale(.86) rotate(-9 32 20)">MUETZE</g>`,
+    baum: `<rect x="27" y="51" width="10" height="10" rx="2" fill="#92400e"/><path d="M32 27c5 10 13 18 21 23 2 2 1 4-1 4H12c-2 0-3-2-1-4 8-5 16-13 21-23z" fill="#15803d"/><path d="M32 17c4 9 10 15 17 19 2 2 1 4-1 4H16c-2 0-3-2-1-4 7-4 13-10 17-19z" fill="#16a34a"/><path d="M32 8c3 7 7 12 12 15 2 2 1 3-1 3H21c-2 0-3-1-1-3 5-3 9-8 12-15z" fill="#22c55e"/>
+      <path d="m32 1 2.600 5.300 5.800.9-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.9z" fill="#fde047"/><g><circle cx="27" cy="22" r="3" fill="#ef4444"/><circle cx="38" cy="24" r="2.600" fill="#38bdf8"/><circle cx="22" cy="35" r="3.200" fill="#facc15"/><circle cx="41" cy="36" r="3.200" fill="#f472b6"/><circle cx="18" cy="49" r="3.200" fill="#38bdf8"/><circle cx="46" cy="49" r="3.200" fill="#ef4444"/></g>
+      <circle cx="28" cy="43" r="2" fill="#052e16"/><circle cx="36" cy="43" r="2" fill="#052e16"/><path d="M28.500 47q3.500 3.500 7 0" stroke="#052e16" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+    detektiv: `<path d="m43 46 12 12" stroke="#92400e" stroke-width="9" stroke-linecap="round"/><circle cx="29" cy="36" r="21" fill="#fbbf24"/><circle cx="29" cy="36" r="16" fill="#e0f2fe"/><path d="M18 31q3-6 9-8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="25" cy="44" rx="5" ry="4" transform="rotate(-18 25 44)" fill="#4c1d95"/><path d="M29.500 43V29c2 5 8 5 7 12" stroke="#4c1d95" stroke-width="3.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-1 -3) scale(.95) rotate(-10 30 20)">MUETZE</g>`,
+  },
+  bild(id) { return `<svg class="wn-bildchen" viewBox="0 0 64 64" aria-hidden="true">${this.BILDER[id].replace('MUETZE', this.MUETZE)}</svg>`; },
 
   merker() { try { return JSON.parse(localStorage.getItem('musiktrainer-weihnachten')) || {}; } catch { return {}; } },
   merken(schluessel, wert) {
@@ -25,7 +44,7 @@ const Weihnachten = {
     return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele</h2>
       <div class="wn-karten">${Object.entries(this.SPIELE).map(([id, s]) => `
         <a class="wn-karte" href="#/weihnachten/${id}" title="${s.text}">
-          <span class="spiel-icon">${Icons.raw(s.icon)}</span>
+          ${this.bild(id)}
           <strong>${s.titel}</strong>
         </a>`).join('')}</div></section>`;
   },
