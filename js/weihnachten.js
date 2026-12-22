@@ -18,6 +18,7 @@ const Weihnachten = {
      aber nur in den Lilatönen der Seite („zu bunt, Farbstil beibehalten“), 64 × 64 */
   MUETZE: '<path d="M14 25C15 10 30 3 47 9c5 2 6 7 3 10-3-4-7-4-9-2 3 3 4 5 4 8z" fill="#d58cf5"/><path d="M36 8c5 1 7 5 5 9 3 3 4 5 4 8h-7c1-7 0-12-2-17z" fill="#b066dd"/><rect x="10" y="22" width="38" height="8" rx="4" fill="#fff"/><circle cx="51" cy="18" r="5" fill="#fff"/>',
   BILDER: {
+    notenduell: `<g transform="translate(15 0) scale(-1 1)"><path d="M8 38V10c2 6 9 7 8 14" stroke="#d58cf5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-3 47l-6 11M4 47l1 11" stroke="#d58cf5" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="39" rx="11" ry="10" fill="#d58cf5"/><circle cx="-6" cy="36" r="2" fill="#2a1657"/><circle cx="1" cy="36" r="2" fill="#2a1657"/><path d="M-5.500 41q3 3 6 0" stroke="#2a1657" stroke-width="2" stroke-linecap="round" fill="none"/></g><g transform="translate(49 0) scale(1 1)"><path d="M8 38V10c2 6 9 7 8 14" stroke="#a08af0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-3 47l-6 11M4 47l1 11" stroke="#a08af0" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="39" rx="11" ry="10" fill="#a08af0"/><circle cx="-6" cy="36" r="2" fill="#2a1657"/><circle cx="1" cy="36" r="2" fill="#2a1657"/><path d="M-5.500 41q3 3 6 0" stroke="#2a1657" stroke-width="2" stroke-linecap="round" fill="none"/></g><path d="M22 47h20" stroke="#f5d0fe" stroke-width="3.500"/><path d="M29 47h6v11l-3-3-3 3z" fill="#fff"/><circle cx="22" cy="47" r="3.500" fill="#d58cf5"/><circle cx="42" cy="47" r="3.500" fill="#a08af0"/>`,
     glocken: `<g transform="rotate(-14 32 30)"><circle cx="32" cy="52" r="6" fill="#7c5cc9"/><path d="M32 10c-13 0-16 11-17 22-1 8-3 11-7 15-1 2 0 4 2 4h44c2 0 3-2 2-4-4-4-6-7-7-15-1-11-4-22-17-22z" fill="#c4b5fd"/><path d="M42 14c5 5 6 12 7 18 1 8 3 11 7 15 1 2 0 4-2 4H42c6-9 5-26 0-37z" fill="#a78bfa"/><path d="M23 19c-3 5-3 11-4 17" stroke="#f3efff" stroke-width="4" stroke-linecap="round" fill="none"/>
       <circle cx="26" cy="33" r="2.4" fill="#2a1657"/><circle cx="38" cy="33" r="2.4" fill="#2a1657"/><path d="M27 39q5 5 10 0" stroke="#2a1657" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
       <path d="M30 13C22 3 13 6 15 12s10 5 15 1zM32 13c6-11 16-10 15-4s-9 7-15 4z" fill="#d58cf5"/><circle cx="31" cy="13" r="4" fill="#9d4fd0"/><path d="M56 22q4 5 2 11M6 24q-4 6-1 12" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" fill="none"/>`,
@@ -41,11 +42,11 @@ const Weihnachten = {
   /* Banner auf der Startseite (Freie Wahl), über der Kategorie-Leiste – bleibt bei jedem Filter sichtbar */
   startKarten() {
     if (!App.saisonAktiv('weihnachten')) return '';
-    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele</h2>
-      <div class="wn-karten">${Object.entries(this.SPIELE).map(([id, s]) => `
-        <a class="wn-karte" href="#/weihnachten/${id}" title="${s.text}">
+    return `<section class="card wn-start"><canvas aria-hidden="true"></canvas><h2>Weihnachtsspiele &amp; mehr</h2>
+      <div class="wn-karten">${[...Object.entries(this.SPIELE).map(([id, s]) => [id, s, 'weihnachten']), ['notenduell', ZuZweit.SPIELE.notenduell, 'zuzweit']].map(([id, s, art]) => `
+        <a class="wn-karte" href="#/${art}/${id}" title="${s.text}">
           ${this.bild(id)}
-          <strong>${s.titel}</strong>
+          <strong>${s.titel.replace(/^(Glocken|Schlitten|Schnee|Noten)/, '$1&shy;').replace('ballsch', 'ball&shy;sch')}</strong>
         </a>`).join('')}</div></section>`;
   },
 

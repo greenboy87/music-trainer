@@ -213,7 +213,7 @@ den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrain
 
 ## Zu zweit (seit v273, `js/zuzweit.js`)
 Kategorie „Zu zweit“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
-`notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Keine Sterne, nichts
+`notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Steht in der Saison auch als sechste Karte im Weihnachtsbanner (Tom). Keine Sterne, nichts
 gespeichert, nicht im School-Tool. Die Schneeballschlacht erscheint dort in der Saison mit. Tom kennt weitere Ideen:
 Rhythmus-Duell, Ton-Memory, Vier gewinnt mit Noten, Echo-Kette, Frage und Antwort.
 
