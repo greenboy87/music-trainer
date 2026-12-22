@@ -1855,14 +1855,14 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
   background: linear-gradient(#cdbff5, #ddd3fa); }
 .wn-start canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wn-start h2 { position: relative; margin: 0 0 .8rem; font-size: 1.1rem; }
-.wn-karten { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8rem .6rem; }
-.wn-karte { --farbe: var(--accent); position: relative; display: flex; align-items: center; gap: .5rem; padding: .55rem .5rem; border: 1px solid var(--card-border); border-radius: 12px; color: inherit; text-decoration: none; background: var(--card-solid); min-width: 0; }
+.wn-karten { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem .6rem; }
+.wn-karte { --farbe: var(--accent); position: relative; display: flex; align-items: center; gap: .6rem; padding: .45rem .65rem; border: 1px solid var(--card-border); border-radius: 12px; color: inherit; text-decoration: none; background: var(--card-solid); min-width: 0; }
 .wn-karte:hover { border-color: var(--farbe); }
-.wn-bildchen { flex: none; width: 3rem; height: 3rem; overflow: visible; filter: drop-shadow(0 3px 5px rgba(8, 4, 24, .35)); transition: transform .2s; }
+.wn-bildchen { flex: none; width: 2.7rem; height: 2.7rem; overflow: visible; filter: drop-shadow(0 3px 5px rgba(8, 4, 24, .35)); transition: transform .2s; }
 .wn-karte:hover .wn-bildchen { transform: rotate(-7deg) scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .wn-karte:hover .wn-bildchen { transform: none; } }
-.wn-karte strong { font-size: .86rem; line-height: 1.2; min-width: 0; overflow-wrap: break-word; hyphens: manual; }   /* Trennstellen stehen in startKarten() */
-@media (max-width: 1100px) { .wn-karten { grid-template-columns: repeat(3, 1fr); } .wn-karte strong { font-size: .92rem; } }
+.wn-karte strong { font-size: .92rem; line-height: 1.2; min-width: 0; overflow-wrap: break-word; hyphens: manual; }   /* Trennstellen stehen in startKarten() */
+@media (max-width: 760px) { .wn-karten { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 480px) { .wn-bildchen { width: 2.7rem; height: 2.7rem; } .wn-karten { grid-template-columns: 1fr 1fr; } .wn-karte strong { font-size: .84rem; } .wn-karte { padding: .5rem; } }
 .wn-kopf { display: flex; align-items: baseline; gap: 1rem; margin-bottom: .6rem; }
 .wn-kopf h2 { margin: 0; font-size: 1.25rem; }
@@ -1970,3 +1970,17 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 @media (max-width: 640px) { .nd-feld { padding: .6rem .5rem .8rem; } .nd-namen { gap: .3rem; } .nd-note { top: 5.4rem; } .wn-buehne.nd-buehne { height: 400px; } }
 .wn-tafel .wn-vier { display: grid; grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 640px) { .wn-tafel .wn-vier { grid-template-columns: 1fr 1fr; } }
+/* Rhythmus-Duell: Notenbild mit den Klopfern beider Kinder, je Seite ein großes Klopffeld */
+.rd-noten { position: absolute; left: 50%; top: 3.1rem; transform: translateX(-50%); width: min(62%, 370px); padding: .3rem .6rem; border-radius: 16px; background: #faf8ff; color: #1e1633; box-shadow: 0 6px 20px rgba(8, 4, 24, .4); pointer-events: none; }
+.rd-noten.lang { width: min(66%, 600px); }
+.rd-noten[hidden] { display: none; }
+.rd-noten .notenbild { display: block; width: 100%; max-width: none !important; margin: 0; color: #1e1633; }
+.wn-seitenfeld.rd-feld button { min-height: clamp(5rem, 15dvh, 7rem); flex-direction: column; gap: .15rem; }
+.rd-feld button .icon { width: 2rem; height: 2rem; margin: 0; }
+.rd-feld button small { font-size: .75rem; font-weight: 500; opacity: .65; }
+@media (hover: none) { .rd-feld button small { display: none; } }
+.wn-seitenfeld.rd-feld button.rd-an { background: var(--seite); }
+.rd-punkte { display: inline-flex; gap: .3rem; margin-left: .7rem; }
+.rd-punkte i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--seite); }
+.rd-punkte i.an { background: var(--seite); }
+@media (max-width: 640px) { .rd-noten, .rd-noten.lang { width: 94%; top: 5.2rem; } .rd-punkte { gap: .2rem; margin-left: .4rem; } .rd-punkte i { width: .65rem; height: .65rem; } }

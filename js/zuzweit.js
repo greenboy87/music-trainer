@@ -6,6 +6,7 @@ const ZuZweit = {
   FARBE: '#c4b5fd',
   SPIELE: {
     notenduell: { titel: 'Notenduell', icon: 'seil', text: 'Wer die Note zuerst richtig benennt, zieht das Seil zu sich.', zeigen: el => Notenduell.zeigen(el) },
+    rhythmusduell: { titel: 'Rhythmus-Duell', icon: 'drum', text: 'Beide klopfen den Rhythmus gleichzeitig nach – wer ist genauer?', zeigen: el => Rhythmusduell.zeigen(el) },
   },
 
   /* Abschnitt in der Freien Wahl; die Schneeballschlacht steht in der Saison mit dabei */
@@ -25,6 +26,56 @@ const ZuZweit = {
       <div class="wn-kopf"><a class="zurueck" href="#/">${Icons.raw('back')}Startseite</a><h2>${s.titel}</h2></div>
       <div id="wn-spiel"></div></div>`;
     s.zeigen(document.getElementById('wn-spiel'));
+  },
+
+  /* Gemeinsam für die Duelle: Leinwand in Bühnengröße, ruft je Bild spiel.zeichnen(Zeit, Abstand) in Sekunden */
+  leinwand(spiel) {
+    const buehne = spiel.el.querySelector('.wn-buehne'), c = spiel.canvas = buehne.querySelector('canvas');
+    const groesse = () => {
+      const r = buehne.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      spiel.b = r.width; spiel.h = r.height;
+      c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+      c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+    };
+    groesse();
+    window.addEventListener('resize', groesse);
+    let bild = 0, alt = performance.now();
+    const schritt = jetzt => {
+      const dt = Math.min(0.1, Math.max(0, jetzt - alt) / 1000); alt = jetzt;
+      if (spiel.b) spiel.zeichnen(performance.now() / 1000, dt);
+      bild = requestAnimationFrame(schritt);
+    };
+    bild = requestAnimationFrame(schritt);
+    App.beimAufraeumen(() => { cancelAnimationFrame(bild); window.removeEventListener('resize', groesse); });
+  },
+  landschaft(g, b, h) {
+    const boden = h * 0.88, m = Math.min(h / 320, b / 430, 1.35);
+    const himmel = g.createLinearGradient(0, 0, 0, boden);
+    himmel.addColorStop(0, '#1a1546'); himmel.addColorStop(0.6, '#433690'); himmel.addColorStop(1, '#8f7ad6');
+    g.fillStyle = himmel; g.fillRect(0, 0, b, h);
+    [['#3d3283', 0.6, 170, 0], ['#4d409c', 0.72, 120, 2]].forEach(([f, y, w, p]) => {
+      g.fillStyle = f; g.beginPath(); g.moveTo(0, h);
+      for (let x = 0; x <= b + 12; x += 12) g.lineTo(x, h * y + Math.sin(x / w + p) * h * 0.05);
+      g.lineTo(b, h); g.fill();
+    });
+    g.fillStyle = '#2f2668'; g.fillRect(0, boden - 6 * m, b, h);
+    g.fillStyle = '#6a58c0'; g.fillRect(0, boden - 6 * m, b, 4 * m);
+    return { boden, m };
+  },
+  /* Kopf mit Haaren und Stirnband: 0 = Rot (braune Locken), 1 = Blau (blonder Zopf); Gesicht aus der Schneeballschlacht */
+  kopf(g, s, froh = true) {
+    const [band, haar] = s === 0 ? ['#ef4444', '#6b3f22'] : ['#3b82f6', '#e8b64c'];
+    const kreis = (cx, cy, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); };
+    if (s === 1) { g.fillStyle = haar; g.beginPath(); g.moveTo(-18, -92); g.bezierCurveTo(-46, -92, -42, -66, -34, -58); g.bezierCurveTo(-32, -70, -28, -76, -18, -78); g.fill(); }
+    Schneeball.gesicht(g, froh);
+    if (!froh) {
+      g.lineCap = 'round'; g.strokeStyle = '#1e293b'; g.lineWidth = 2.6;
+      [[-2, 6], [17, -6]].forEach(([x, w]) => { g.beginPath(); g.moveTo(x, -86); g.lineTo(x + w, -82.5); g.lineTo(x, -79); g.stroke(); });
+      kreis(8, -69, 4, '#7f1d1d');
+    }
+    g.fillStyle = haar; g.beginPath(); g.arc(0, -81, 25, Math.PI * 1.08, Math.PI * 1.92); g.fill();
+    if (s === 0) [[-14, -102], [0, -107], [13, -102]].forEach(([a, c]) => kreis(a, c, 6, haar));
+    g.fillStyle = band; g.beginPath(); g.roundRect(-25, -95, 50, 7, 3); g.fill();
   },
 };
 
@@ -53,33 +104,16 @@ const Notenduell = {
         <p class="wn-ansage" aria-live="polite"></p><div class="nd-note"></div><div class="wn-tafel"></div></div>
       <div class="wn-felder">${this.NAMEN.map((n, s) => `<div class="wn-seitenfeld nd-feld" data-seite="${s}"><strong>${n}</strong>
         <div class="nd-namen">${Stufe.NAMEN.map((t, i) => `<button type="button" data-ton="${i}" aria-label="${n}: ${t}">${t}</button>`).join('')}</div></div>`).join('')}</div></section>`;
-    this.canvas = el.querySelector('canvas');
-    this.buehne = el.querySelector('.wn-buehne');
-    const groesse = () => {
-      const r = this.buehne.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      this.b = r.width; this.h = r.height;
-      this.canvas.width = Math.round(r.width * d); this.canvas.height = Math.round(r.height * d);
-      this.canvas.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
-    };
-    groesse();
-    window.addEventListener('resize', groesse);
     el.querySelectorAll('[data-ton]').forEach(b => {
       const tipp = () => this.antwort(Number(b.closest('[data-seite]').dataset.seite), Number(b.dataset.ton));
       b.addEventListener('pointerdown', e => { e.preventDefault(); tipp(); });
       b.addEventListener('click', e => { if (e.detail === 0) tipp(); });     // Tastatur
     });
     el.querySelector('#wn-stopp').addEventListener('click', () => { this.lauf++; Ton.stopp(); this.nullen(); this.tafel(); });
-    let bild = 0, alt = performance.now();
-    const schritt = jetzt => {
-      const dt = Math.min(0.1, Math.max(0, jetzt - alt) / 1000); alt = jetzt;
-      this.lage += (this.stand - this.lage) * Math.min(1, dt * 5);
-      this.zeichnen(jetzt / 1000);
-      bild = requestAnimationFrame(schritt);
-    };
-    App.beimAufraeumen(() => { this.lauf++; cancelAnimationFrame(bild); window.removeEventListener('resize', groesse); });
+    App.beimAufraeumen(() => { this.lauf++; });
     this.nullen();
     this.tafel();
-    bild = requestAnimationFrame(schritt);
+    ZuZweit.leinwand(this);
   },
 
   /* stand: Schritte am Seil, minus = Rot führt (zieht nach links), plus = Blau; lage läuft weich hinterher */
@@ -174,20 +208,10 @@ const Notenduell = {
   },
 
   /* ---------- Bild ---------- */
-  zeichnen(t) {
+  zeichnen(t, dt) {
     const g = this.canvas.getContext('2d'), { b, h } = this;
-    if (!b) return;
-    const boden = h * 0.88, m = Math.min(h / 320, b / 430, 1.35), mitte = b / 2;
-    const himmel = g.createLinearGradient(0, 0, 0, boden);
-    himmel.addColorStop(0, '#1a1546'); himmel.addColorStop(0.6, '#433690'); himmel.addColorStop(1, '#8f7ad6');
-    g.fillStyle = himmel; g.fillRect(0, 0, b, h);
-    [['#3d3283', 0.6, 170, 0], ['#4d409c', 0.72, 120, 2]].forEach(([f, y, w, p]) => {
-      g.fillStyle = f; g.beginPath(); g.moveTo(0, h);
-      for (let x = 0; x <= b + 12; x += 12) g.lineTo(x, h * y + Math.sin(x / w + p) * h * 0.05);
-      g.lineTo(b, h); g.fill();
-    });
-    g.fillStyle = '#2f2668'; g.fillRect(0, boden - 6 * m, b, h);
-    g.fillStyle = '#6a58c0'; g.fillRect(0, boden - 6 * m, b, 4 * m);
+    const { boden, m } = ZuZweit.landschaft(g, b, h), mitte = b / 2;
+    this.lage += (this.stand - this.lage) * Math.min(1, dt * 5);
 
     // Ziellinien links (Rot) und rechts (Blau): kommt das Tuch dort an, ist das Spiel gewonnen
     const abstand = Math.min(b * 0.3, 210 * m), weg = Math.min(b / 2 - abstand - 48 * m, 130 * m);
@@ -210,7 +234,7 @@ const Notenduell = {
   },
   /* 0 = Rot (links, braune Haare), 1 = Blau (rechts, gespiegelt, blonder Zopf). Kopf wie in der Schneeballschlacht */
   kind(g, x, y, m, s, t, zug) {
-    const [hell, dunkel, haar] = s === 0 ? ['#ef4444', '#b91c1c', '#6b3f22'] : ['#3b82f6', '#1d4ed8', '#e8b64c'];
+    const [hell, dunkel] = s === 0 ? ['#ef4444', '#b91c1c'] : ['#3b82f6', '#1d4ed8'];
     const jubel = this.sieger === s, faellt = this.sieger === 1 - s;
     const lehnt = jubel ? 0 : faellt ? -1.45 : 0.24 + Math.sin(t * 2.2 + s * 2) * 0.03 - Math.max(-0.4, Math.min(0.3, zug * 0.3));
     g.save();
@@ -224,17 +248,8 @@ const Notenduell = {
     strich('#312e81', 13, -8, -20, -9, -5); strich('#312e81', 13, 8, -20, 11, -5);
     strich('#f5f3ff', 9, -10, -2, -3, -2); strich('#f5f3ff', 9, 10, -2, 18, -2);
     g.fillStyle = hell; g.beginPath(); g.roundRect(-20, -60, 40, 44, 14); g.fill();
-    if (s === 1) { g.fillStyle = haar; g.beginPath(); g.moveTo(-18, -92); g.bezierCurveTo(-46, -92, -42, -66, -34, -58); g.bezierCurveTo(-32, -70, -28, -76, -18, -78); g.fill(); }
     if (jubel || faellt) [[-15, -34], [15, 34]].forEach(([a, e]) => { strich(dunkel, 11, a, -50, e, -76); kreis(e, -76, 7.5, '#fcd7b6'); });
-    Schneeball.gesicht(g, !faellt);
-    if (faellt) {
-      strich('#1e293b', 2.6, -2, -86, 4, -82.5, -2, -79); strich('#1e293b', 2.6, 17, -86, 11, -82.5, 17, -79);
-      kreis(8, -69, 4, '#7f1d1d');
-    }
-    // Haare und Stirnband in der Teamfarbe
-    g.fillStyle = haar; g.beginPath(); g.arc(0, -81, 25, Math.PI * 1.08, Math.PI * 1.92); g.fill();
-    if (s === 0) [[-14, -102], [0, -107], [13, -102]].forEach(([a, c]) => kreis(a, c, 6, haar));
-    g.fillStyle = hell; g.beginPath(); g.roundRect(-25, -95, 50, 7, 3); g.fill();
+    ZuZweit.kopf(g, s, !faellt);
     g.restore();
     if (!jubel && !faellt) {                          // Arme ungedreht, damit die Hände am Seil bleiben
       const sx = Math.cos(lehnt) * 8 - Math.sin(lehnt) * 48, sy = -Math.sin(lehnt) * 8 - Math.cos(lehnt) * 48;
