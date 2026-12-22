@@ -1,4 +1,4 @@
-/* Schneeballschlacht (Tom, 22.12.2026): höher oder tiefer? Zwei Kinder an einem iPad oder eins gegen den Wichtel.
+/* Schneeballschlacht (Tom, 22.12.2026): höher, gleich oder tiefer? Zwei Kinder an einem iPad oder eins gegen den Wichtel.
    Zwei Töne erklingen; wer zuerst richtig tippt, trifft den anderen. Wer falsch tippt, wird selbst getroffen – raten
    lohnt sich also nicht. Nach TREFFER Treffern ist man ein Schneemann. Rahmen und Regeln: weihnachten.js. */
 const Schneeball = {
@@ -6,6 +6,8 @@ const Schneeball = {
   STUFEN: [{ name: 'Leicht', info: 'große Sprünge', von: 7, bis: 12 }, { name: 'Mittel', info: 'kleine Sprünge', von: 3, bis: 5 }, { name: 'Schwer', info: 'ganz nah', von: 1, bis: 2 }],
   /* Wichtel: Reaktionszeit in Sekunden nach dem zweiten Ton und wie oft er richtig liegt */
   WICHTEL: { von: 1.3, bis: 2.8, richtig: 0.8 },
+  /* Richtung des zweiten Tons: 1 höher, 0 gleich, -1 tiefer */
+  WORT: { 1: 'höher', '-1': 'tiefer' },
   stufe: 0,
   zuZweit: true,
   FLUG: 0.55,
@@ -14,8 +16,9 @@ const Schneeball = {
     this.el = el;
     this.lauf = 0;
     const feld = (s, name) => `<div class="wn-seitenfeld" data-seite="${s}"><strong>${name}</strong>
-      <button type="button" data-hoch="1" aria-label="${name}: höher">${Icons.raw('back', 'hoch')}Höher</button>
-      <button type="button" data-hoch="0" aria-label="${name}: tiefer">${Icons.raw('back', 'tief')}Tiefer</button></div>`;
+      <button type="button" data-richtung="1" aria-label="${name}: höher">${Icons.raw('back', 'hoch')}Höher</button>
+      <button type="button" data-richtung="0" aria-label="${name}: gleich"><span class="wn-gleich" aria-hidden="true">=</span>Gleich</button>
+      <button type="button" data-richtung="-1" aria-label="${name}: tiefer">${Icons.raw('back', 'tief')}Tiefer</button></div>`;
     el.innerHTML = `<section class="card wn-schlitten">
       <div class="wn-buehne wn-schlacht"><canvas aria-label="Zwei Kinder bei der Schneeballschlacht"></canvas>
         <div class="wn-anzeige"><span></span><button type="button" class="small" id="wn-stopp">Abbrechen</button></div>
@@ -31,13 +34,13 @@ const Schneeball = {
     };
     groesse();
     window.addEventListener('resize', groesse);
-    el.querySelectorAll('[data-hoch]').forEach(b => {
-      const tipp = () => this.antwort(Number(b.closest('[data-seite]').dataset.seite), b.dataset.hoch === '1');
+    el.querySelectorAll('[data-richtung]').forEach(b => {
+      const tipp = () => this.antwort(Number(b.closest('[data-seite]').dataset.seite), Number(b.dataset.richtung));
       b.addEventListener('pointerdown', e => { e.preventDefault(); tipp(); });
       b.addEventListener('click', e => { if (e.detail === 0) tipp(); });
     });
     el.querySelector('#wn-stopp').addEventListener('click', () => this.abbrechen());
-    const TASTEN = { w: [0, true], s: [0, false], arrowup: [1, true], arrowdown: [1, false] };
+    const TASTEN = { w: [0, 1], a: [0, 0], s: [0, -1], arrowup: [1, 1], arrowleft: [1, 0], arrowdown: [1, -1] };
     const taste = e => {
       const t = TASTEN[e.key.toLowerCase()];
       if (!t || e.repeat || e.metaKey || e.ctrlKey || this.phase === 'wahl') return;
@@ -79,7 +82,7 @@ const Schneeball = {
     this.el.querySelector('#wn-stopp').hidden = true;
     const t = this.el.querySelector('.wn-tafel');
     t.hidden = false;
-    t.innerHTML = `${ergebnis || `<p>Ist der zweite Ton höher oder tiefer? Wer zuerst richtig tippt, wirft. Wer falsch tippt, wird getroffen!</p>`}
+    t.innerHTML = `${ergebnis || `<p>Ist der zweite Ton höher, gleich oder tiefer? Wer zuerst richtig tippt, wirft. Wer falsch tippt, wird getroffen!</p>`}
       <div class="wn-wahl">${['Zu zweit', 'Gegen den Wichtel'].map((n, i) => `<button type="button" data-modus="${i}" aria-pressed="${(i === 0) === this.zuZweit}">${n}</button>`).join('')}</div>
       <div class="wn-wahl">${this.STUFEN.map((s, i) => `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${s.name}<small>${s.info}</small></button>`).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal' : 'Los geht’s'}</button>`;
@@ -107,9 +110,9 @@ const Schneeball = {
 
   runde() {
     const s = this.STUFEN[this.stufe], weit = zahl(s.von, s.bis);
-    this.hoch = Math.random() < 0.5;
-    this.toene = this.hoch ? [zahl(60, 79 - weit), 0] : [zahl(60 + weit, 79), 0];
-    this.toene[1] = this.toene[0] + (this.hoch ? weit : -weit);
+    this.richtung = [1, 1, 0, -1, -1][zahl(0, 4)];      // gleich kommt etwas seltener
+    const erster = this.richtung > 0 ? zahl(60, 79 - weit) : this.richtung < 0 ? zahl(60 + weit, 79) : zahl(60, 79);
+    this.toene = [erster, erster + this.richtung * weit];
     this.vorspielen();
   },
   /* Antworten zählen erst ab dem zweiten Ton. Traut sich 7 Sekunden keiner, erklingen die Töne noch einmal */
@@ -122,20 +125,20 @@ const Schneeball = {
     this.noten = { start, loesung: false };
     const runde = this.nr = (this.nr || 0) + 1;
     const wenn = fn => () => { if (this.nr === runde && this.phase === 'offen') fn(); };
-    this.spaeter(() => { if (this.nr === runde) { this.phase = 'offen'; this.sage('Höher oder tiefer?'); } }, 0.9);
+    this.spaeter(() => { if (this.nr === runde) { this.phase = 'offen'; this.sage('Höher, gleich oder tiefer?'); } }, 0.9);
     if (!this.zuZweit) {
       const w = this.WICHTEL;
-      this.spaeter(wenn(() => this.antwort(1, Math.random() < w.richtig ? this.hoch : !this.hoch, true)), 0.9 + w.von + Math.random() * (w.bis - w.von));
+      this.spaeter(wenn(() => this.antwort(1, Math.random() < w.richtig ? this.richtung : mische([1, 0, -1].filter(r => r !== this.richtung))[0], true)), 0.9 + w.von + Math.random() * (w.bis - w.von));
     }
     this.spaeter(wenn(() => this.vorspielen()), 7.9);
   },
 
-  antwort(seite, hoch, vomWichtel = false) {
+  antwort(seite, richtung, vomWichtel = false) {
     if (this.phase !== 'offen' || (seite === 1 && !this.zuZweit && !vomWichtel)) return;
     this.phase = 'wurf';
     this.noten.loesung = true;
-    const richtig = hoch === this.hoch, werfer = richtig ? seite : 1 - seite, ziel = 1 - werfer;
-    const war = `Der Ton war ${this.hoch ? 'höher' : 'tiefer'}.`;
+    const richtig = richtung === this.richtung, werfer = richtig ? seite : 1 - seite, ziel = 1 - werfer;
+    const war = this.richtung ? `Der Ton war ${this.WORT[this.richtung]}.` : 'Die Töne waren gleich.';
     this.sage(richtig ? `${this.name(seite)} trifft! ${war}` : `Daneben, ${this.name(seite)}! ${war}`);
     this.wurf = { start: this.jetzt(), werfer };
     this.spaeter(() => {
@@ -202,7 +205,7 @@ const Schneeball = {
     const v = t - this.noten.start, r = Math.min(20, b * 0.035);
     [0, 1].forEach(i => {
       const an = v > i * 0.8 && v < i * 0.8 + 0.6;
-      const y = h * 0.42 + (i && this.noten.loesung ? (this.hoch ? -1 : 1) * h * 0.13 : 0), x = b / 2 + (i ? 1 : -1) * r * 2;
+      const y = h * 0.42 + (i && this.noten.loesung ? -this.richtung * h * 0.13 : 0), x = b / 2 + (i ? 1 : -1) * r * 2;
       g.fillStyle = an ? '#fde047' : v > i * 0.8 ? '#e9d5ff' : 'rgba(233,213,255,.3)';
       g.strokeStyle = g.fillStyle; g.lineWidth = r * 0.22;
       g.beginPath(); g.ellipse(x, y, r * (an ? 1.15 : 0.95), r * (an ? 0.9 : 0.72), -0.35, 0, 7); g.fill();

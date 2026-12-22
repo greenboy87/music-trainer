@@ -204,7 +204,7 @@ künftigen Weihnachtssachen.
 
 ## Weihnachtsspiele (seit v266, `js/weihnachten.js`, `js/weihnachtslieder.js`)
 Fünf Spiele unter `#/weihnachten/<id>`: `glocken` (Echo mit 5–7 Glocken), `schlitten` (Sprung auf den Schlag zu Jingle Bells,
-Uhr = AudioContext minus `Ton.verzoegerung()`), `schneeball` (`js/schneeball.js`: höher/tiefer zu zweit oder gegen den Wichtel, 5 Treffer = Schneemann; ersetzt seit v269 das
+Uhr = AudioContext minus `Ton.verzoegerung()`), `schneeball` (`js/schneeball.js`: höher/gleich/tiefer zu zweit oder gegen den Wichtel, 5 Treffer = Schneemann; ersetzt seit v269 das
 „Verrückte Weihnachtslied“, das Tom nicht mochte), `baum` (Noten lesen,
 15 Kugeln, Bild speichern), `detektiv` (Lied an den Noten erkennen). Banner `Weihnachten.startKarten()` ganz oben in der
 Freien Wahl, über der Kategorie-Leiste, nur in der Saison, in den Seitenfarben (kein Rot, Tom) mit Schnee, der liegen bleibt (`schnee()`). Bildchen verspielt, aber nur in Lilatönen; die übrigen Spiele behalten ihre Strichsymbole (Tom). Zählen bewusst nicht: nicht in `SPIELE`, keine Sterne, nichts an

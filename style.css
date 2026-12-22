@@ -1940,7 +1940,7 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .wn-wahl button { flex-direction: column; justify-content: center; }
 .wn-knoepfe button:disabled { opacity: .4; cursor: default; }
 /* Schneeballschlacht: Bühne oben, zwei Felder mit großen Knöpfen darunter */
-.wn-buehne.wn-schlacht { height: clamp(290px, calc(100dvh - 400px), 430px); cursor: default; }
+.wn-buehne.wn-schlacht { height: clamp(290px, calc(100dvh - 450px), 430px); cursor: default; }
 .wn-ansage { position: absolute; left: 0; right: 0; top: .8rem; margin: 0 7.5rem; text-align: center; color: #fff; font-weight: 800; font-size: 1.25rem; min-height: 1.5em; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); pointer-events: none; }
 .wn-schlacht .wn-tafel { width: min(94%, 480px); padding: .9rem 1rem; }
 .wn-schlacht .wn-tafel p { margin-bottom: .6rem; }
@@ -1949,7 +1949,8 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .wn-seitenfeld { --seite: #ef4444; display: grid; gap: .5rem; padding: .7rem .9rem .9rem; text-align: center; background: color-mix(in srgb, var(--seite) 12%, transparent); }
 .wn-seitenfeld[data-seite="1"] { --seite: #3b82f6; }
 .wn-seitenfeld.wichtel { --seite: #22c55e; }
-.wn-seitenfeld button { min-height: 3.6rem; font-size: 1.2rem; font-weight: 800; justify-content: center; border-color: color-mix(in srgb, var(--seite) 60%, transparent); background: color-mix(in srgb, var(--seite) 26%, var(--card-solid)); touch-action: none; }
+.wn-gleich { width: 1.2rem; margin-right: .4rem; font-size: 1.4rem; line-height: 1; }
+.wn-seitenfeld button { min-height: 3.2rem; font-size: 1.2rem; font-weight: 800; justify-content: center; border-color: color-mix(in srgb, var(--seite) 60%, transparent); background: color-mix(in srgb, var(--seite) 26%, var(--card-solid)); touch-action: none; }
 .wn-seitenfeld button:active:not(:disabled) { filter: brightness(1.25); }
 .wn-seitenfeld button:disabled { opacity: .4; cursor: default; }
 .wn-seitenfeld .icon.hoch { transform: rotate(90deg); }

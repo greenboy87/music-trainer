@@ -9,7 +9,7 @@ const Weihnachten = {
   SPIELE: {
     glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
     schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
-    schneeball: { titel: 'Schneeballschlacht', farbe: '#93c5fd', text: 'Höher oder tiefer? Zu zweit oder gegen den Wichtel – wer zuerst richtig tippt, wirft.' },
+    schneeball: { titel: 'Schneeballschlacht', farbe: '#93c5fd', text: 'Höher, gleich oder tiefer? Zu zweit oder gegen den Wichtel – wer zuerst richtig tippt, wirft.' },
     baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
     detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
   },
