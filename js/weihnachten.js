@@ -1,7 +1,7 @@
 /* Weihnachtsspiele (Tom, 22.12.2026): fünf Spiele, eigene Seite #/weihnachten/<spiel>.
      glocken   – Glockenspiel-Echo: eine Folge hören und nachspielen, am Ende ist es ein ganzes Lied
      schlitten – Schlittenfahrt: zu „Jingle Bells“ genau auf den Schlag über die Hindernisse springen
-     verrueckt, baum, detektiv – in weihnachtslieder.js
+     schneeball – in schneeball.js; baum, detektiv – in weihnachtslieder.js
    Zählen bewusst NICHT mit: keine Sterne, keine Note, nichts geht an den Server. Nur die Bestleistung steht auf dem
    Gerät (localStorage `musiktrainer-weihnachten`). Als Banner ganz oben in der Freien Wahl, nur in der Saison (App.saisonAktiv).
    Alle Melodien sind gemeinfrei und als Töne im Code, gespielt mit den Klängen aus ton.js. */
@@ -9,7 +9,7 @@ const Weihnachten = {
   SPIELE: {
     glocken: { titel: 'Glockenspiel-Echo', farbe: '#fbbf24', text: 'Hör zu und spiel auf den Glocken nach, bis ein ganzes Lied entsteht.' },
     schlitten: { titel: 'Schlittenfahrt', farbe: '#38bdf8', text: 'Tippe im Takt von „Jingle Bells“ und spring über die Hindernisse.' },
-    verrueckt: { titel: 'Verrücktes Weihnachtslied', farbe: '#f472b6', text: 'Rückwärts, in Zeitlupe oder geklatscht: Welches Lied ist es?' },
+    schneeball: { titel: 'Schneeballschlacht', farbe: '#93c5fd', text: 'Höher oder tiefer? Zu zweit oder gegen den Wichtel – wer zuerst richtig tippt, wirft.' },
     baum: { titel: 'Christbaum schmücken', farbe: '#4ade80', text: 'Jede richtig gelesene Note hängt eine Kugel an den Baum.' },
     detektiv: { titel: 'Lieder-Detektiv', farbe: '#a78bfa', text: 'Erkenne das Weihnachtslied nur an seinen Noten.' },
   },
@@ -22,9 +22,8 @@ const Weihnachten = {
       <path d="M30 13C22 3 13 6 15 12s10 5 15 1zM32 13c6-11 16-10 15-4s-9 7-15 4z" fill="#ef4444"/><circle cx="31" cy="13" r="4" fill="#b91c1c"/><path d="M56 22q4 5 2 11M6 24q-4 6-1 12" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" fill="none"/>`,
     schlitten: `<path d="M5 53h43c9 0 12-6 11-15" stroke="#92400e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M16 52v-9M42 52v-9" stroke="#92400e" stroke-width="4"/><path d="M4 30c0 9 4 14 11 14h33c5 0 7-3 7-8H20c-5 0-7-2-7-6z" fill="#ef4444"/><path d="M4 30h9c0 4 2 6 7 6h35" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/>
       <rect x="19" y="17" width="17" height="17" rx="2" fill="#22c55e"/><path d="M27.500 17v17M19 25h17" stroke="#fef08a" stroke-width="3.500"/><path d="M27 17c-7-1-8-8-4-8s4 5 4 8c1-3 1-8 5-8s3 7-5 8z" fill="#fef08a"/><rect x="38" y="21" width="13" height="13" rx="2" fill="#8b5cf6"/><path d="M44.500 21v13" stroke="#f9a8d4" stroke-width="3.500"/><circle cx="44.500" cy="19" r="3.500" fill="#f9a8d4"/><g fill="#fff"><circle cx="8" cy="14" r="2.500"/><circle cx="56" cy="11" r="3"/><circle cx="3" cy="22" r="1.800"/></g>`,
-    verrueckt: `<path d="M23 30v18M23 30l28-6v18" stroke="#7c3aed" stroke-width="6" stroke-linejoin="round" fill="none"/><ellipse cx="17" cy="49" rx="13" ry="11" fill="#a855f7"/><ellipse cx="46" cy="44" rx="11" ry="9.500" fill="#ec4899"/>
-      <circle cx="12.500" cy="46" r="4.500" fill="#fff"/><circle cx="22" cy="46" r="3.500" fill="#fff"/><circle cx="13.500" cy="47" r="1.900" fill="#1e1b4b"/><circle cx="21" cy="45" r="1.600" fill="#1e1b4b"/><path d="M11 53q6 6 12 0z" fill="#fff"/><path d="M15 55q2 5 5 0z" fill="#fb7185"/>
-      <circle cx="43" cy="42" r="3.500" fill="#fff"/><circle cx="50" cy="42" r="3" fill="#fff"/><circle cx="42.500" cy="41" r="1.500" fill="#1e1b4b"/><circle cx="51" cy="43" r="1.400" fill="#1e1b4b"/><ellipse cx="46.500" cy="48.500" rx="2.500" ry="2" fill="#831843"/><g transform="translate(12 1) scale(.86) rotate(-9 32 20)">MUETZE</g>`,
+    schneeball: `<path d="M5 20l9 3M3 31h9M7 43l8-4" stroke="#93c5fd" stroke-width="3.500" stroke-linecap="round"/><path d="M29 58c-7-3-12-10-12-18 0-6 7-8 9-3l2 4V24c0-7 11-7 12 0h8c7 0 9 5 9 11v12c0 5-3 9-7 11z" fill="#ef4444"/><path d="M29 53h22l3 8c0 2-1 3-3 3H29c-2 0-3-1-3-3z" fill="#fff"/>
+      <circle cx="40" cy="20" r="17" fill="#f8fafc"/><path d="M56 15a17 17 0 0 1-29 16c12 4 24-3 29-16z" fill="#c7d2fe"/><circle cx="34" cy="18" r="2.500" fill="#1e1b4b"/><circle cx="46" cy="18" r="2.500" fill="#1e1b4b"/><path d="m29 11 7 3M51 11l-7 3" stroke="#1e1b4b" stroke-width="2.200" stroke-linecap="round"/><path d="M34 24q6 6 12 0" stroke="#1e1b4b" stroke-width="2.400" stroke-linecap="round" fill="none"/>`,
     baum: `<rect x="27" y="51" width="10" height="10" rx="2" fill="#92400e"/><path d="M32 27c5 10 13 18 21 23 2 2 1 4-1 4H12c-2 0-3-2-1-4 8-5 16-13 21-23z" fill="#15803d"/><path d="M32 17c4 9 10 15 17 19 2 2 1 4-1 4H16c-2 0-3-2-1-4 7-4 13-10 17-19z" fill="#16a34a"/><path d="M32 8c3 7 7 12 12 15 2 2 1 3-1 3H21c-2 0-3-1-1-3 5-3 9-8 12-15z" fill="#22c55e"/>
       <path d="m32 1 2.600 5.300 5.800.9-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.9z" fill="#fde047"/><g><circle cx="27" cy="22" r="3" fill="#ef4444"/><circle cx="38" cy="24" r="2.600" fill="#38bdf8"/><circle cx="22" cy="35" r="3.200" fill="#facc15"/><circle cx="41" cy="36" r="3.200" fill="#f472b6"/><circle cx="18" cy="49" r="3.200" fill="#38bdf8"/><circle cx="46" cy="49" r="3.200" fill="#ef4444"/></g>
       <circle cx="28" cy="43" r="2" fill="#052e16"/><circle cx="36" cy="43" r="2" fill="#052e16"/><path d="M28.500 47q3.500 3.500 7 0" stroke="#052e16" stroke-width="2" stroke-linecap="round" fill="none"/>`,
@@ -121,7 +120,8 @@ const Weihnachten = {
     if (id === 'glocken') Glockenecho.zeigen(platz);
     else if (id === 'schlitten') Schlittenfahrt.zeigen(platz);
     else if (id === 'baum') Christbaum.zeigen(platz);
-    else Liederraten.zeigen(platz, id);
+    else if (id === 'schneeball') Schneeball.zeigen(platz);
+    else Liederraten.zeigen(platz);
   },
 };
 

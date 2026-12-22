@@ -1,27 +1,26 @@
-/* Weihnachtslieder als Notentext und drei Spiele damit (Tom, 22.12.2026), Rahmen und Regeln in weihnachten.js:
+/* Weihnachtslieder als Notentext und zwei Spiele damit (Tom, 22.12.2026), Rahmen und Regeln in weihnachten.js:
      detektiv  – Liedanfang nur als Noten sehen und den Titel wählen
      baum      – Noten benennen, jede richtige hängt eine Kugel an den Christbaum
-     verrueckt – ein verfremdetes Lied erkennen (Beamer und iPad)
    Alle Lieder sind gemeinfrei und stehen hier in C-Dur (Leise rieselt in F-Dur, ohne b). */
 const Weihnachtslieder = {
   /* takte: „Stufe:Dauer in Vierteln“ (Stufe wie in notenbild.js, 0 = c¹), Takte mit | getrennt.
-     art: Taktart; auftakt: erster Takt ist ein Auftakt; grund: Stufe des Grundtons */
+     art: Taktart; auftakt: erster Takt ist ein Auftakt */
   LISTE: {
-    jingle: { titel: 'Jingle Bells', art: [4, 4], bpm: 150, grund: 0, takte: '2:1 2:1 2:2|2:1 2:1 2:2|2:1 4:1 0:1.5 1:.5|2:4' },
-    morgen: { titel: 'Morgen kommt der Weihnachtsmann', art: [4, 4], bpm: 125, grund: 0, takte: '0:1 0:1 4:1 4:1|5:1 5:1 4:2|3:1 3:1 2:1 2:1|1:1 1:1 0:2' },
-    kinderlein: { titel: 'Ihr Kinderlein, kommet', art: [2, 4], bpm: 80, grund: 0, auftakt: true, takte: '4:.5|4:1 2:.5 4:.5|4:1 2:.5 4:.5|3:1 1:.5 3:.5|2:1.5' },
-    stille: { titel: 'Stille Nacht', art: [6, 8], bpm: 72, grund: 0, takte: '4:.75 5:.25 4:.5 2:1.5|4:.75 5:.25 4:.5 2:1.5|8:1 8:.5 6:1.5|7:1 7:.5 4:1.5' },
-    tannenbaum: { titel: 'O Tannenbaum', art: [3, 4], bpm: 104, grund: 7, auftakt: true, takte: '4:.5|7:.75 7:.25 7:1.5 8:.5|9:.75 9:.25 9:1.5 9:.5|8:.5 9:.5 10:1 6:1|8:1 7:1' },
-    leise: { titel: 'Leise rieselt der Schnee', art: [6, 8], bpm: 66, grund: 3, takte: '5:1 5:.5 4:.5 5:.5 4:.5|3:3|3:1 1:.5 3:.5 2:.5 1:.5|0:3' },
-    glaeubige: { titel: 'Herbei, o ihr Gläub’gen', art: [4, 4], bpm: 116, grund: 7, auftakt: true, takte: '7:1|7:2 4:1 7:1|8:2 4:2|9:1 8:1 9:1 10:1|9:2 8:1' },
-    wish: { titel: 'We Wish You a Merry Christmas', art: [3, 4], bpm: 150, grund: 7, auftakt: true, takte: '4:1|7:1 7:.5 8:.5 7:.5 6:.5|5:1 5:1 5:1|8:1 8:.5 9:.5 8:.5 7:.5|6:1 4:1' },
-    joy: { titel: 'Joy to the World', art: [2, 4], bpm: 84, grund: 0, takte: '7:1 6:.75 5:.25|4:1.5 3:.5|2:1 1:1|0:2' },
-    deck: { titel: 'Deck the Halls', art: [4, 4], bpm: 150, grund: 0, takte: '4:1.5 3:.5 2:1 1:1|0:1 1:1 2:1 0:1|1:.5 2:.5 3:.5 1:.5 2:1.5 1:.5|0:1 -1:1 0:2' },
+    jingle: { titel: 'Jingle Bells', art: [4, 4], bpm: 150, takte: '2:1 2:1 2:2|2:1 2:1 2:2|2:1 4:1 0:1.5 1:.5|2:4' },
+    morgen: { titel: 'Morgen kommt der Weihnachtsmann', art: [4, 4], bpm: 125, takte: '0:1 0:1 4:1 4:1|5:1 5:1 4:2|3:1 3:1 2:1 2:1|1:1 1:1 0:2' },
+    kinderlein: { titel: 'Ihr Kinderlein, kommet', art: [2, 4], bpm: 80, auftakt: true, takte: '4:.5|4:1 2:.5 4:.5|4:1 2:.5 4:.5|3:1 1:.5 3:.5|2:1.5' },
+    stille: { titel: 'Stille Nacht', art: [6, 8], bpm: 72, takte: '4:.75 5:.25 4:.5 2:1.5|4:.75 5:.25 4:.5 2:1.5|8:1 8:.5 6:1.5|7:1 7:.5 4:1.5' },
+    tannenbaum: { titel: 'O Tannenbaum', art: [3, 4], bpm: 104, auftakt: true, takte: '4:.5|7:.75 7:.25 7:1.5 8:.5|9:.75 9:.25 9:1.5 9:.5|8:.5 9:.5 10:1 6:1|8:1 7:1' },
+    leise: { titel: 'Leise rieselt der Schnee', art: [6, 8], bpm: 66, takte: '5:1 5:.5 4:.5 5:.5 4:.5|3:3|3:1 1:.5 3:.5 2:.5 1:.5|0:3' },
+    glaeubige: { titel: 'Herbei, o ihr Gläub’gen', art: [4, 4], bpm: 116, auftakt: true, takte: '7:1|7:2 4:1 7:1|8:2 4:2|9:1 8:1 9:1 10:1|9:2 8:1' },
+    wish: { titel: 'We Wish You a Merry Christmas', art: [3, 4], bpm: 150, auftakt: true, takte: '4:1|7:1 7:.5 8:.5 7:.5 6:.5|5:1 5:1 5:1|8:1 8:.5 9:.5 8:.5 7:.5|6:1 4:1' },
+    joy: { titel: 'Joy to the World', art: [2, 4], bpm: 84, takte: '7:1 6:.75 5:.25|4:1.5 3:.5|2:1 1:1|0:2' },
+    deck: { titel: 'Deck the Halls', art: [4, 4], bpm: 150, takte: '4:1.5 3:.5 2:1 1:1|0:1 1:1 2:1 0:1|1:.5 2:.5 3:.5 1:.5 2:1.5 1:.5|0:1 -1:1 0:2' },
   },
   takte(id) { return this.LISTE[id].takte.split('|').map(t => t.split(' ').map(x => { const [s, d] = x.split(':').map(Number); return { s, d }; })); },
   noten(id) { return this.takte(id).flat(); },
 
-  /* Drei bzw. vier Titel zur Auswahl, der richtige irgendwo dazwischen */
+  /* n Titel zur Auswahl, der richtige irgendwo dazwischen */
   auswahl(id, n) { return mische([id, ...mische(Object.keys(this.LISTE).filter(x => x !== id)).slice(0, n - 1)]); },
 
   /* Folge abspielen: spiele(midi, zeit, dauer, note). Gibt die Länge in Sekunden zurück */
@@ -90,48 +89,23 @@ const Weihnachtslieder = {
   },
 };
 
-/* Gemeinsamer Ablauf von Lieder-Detektiv und Verrücktem Weihnachtslied: 8 Runden, je Lied höchstens einmal.
-   Antworten und Weiter-Knopf stehen immer am selben Platz. */
+/* ---------- Lieder-Detektiv ----------
+   8 Runden, je Lied höchstens einmal. Antworten und Weiter-Knopf stehen immer am selben Platz. */
 const Liederraten = {
   RUNDEN: 8,
-  ARTEN: {
-    detektiv: {
-      wahl: 3, frage: 'Welches Weihnachtslied ist das?',
-      stufen: [['Leicht', 'Den Anfang darfst du anhören'], ['Schwer', 'Nur Noten, kein Ton']],
-      text: 'Du siehst nur die Noten. Achte auf Tonhöhe, Rhythmus und Taktart.',
-    },
-    verrueckt: {
-      wahl: 4, frage: 'Welches Lied steckt dahinter?',
-      stufen: [['Leicht', 'Zeitlupe, Brummbär, Mäusechor, Moll'], ['Schwer', 'Rückwärts, geklatscht, Raketentempo']],
-      text: 'Ein Weihnachtslied wurde verdreht. Wer erkennt es trotzdem?',
-    },
-  },
-  /* spiel(lied) → Länge in Sekunden */
-  VERDREHT: {
-    zeitlupe: { stufe: 0, name: 'In Zeitlupe', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm * 0.4, (m, t, d) => Ton.anschlag(m, 'streicher', t, 0.9)(t + d * 0.95)) },
-    brumm: { stufe: 0, name: 'Vom Brummbären', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm * 0.8, (m, t, d) => Ton.anschlag(m - 24, 'blech', t, 1.5)(t + d * 0.8)) },
-    maus: { stufe: 0, name: 'Vom Mäusechor', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm * 1.7, (m, t, d) => Ton.anschlag(m + 24, 'floete', t, 0.9)(t + d * 0.7)) },
-    moll: { stufe: 0, name: 'Traurig in Moll', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm * 0.75, (m, t, d, x) => {
-      const ton = (((x.s - l.grund) % 7) + 7) % 7;              // 3., 6. und 7. Ton der Leiter einen Halbton tiefer
-      Ton.anschlag(m - (ton === 2 || ton === 5 || ton === 6 ? 1 : 0), 'streicher', t, 0.9)(t + d * 0.95);
-    }) },
-    rueckwaerts: { stufe: 1, name: 'Rückwärts', spiel: (n, l) => Weihnachtslieder.abspielen([...n].reverse(), l.bpm) },
-    klatschen: { stufe: 1, name: 'Nur geklatscht', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm, (m, t) => Drums.klatschen(Ton.audio(), t, Ton.ausgang, 0.9)) },
-    rakete: { stufe: 1, name: 'Mit Raketentempo', spiel: (n, l) => Weihnachtslieder.abspielen(n, l.bpm * 4, (m, t, d) => Ton.anschlag(m, 'cembalo', t, 1)(t + d * 0.9)) },
-  },
+  STUFEN: [['Leicht', 'Den Anfang darfst du anhören'], ['Schwer', 'Nur Noten, kein Ton']],
 
-  zeigen(el, art) {
-    this.el = el; this.art = art; this.a = this.ARTEN[art]; this.stufe = 0; this.lauf = 0;
-    const taste = e => { if (!e.repeat && !e.metaKey && !e.ctrlKey && e.key >= '1' && e.key <= '4') this.el.querySelectorAll('.wn-antwort')[Number(e.key) - 1]?.click(); };
+  zeigen(el) {
+    this.el = el; this.stufe = 0;
+    const taste = e => { if (!e.repeat && !e.metaKey && !e.ctrlKey && e.key >= '1' && e.key <= '3') this.el.querySelectorAll('.wn-antwort')[Number(e.key) - 1]?.click(); };
     document.addEventListener('keydown', taste);
-    App.beimAufraeumen(() => { this.lauf++; document.removeEventListener('keydown', taste); });
+    App.beimAufraeumen(() => document.removeEventListener('keydown', taste));
     this.wahl();
   },
   wahl(ergebnis = '') {
-    this.lauf++;
-    this.el.innerHTML = `<section class="card wn-raten wn-mitte">${ergebnis || `<p class="wn-gross">${this.a.text}</p>`}
-      <div class="wn-wahl">${this.a.stufen.map(([n, t], i) => {
-        const best = Weihnachten.merker()[`${this.art}-${i}`];
+    this.el.innerHTML = `<section class="card wn-raten wn-mitte">${ergebnis || '<p class="wn-gross">Du siehst nur die Noten. Achte auf Tonhöhe, Rhythmus und Taktart.</p>'}
+      <div class="wn-wahl">${this.STUFEN.map(([n, t], i) => {
+        const best = Weihnachten.merker()[`detektiv-${i}`];
         return `<button type="button" data-stufe="${i}" aria-pressed="${i === this.stufe}">${n}<small>${t}</small><small>${best === undefined ? 'noch nicht gespielt' : `Rekord ${best} von ${this.RUNDEN}`}</small></button>`;
       }).join('')}</div>
       <button type="button" class="primary" id="wn-los">${ergebnis ? 'Nochmal spielen' : 'Los geht’s'}</button></section>`;
@@ -142,36 +116,28 @@ const Liederraten = {
     this.el.querySelector('#wn-los').addEventListener('click', () => {
       this.lieder = mische(Object.keys(Weihnachtslieder.LISTE)).slice(0, this.RUNDEN);
       this.nr = 0; this.punkte = 0;
-      const arten = Object.keys(this.VERDREHT).filter(k => this.VERDREHT[k].stufe === this.stufe);
-      this.verdreht = this.lieder.map((_, i) => arten[i % arten.length]);
-      this.verdreht = mische(this.verdreht);
       this.runde();
     });
   },
 
   runde() {
-    this.lauf++;
-    const id = this.lieder[this.nr], det = this.art === 'detektiv';
+    const id = this.lieder[this.nr];
     this.offen = true;
-    const hoerbar = !det || this.stufe === 0;
     this.el.innerHTML = `<section class="card wn-raten">
       <div class="wn-stand"><span>${this.nr + 1} von ${this.RUNDEN}</span><span>${this.punkte} richtig</span></div>
-      <div class="wn-bild${det ? '' : ' hoerbild'}">${det ? Weihnachtslieder.bild(id, this.el.clientWidth < 640 ? 2 : 1) : `<strong>${this.VERDREHT[this.verdreht[this.nr]].name}</strong>`}</div>
-      <p class="wn-meldung">${this.a.frage}</p>
-      <div class="wn-antworten">${Weihnachtslieder.auswahl(id, this.a.wahl).map(x => `<button type="button" class="wn-antwort option" data-id="${x}">${Weihnachtslieder.LISTE[x].titel}</button>`).join('')}</div>
-      <div class="wn-knoepfe"><button type="button" id="wn-hoeren"${hoerbar ? '' : ' disabled'}>${Icons.raw('volume')}<span>${det ? 'Anfang hören' : 'Nochmal hören'}</span></button>
+      <div class="wn-bild">${Weihnachtslieder.bild(id, this.el.clientWidth < 640 ? 2 : 1)}</div>
+      <p class="wn-meldung">Welches Weihnachtslied ist das?</p>
+      <div class="wn-antworten">${Weihnachtslieder.auswahl(id, 3).map(x => `<button type="button" class="wn-antwort option" data-id="${x}">${Weihnachtslieder.LISTE[x].titel}</button>`).join('')}</div>
+      <div class="wn-knoepfe"><button type="button" id="wn-hoeren"${this.stufe === 0 ? '' : ' disabled'}>${Icons.raw('volume')}<span>Anfang hören</span></button>
         <button type="button" class="primary" id="wn-weiter" disabled>Weiter</button></div></section>`;
     this.el.querySelectorAll('.wn-antwort').forEach(b => b.addEventListener('click', () => this.antwort(b, id)));
     this.el.querySelector('#wn-hoeren').addEventListener('click', () => this.hoeren(id));
     this.el.querySelector('#wn-weiter').addEventListener('click', () => { this.nr++; if (this.nr < this.RUNDEN) this.runde(); else this.fertig(); });
-    if (!det) this.hoeren(id);
   },
-  /* Vor der Antwort: verdreht bzw. nur die ersten vier Töne; danach das ganze Stück richtig */
+  /* Vor der Antwort nur die ersten vier Töne, danach das ganze Stück */
   hoeren(id) {
-    const l = Weihnachtslieder.LISTE[id], n = Weihnachtslieder.noten(id);
-    if (!this.offen) Weihnachtslieder.abspielen(n, l.bpm);
-    else if (this.art === 'detektiv') Weihnachtslieder.abspielen(n.slice(0, 4), l.bpm);
-    else this.VERDREHT[this.verdreht[this.nr]].spiel(n, l);
+    const n = Weihnachtslieder.noten(id);
+    Weihnachtslieder.abspielen(this.offen ? n.slice(0, 4) : n, Weihnachtslieder.LISTE[id].bpm);
   },
   antwort(knopf, id) {
     if (!this.offen) return;
@@ -191,7 +157,7 @@ const Liederraten = {
   },
   fertig() {
     Ton.stopp();
-    const k = `${this.art}-${this.stufe}`, alt = Weihnachten.merker()[k];
+    const k = `detektiv-${this.stufe}`, alt = Weihnachten.merker()[k];
     if (alt === undefined || this.punkte > alt) Weihnachten.merken(k, this.punkte);
     this.wahl(`<h3>${this.punkte === this.RUNDEN ? 'Alle erkannt!' : this.punkte >= 5 ? 'Gut erkannt!' : 'Das waren harte Nüsse!'}</h3><p class="wn-gross">${this.punkte} von ${this.RUNDEN} Liedern richtig</p>`);
   },
