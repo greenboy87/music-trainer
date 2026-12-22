@@ -1953,12 +1953,17 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .wn-seitenfeld { --seite: #ef4444; display: grid; gap: .5rem; padding: .7rem .9rem .9rem; text-align: center; background: color-mix(in srgb, var(--seite) 12%, transparent); }
 .wn-seitenfeld[data-seite="1"] { --seite: #3b82f6; }
 .wn-seitenfeld.wichtel { --seite: #22c55e; }
-.wn-gleich { width: 1.2rem; margin-right: .4rem; font-size: 1.4rem; line-height: 1; }
 .wn-seitenfeld button { min-height: 3.2rem; font-size: 1.2rem; font-weight: 800; justify-content: center; border-color: color-mix(in srgb, var(--seite) 60%, transparent); background: color-mix(in srgb, var(--seite) 26%, var(--card-solid)); touch-action: none; }
 .wn-seitenfeld button:active:not(:disabled) { filter: brightness(1.25); }
 .wn-seitenfeld button:disabled { opacity: .4; cursor: default; }
-.wn-seitenfeld .icon.hoch { transform: rotate(90deg); }
-.wn-seitenfeld .icon.tief { transform: rotate(-90deg); }
+.sb-pfeil { flex: none; width: 1.9rem; height: 1.9rem; }
+[data-richtung="1"] .sb-pfeil { transform: rotate(-90deg); }
+[data-richtung="-1"] .sb-pfeil { transform: rotate(90deg); }
+.sb-pfeil svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.sb-pfeil + span { min-width: 3.6rem; margin-left: .35rem; text-align: left; }
+button:not(:disabled) > .sb-pfeil svg { animation: sb-huepf .7s ease-in-out infinite alternate; }
+@keyframes sb-huepf { from { transform: translateX(-20%); } to { transform: translateX(10%); } }
+@media (prefers-reduced-motion: reduce) { button:not(:disabled) > .sb-pfeil svg { animation: none; } }
 @media (max-width: 640px) { .wn-ansage { margin: 0 .5rem; top: 3.2rem; font-size: 1.05rem; } .wn-buehne.wn-schlacht { height: 380px; } }
 /* Notenduell: Note auf heller Karte über dem Seil, je Seite sieben Notennamen */
 .wn-buehne.nd-buehne { height: clamp(310px, calc(100dvh - 340px), 470px); cursor: default; }

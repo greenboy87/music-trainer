@@ -12,13 +12,16 @@ const Schneeball = {
   zuZweit: true,
   FLUG: 0.55,
 
+  /* Ein Pfeil für alle drei Antworten, per CSS gedreht: hoch, geradeaus, runter. Er hüpft in seine Richtung (Tom) */
+  PFEIL: '<span class="sb-pfeil" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.500h11V8.200c0-2.200 2.500-3.300 4.100-1.800l8.300 7.900c1 1 1 2.500 0 3.500l-8.300 7.900c-1.600 1.500-4.100.4-4.100-1.800v-4.400H5c-1.400 0-2.500-1.100-2.500-2.500v-2c0-1.400 1.100-2.500 2.500-2.500z"/></svg></span>',
+
   zeigen(el) {
     this.el = el;
     this.lauf = 0;
     const feld = (s, name) => `<div class="wn-seitenfeld" data-seite="${s}"><strong>${name}</strong>
-      <button type="button" data-richtung="1" aria-label="${name}: höher">${Icons.raw('back', 'hoch')}Höher</button>
-      <button type="button" data-richtung="0" aria-label="${name}: gleich"><span class="wn-gleich" aria-hidden="true">=</span>Gleich</button>
-      <button type="button" data-richtung="-1" aria-label="${name}: tiefer">${Icons.raw('back', 'tief')}Tiefer</button></div>`;
+      <button type="button" data-richtung="1" aria-label="${name}: höher">${this.PFEIL}<span>Höher</span></button>
+      <button type="button" data-richtung="0" aria-label="${name}: gleich">${this.PFEIL}<span>Gleich</span></button>
+      <button type="button" data-richtung="-1" aria-label="${name}: tiefer">${this.PFEIL}<span>Tiefer</span></button></div>`;
     el.innerHTML = `<section class="card wn-schlitten">
       <div class="wn-buehne wn-schlacht"><canvas aria-label="Zwei Kinder bei der Schneeballschlacht"></canvas>
         <div class="wn-anzeige"><span></span><button type="button" class="small" id="wn-stopp">Abbrechen</button></div>
