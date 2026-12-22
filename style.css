@@ -1984,3 +1984,33 @@ html.kp-gesperrt, html.kp-gesperrt body { touch-action: pan-x pan-y; overscroll-
 .rd-punkte i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--seite); }
 .rd-punkte i.an { background: var(--seite); }
 @media (max-width: 640px) { .rd-noten, .rd-noten.lang { width: 94%; top: 5.2rem; } .rd-punkte { gap: .2rem; margin-left: .4rem; } .rd-punkte i { width: .65rem; height: .65rem; } }
+/* Ton-Memory: oben die beiden Kinder mit ihren Paaren, darunter vier Karten je Reihe */
+.wn-buehne.tm-buehne { height: 125px; cursor: default; touch-action: manipulation; }
+.tm-buehne .wn-ansage { top: 50%; transform: translateY(-50%); margin: 0 clamp(8rem, 22%, 17rem); font-size: 1.3rem; }
+.tm-buehne .wn-anzeige { inset: auto 0 .5rem; justify-content: center; min-height: 0; }
+.tm-buehne .wn-anzeige span { display: none; }
+.tm-stand { position: absolute; top: 50%; left: max(5.6rem, calc(min(11%, 120px) + 3.3rem)); transform: translateY(-50%); display: grid; place-items: center; min-width: 3.4rem; padding: .3rem .5rem; border-radius: 12px; border: 2px solid transparent; background: rgba(15, 12, 50, .6); color: #fff; line-height: 1.1; }
+.tm-stand[data-seite="1"] { left: auto; right: max(5.6rem, calc(min(11%, 120px) + 3.3rem)); }
+.tm-stand strong { font-size: 1.6rem; }
+.tm-stand span { font-size: .75rem; }
+.tm-stand.dran { border-color: #ef4444; }
+.tm-stand.dran[data-seite="1"] { border-color: #3b82f6; }
+.tm-feld { position: relative; padding: .9rem; min-height: 19rem; }
+.tm-karten { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.tm-karte { --seite: #ef4444; min-width: 0; height: clamp(4.4rem, calc((100dvh - 330px) / 4), 8rem); padding: .2rem; justify-content: center; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); background: linear-gradient(145deg, #6d4bc4, #4a3596); color: #d9cffc; overflow: hidden; }
+.tm-karte[data-seite="1"] { --seite: #3b82f6; }
+.tm-karte .icon { width: 2rem; height: 2rem; margin: 0; }
+.tm-karte.offen { background: var(--seite); border-color: #fff; color: #fff; }
+.tm-karte.klingt .icon { animation: tm-klingt .32s ease-in-out infinite alternate; }
+.tm-karte.weg { background: #faf8ff; border: 3px solid var(--seite); cursor: default; }
+.tm-karte.weg .notenbild { width: 100%; height: 100%; max-width: none !important; margin: 0; color: #1e1633; }
+@keyframes tm-klingt { to { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .tm-karte.klingt .icon { animation: none; } }
+@media (max-width: 640px) {
+  .wn-buehne.tm-buehne { height: 150px; }
+  .tm-buehne .wn-ansage { top: .6rem; transform: none; margin: 0 .5rem; font-size: 1.05rem; }
+  .tm-stand, .tm-stand[data-seite="1"] { top: auto; bottom: .7rem; transform: none; left: 6rem; min-width: 3.2rem; }
+  .tm-stand[data-seite="1"] { left: auto; right: 6rem; }
+  .tm-buehne .wn-anzeige { inset: 2.6rem 0 auto; }
+  .tm-feld { padding: .6rem; } .tm-karten { gap: .4rem; } .tm-karte { height: clamp(4rem, calc((100dvh - 450px) / 4), 7rem); }
+}

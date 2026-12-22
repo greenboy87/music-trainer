@@ -7,6 +7,7 @@ const ZuZweit = {
   SPIELE: {
     notenduell: { titel: 'Notenduell', icon: 'seil', text: 'Wer die Note zuerst richtig benennt, zieht das Seil zu sich.', zeigen: el => Notenduell.zeigen(el) },
     rhythmusduell: { titel: 'Rhythmus-Duell', icon: 'drum', text: 'Beide klopfen den Rhythmus gleichzeitig nach – wer ist genauer?', zeigen: el => Rhythmusduell.zeigen(el) },
+    tonmemory: { titel: 'Ton-Memory', icon: 'karten', text: 'Zwei Karten, die gleich klingen: Wer findet mehr Paare?', zeigen: el => Tonmemory.zeigen(el) },
   },
 
   /* Abschnitt in der Freien Wahl; die Schneeballschlacht steht in der Saison mit dabei */

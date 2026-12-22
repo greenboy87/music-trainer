@@ -215,8 +215,9 @@ den Server, nicht im School-Tool. Bestleistungen nur auf dem Gerät (`musiktrain
 Kategorie „Zu zweit“ am Ende der Freien Wahl (`ZuZweit.abschnitt()`, eigener Chip, nicht im Lernpfad), Seiten `#/zuzweit/<id>`.
 `notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom). Keine Sterne, nichts
 gespeichert, nicht im School-Tool. `rhythmusduell` (`js/rhythmusduell.js`, v275): Einzähler, vorspielen, dann klopfen BEIDE
-gleichzeitig stumm nach (Tom), weniger Fehler bzw. kleinerer Abstand = Punkt, bis 5. Gemeinsames in `ZuZweit.leinwand/landschaft/kopf`. Die Schneeballschlacht erscheint dort in der Saison mit. Tom kennt weitere Ideen:
-Ton-Memory, Tasten-Rennen, Vier gewinnt mit Noten, Echo-Kette, Frage und Antwort.
+gleichzeitig stumm nach (Tom), weniger Fehler bzw. kleinerer Abstand = Punkt, bis 5. `tonmemory` (`js/tonmemory.js`, v276): Paare, die gleich
+klingen; Noten erst beim gefundenen Paar. Gemeinsames in `ZuZweit.leinwand/landschaft/kopf`. Die Schneeballschlacht erscheint dort in der Saison mit. Tom kennt weitere Ideen:
+Tasten-Rennen, Vier gewinnt mit Noten, Echo-Kette, Frage und Antwort.
 
 ## Piano: Lieder
 `js/klavierpruefung.js` kann mehrere Lieder (`Klavierpruefung.LIEDER`, Route `#/klavierpruefung/<id>`):
