@@ -221,7 +221,7 @@ Die Kategorie heißt seit v280 „Extras“ (vorher „Zu zweit“), jede Karte 
 `notenduell`: Note benennen, erster Tipp zählt, Seilziehen bis 4 Schritte Vorsprung (`Notenduell`). Alle Zu-zweit-Spiele stehen in der Saison auch im Weihnachtsbanner (Tom), dort obere Zeile ein Spieler, untere zwei, nur mit Symbol. Keine Sterne, nichts
 gespeichert, nicht im School-Tool. `rhythmusduell` (`js/rhythmusduell.js`, v275): Einzähler, vorspielen, dann klopfen BEIDE
 gleichzeitig stumm nach (Tom), weniger Fehler bzw. kleinerer Abstand = Punkt, bis 5. `tonmemory` (`js/tonmemory.js`, v276): Paare, die gleich
-klingen; Noten erst beim gefundenen Paar, je Zug ein anderes Instrument (beide Karten gleich).
+klingen; Noten erst beim gefundenen Paar, jede Karte behält ihr Instrument die ganze Partie, je zwei Paare teilen sich eins (Tom).
 `blindtippen` (`js/blindtippen.js`, v277, Toms Idee): zwei Takte Einzähler in zufälligem Tempo, 1/2/4 Takte Stille, auf die 1 tippen,
 nacheinander; Ergebnis erst nach beiden, fester Maßstab (Rand = ein Schlag), weiter per Knopf (Tom), in der Stille darf nichts den Takt verraten. Gemeinsames in `ZuZweit.leinwand/landschaft/kopf`. Die Schneeballschlacht erscheint dort in der Saison mit. Tom kennt weitere Ideen:
 Tasten-Rennen, Vier gewinnt mit Noten, Echo-Kette, Frage und Antwort.
